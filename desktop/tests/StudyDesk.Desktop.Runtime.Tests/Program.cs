@@ -222,7 +222,7 @@ public static class Program
                     stage = "document-navigation-scroll";
                     documentScrollVerified = await VerifyDocumentScrollAsync(window, browser, storage, open, page, timeout.Token);
                     stage = "native-study-workflow";
-                    studyMetadataVerified = await VerifyStudyWorkflowAsync(window, storage, open, pageId, timeout.Token);
+                    studyMetadataVerified = await VerifyStudyWorkflowAsync(window, storage, open, pageId, value => stage = value, timeout.Token);
                     stage = "native-library-search";
                     librarySearchVerified = await VerifyLibrarySearchAsync(window, storage, pageId, timeout.Token);
                     stage = "dirty-note-navigation-selection";
@@ -480,8 +480,9 @@ public static class Program
 
     /// <summary>Uses native fields and source-form save handlers without live keyboard, clipboard or browser navigation.</summary>
     private static async Task<bool> VerifyStudyWorkflowAsync(MainWindow window, SqliteLocalWorkspaceStore storage,
-        MethodInfo open, Guid pageId, CancellationToken cancellationToken)
+        MethodInfo open, Guid pageId, Action<string> checkpoint, CancellationToken cancellationToken)
     {
+        checkpoint("study-progress-autosave");
         TabControl sections = (TabControl)window.FindName("Sections");
         sections.SelectedItem = window.FindName("ProgressTab");
         Slider percent = (Slider)window.FindName("ProgressSlider");
@@ -491,8 +492,10 @@ public static class Program
         status.SelectedItem = status.Items.OfType<ComboBoxItem>().Single(item => Equals(item.Tag, "to_review"));
         date.Text = new DateOnly(2030, 12, 31).ToString("d", Localization.LocalizationService.Instance.Culture);
         await WaitForStudyAsync(value => value.Progress.Percent == 37 && value.Progress.Status == "to_review" && value.Progress.NextReviewDate == new DateOnly(2030, 12, 31));
+        checkpoint("study-reviewed-save");
         ((Button)window.FindName("MarkReviewedButton")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         await WaitForStudyAsync(value => value.Progress.LastReviewedAt.HasValue);
+        checkpoint("study-invalid-date-preservation");
         date.Text = "30/02/2030";
         percent.Value = 48;
         bool invalidDateRejected = false;
@@ -508,23 +511,29 @@ public static class Program
         {
             throw new InvalidOperationException("An invalid review date or its surrounding native draft was not preserved.");
         }
+        checkpoint("study-valid-date-save");
         date.Text = new DateOnly(2030, 12, 31).ToString("d", Localization.LocalizationService.Instance.Culture);
         await SaveAsync();
         sections.SelectedItem = window.FindName("SourcesTab");
         PageStudyDataDto context = await ReadStudyAsync();
+        checkpoint("study-source-create");
         PageSourceDto created = EditForm(context, null, "Synthetic source", checkInvalidDate: true);
         await InvokeAsync("ApplyApprovedSourceAsync", [created]);
+        checkpoint("study-source-edit");
         PageSourceDto edited = EditForm(await ReadStudyAsync(), created, "Synthetic revised source", checkInvalidDate: false);
         await InvokeAsync("ApplyApprovedSourceAsync", [edited]);
+        checkpoint("study-source-remove");
         PageSourceDto removed = EditForm(await ReadStudyAsync(), null, "Synthetic removable source", checkInvalidDate: false);
         await InvokeAsync("ApplyApprovedSourceAsync", [removed]);
         await InvokeAsync("RemoveApprovedSourceAsync", [removed.Id]);
+        checkpoint("study-source-roundtrip");
         PageStudyDataDto sources = await ReadStudyAsync();
         if (sources.Sources.Count != 1 || sources.Sources[0].Id != created.Id || sources.Sources[0].Title != "Synthetic revised source"
             || sources.Sources[0].AccessedOn != new DateOnly(2030, 12, 31))
         {
             throw new InvalidOperationException("Native source create/edit/remove did not preserve its approved fields.");
         }
+        checkpoint("study-language-roundtrip");
         ComboBox language = (ComboBox)window.FindName("LanguagePicker");
         string targetLanguage = Localization.LocalizationService.Instance.CurrentLanguage == "it" ? "en" : "it";
         language.SelectedItem = language.Items.OfType<ComboBoxItem>().Single(item => Equals(item.Tag, targetLanguage));
@@ -533,6 +542,7 @@ public static class Program
         {
             throw new InvalidOperationException("Changing the UI language replaced native study fields.");
         }
+        checkpoint("study-navigation-flush");
         percent.Value = 57;
         PageDto[] pages = (await storage.GetPagesAsync((await storage.GetPageAsync(pageId, cancellationToken))!.SpaceId, cancellationToken)).ToArray();
         PageDto other = pages.First(page => page.Id != pageId);
@@ -543,6 +553,7 @@ public static class Program
             throw new InvalidOperationException("Navigation did not flush the native study draft.");
         }
 
+        checkpoint("study-reopen");
         PageDto restored = await storage.GetPageAsync(pageId, cancellationToken) ?? throw new InvalidOperationException("The synthetic note disappeared.");
         await ((Task)open.Invoke(window, [restored, true])!).WaitAsync(TimeSpan.FromSeconds(5), cancellationToken);
         return ((Slider)window.FindName("ProgressSlider")).Value == 57 && ((ListBox)window.FindName("SourcesList")).Items.Count == 1;
