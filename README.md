@@ -25,7 +25,8 @@ existing installation or VPS has been upgraded. The revised interface is being q
 source availability is not a claim that every planned feature works.
 
 The current editor ribbon uses SVG icons, named groups and contextual table controls; live visual
-and keyboard qualification of this revision is pending.
+and keyboard qualification of this revision is pending. Case changes and visual format
+capture/application are available; live focus and rendering still need qualification.
 
 The local preview adds sized tables, symbols, editable covers and physical page settings with 18
 presets and independent margins. The

@@ -1,6 +1,6 @@
 # StudyDesk project status / Stato del progetto
 
-Updated: 2026-12-01. Integration branch: `feat/study-workspace-and-design`, based on `dev` through
+Updated: 2026-12-02. Integration branch: `feat/study-workspace-and-design`, based on `dev` through
 [PR #4](https://github.com/sup3r93/StudyDesk/pull/4). The owner explicitly authorized consolidated
 commit/push publication on 2026-12-01; future unregistered prototypes stay outside that checkpoint.
 No merge, application release, installation, VPS change or Studiario retirement. `AI_RULES.md`
@@ -9,16 +9,17 @@ is retained.
 
 ## Latest integrated preview / Ultima anteprima integrata
 
-Preview.13 is the latest immutable local candidate. It adds table/symbol/date/cover palettes, font
-resizing, Select all and explicit physical page geometry with native/export/sync validation. It is a
-development preview, not a published release. The complete Word-reference program remains open; see
-[EDITOR_FEATURE_PROGRAM.md](docs/EDITOR_FEATURE_PROGRAM.md) and the checkpoint below.
+Preview.15 is the latest immutable local candidate. Aa now opens a compact anchored menu; visual
+format capture/application are separate ribbon controls. The owner confirmed case/Undo in .14 and
+the corrected menu in .15. Conversion of **all other expanding command panels** into appropriate
+menus/popups is the immediate open priority. Draft PR#6 contains the consolidated foundation;
+runtime CI qualification and the complete editor feature program remain open.
 
-La preview.13 è la candidata locale immutabile più recente: pannelli
-tabelle/simboli/data/frontespizi, dimensione carattere, Seleziona tutto e geometria fisica esplicita
-con validazione nativa/export/sync. È una preview di sviluppo, non una release pubblicata. Il
-programma completo dei riferimenti Word resta aperto; vedere il documento collegato e il checkpoint
-sotto.
+La preview.15 è la candidata locale immutabile più recente: menu Aa compatto ancorato e Copia/
+Applica formato separati nella barra. Confermati dal proprietario caso/Annulla .14 e menu .15.
+Priorità immediata aperta: convertire **tutti gli altri pannelli espandibili** in menu/popup adatti.
+Base consolidata nella PR#6 in bozza; qualifica runtime CI e programma editor completo ancora
+aperti.
 
 ## English
 
@@ -1243,3 +1244,194 @@ commit più sola correzione: build0 warning/errori e316 test nativi headless sel
 Core completa tracciata separatamente, non dichiarata superata qui. Binario preview locale
 invariato. Le scansioni precedenti non comprendevano questi sette file ignorati; quella successiva
 li include ed è verde. Prototipi futuri esclusi dal commit della correzione CI.
+
+## Preview.14 — case changes and format painter, 2026-12-01
+
+### English
+
+The Text ribbon's separate icon palette offers uppercase, lowercase, sentence case, word initials
+and toggle case. `changeTextCase(editor, mode, language): boolean` changes only selected text,
+retaining marked runs, backward selections, block attributes and Unicode expansions. Sentence case
+uses explicit punctuation/newline boundaries; it does not infer abbreviations or claim Word's exact
+linguistic behavior. No selection, identical output, read-only and incompatible contexts make no
+edit; a rejected size change retains the prior native snapshot and redo branch.
+
+`captureTextFormat(editor): TextFormatSnapshot | null` captures only visual marks and first-run
+paragraph alignment/spacing. `applyTextFormat(editor, snapshot): boolean` intentionally applies
+those paragraph properties and replaces only visual marks, retaining target links/note identities.
+The immutable, revalidated snapshot contains no text, link, GUID or OS clipboard data. It stays in
+memory across note changes; the panel explains its scope. At a caret it can set future typing marks
+without an empty Undo. Mixed incompatible targets are rejected atomically.
+
+`RibbonTextTools` integrates with explicit Escape/invoker focus and context/tab/readonly/utility
+closure. Only real changes return to typing; refused/no-op actions keep a localized message. Eight
+original icon mappings and16 IT/EN resources are added:880 native and287 editor keys per language.
+Static independent review found no reachable defect; real focus, announcements, layout and keyboard
+qualification remain pending. No new dependency or document version is introduced by these commands.
+
+Verification:19 new real ProseMirror cases;145 total Node cases comprise115 activated command/model
+cases plus30 unregistered equation/drawing cases. Strict TypeScript and Vite pass; the existing
+
+> 500kB warning remains. Desktop build is0 warnings/errors and316 selected native headless cases
+> pass.270 targeted Core object-contract cases pass on the final inert codecs. The earlier clean Git
+> checkpoint also completed256/256 Core and316/316 selected native cases; these are distinct runs,
+> not an invented full526-case execution. Runtime workflows were compiled only on the owner's PC.
+
+The immutable local candidate `artifacts/StudyDesk-0.2.0-preview.14-20261201` contains285 files,
+438,116,582 bytes. Static validation and four explicit read-only CLI diagnostics passed. Its three
+editor files exactly match the private r14 bundle; earlier preview binaries remain unchanged. No
+graphical Host, Window/MainWindow, CEF/browser, desktop input or installed profile was used.
+
+Future object work now has pure TS models, controlled view builders, bounded C# codecs and shared
+fixtures. They are **not registered as application nodes or commands**. Equation parsing is inert;
+drawing string APIs preflight strict UTF-8 <=32768 bytes before parsing. Daybreak identified that
+missing preparse bound in Audit Report `01a233c3-75a4-7c71-8633-3bbd8b005cc6` before correction and
+closed the delta statically in `01a233ca-1fef-7e63-b70b-4893156772ff`; it did not run our tests. All
+format3 activation gates remain open: full schema/paste/aggregate validation, readable search/
+export/print and distinct capability plus original receipt/snapshot verification. Section/header/
+footer/page-field analysis remains private and unactivated. The full feature program stays open.
+
+Next owner acceptance can be one text-only result: in a test note select mixed-case text, choose
+uppercase in the Aa palette, then Undo. Send an image only if the result or layout is wrong.
+
+### Italiano
+
+Nuovo pannello a icone nella scheda Testo: tutto maiuscolo/minuscolo, iniziale frase, iniziali
+parole e inversione. Modifica soltanto la selezione conservando tratti formattati, selezione
+inversa, attributi blocco ed espansioni Unicode. La frase usa confini espliciti di punteggiatura/a
+capo, senza inferire abbreviazioni o promettere lo stesso algoritmo linguistico di Word. Nessuna
+modifica con selezione assente, risultato identico, sola lettura o contesto incompatibile; rifiuto
+dimensione con snapshot e ramo Ripeti conservati.
+
+Copia formato conserva solo segni visivi e allineamento/interlinea del primo tratto; Applica
+sostituisce i soli segni visivi e applica intenzionalmente tali proprietà del paragrafo, mantenendo
+link/identità della destinazione. Snapshot immutabile riconvalidato, senza testo, URL, GUID o
+accesso alla clipboard OS; resta in memoria fra appunti con spiegazione nel pannello. Al cursore può
+impostare la digitazione futura senza Undo vuoto; selezioni incompatibili rifiutate interamente.
+
+Esc ritorna all'apertura valida; cambi contesto/scheda/sola lettura o pannello chiudono senza
+applicare. Rifiuto/no-op con messaggio localizzato, solo modifica reale ritorna alla digitazione.
+Otto icone originali e16 risorse nuove:880 chiavi native e287 editor per lingua. Review statica
+separata senza difetti raggiungibili; focus/annunci/tastiera/layout reali ancora da qualificare.
+Nessuna nuova dipendenza o versione documento per questi comandi.
+
+Verdi19 nuovi casi PM reali;145 Node totali =115 attivati +30 equazioni/disegni non registrati.
+TypeScript/Vite verdi, warning oltre500kB preesistente. Build desktop0 warning/errori e316 nativi
+headless selezionati verdi;270 Core mirati sui codec inerti finali verdi. Checkout Git precedente:
+256/256 Core e316/316 nativi selezionati, senza sommarli in un run526 mai eseguito. Runtime sul PC
+dell'utilizzatore solo compilato. Candidata `.14`:285 file,438.116.582 byte, inventario e quattro
+diagnostiche CLI in lettura verificati; bundle r14 esatto di tre file e preview precedenti intatte.
+Nessuna GUI/Window/MainWindow/CEF/browser, input desktop o profilo installato.
+
+Modelli TS, viste controllate, codec C# e fixture futuri non sono nodi/comandi attivati. Parsing
+equazioni inerte; API stringa disegno con limite UTF-8 strict32768byte prima del parsing. Audit
+Daybreak sopra precedente alla correzione e chiusura solo statica, non esecuzione dei nostri test.
+Restano tutti i gate3: schema/paste/limiti aggregati, ricerca/export/stampa leggibili, capability
+distinta e verifiche raw ricevute/snapshot. Analisi sezioni/intestazioni/footer/campi ancora
+privata; programma completo aperto. Prossima prova: seleziona un testo misto in appunto di test,
+Aa→maiuscolo, Annulla. Basta risposta testuale; immagine solo in caso di risultato o layout errato.
+
+### Remote CI follow-up / Seguito CI remota
+
+EN: After the ignore correction, GitHub's Windows run passed build,256 Core,573 complete native
+boundary,28 packaging,69 maintenance,36 maintenance UI,34 producer,136 personal,82 backup and45
+Python packaging cases. These remote runs are separate from the owner's PC headless whitelist. The
+subsequent real CEF smoke test failed in the study workflow before search/autosave/reopen;
+registration-rejection execution was skipped by CI. No complete runtime success is claimed. The
+unchanged assertions now have fixed content-free study checkpoints to identify that failure. No note
+contents, exception messages or personal fields are printed, and no GUI is run locally.
+
+IT: Dopo la correzione ignore, Windows GitHub supera build,256 Core,573 nativi completi,28
+packaging, 69 manutenzione,36 frontend,34 produttore,136 personali,82 backup e45 Python. Run remoti
+distinti dalla whitelist headless sul PC del proprietario. Lo smoke CEF successivo fallisce nel
+flusso studio, prima di ricerca/autosave/riapertura; test rifiuto registrazione saltato dalla CI.
+Nessun successo runtime completo dichiarato. Aggiunti soli checkpoint fissi senza contenuti alle
+verifiche invariate; nessun testo degli appunti/eccezioni o campo personale stampato e nessuna GUI
+avviata localmente.
+
+## Preview.15 — accepted compact case menu, 2026-12-02
+
+### English
+
+The owner accepted the actual .14 uppercase/Undo result but rejected its large inline Aa panel.
+`RibbonTextTools` now uses a fixed body portal with five vertical icon choices. A dedicated compact
+Format ribbon group exposes capture/apply independently. The menu never enters toolbar/document
+flow. It clamps/flips within the visual viewport, owns roving focus, Up/Down/Home/End/Escape/Tab and
+outside-event closure, and preserves selection/history on dismissal. Messages are a small menu
+status or a four-second noninteractive notice. They do not become document content or print.
+
+Six new pure geometry/key cases plus19 existing real ProseMirror cases pass in the focused25-case
+run. The whole Node run is151/151:121 active model/command cases and30 future equation/drawing
+cases. Strict TypeScript, Vite and repository Prettier pass; desktop build is0 warnings/errors and
+316 selected headless native cases pass. The final inert C# codec checkpoint remains270/270 from the
+preceding qualification, not a new whole-Core run. Root review additionally removes a CSS minimum
+width that could defeat narrow visual-viewport clamping and places status outside the element with
+role menu. The corresponding WAI-ARIA
+[menu-button pattern](https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/) guides semantics;
+automated/static checks do not establish complete assistive-technology qualification.
+
+Resources are882 native and289 editor keys per language. Two new pairs name the Format group and
+successful application; all placeholders match. No external dependency, document version, storage
+schema or live service changes in this UI correction.
+
+The immutable local candidate `artifacts/StudyDesk-0.2.0-preview.15-20261202` has285 files,
+438,125,441 bytes. Its three editor files match the private r15 bundle. Static consistency and four
+explicit read-only CLI diagnostics pass; earlier candidates are unchanged. No graphical Host,
+Window/MainWindow, CEF/browser, desktop input or installed profile was started locally.
+
+The owner confirmed in text that the .15 menu appears correctly next to Aa without moving/clipping
+the document. That accepts this observed configuration, not every DPI/language/keyboard/print
+combination. Four further screenshots show inline Link, Table and Cover surfaces; the owner
+explicitly requested the same correction everywhere, using popups where appropriate. Those surfaces,
+Symbols/Date, Find/Replace and custom page settings remain the next UI task. Complex forms need a
+bounded popup, not a large inline panel or an inappropriate menu role.
+
+Remote CI on c5bc6f9 pinpointed `study-navigation-flush`: the runtime test called the low-level
+OpenPageAsync directly and bypassed saved navigation. The test now invokes the real
+NavigateToPageAsync, retaining its durable-row assertion. Compile-only qualification passed locally;
+remote execution is pending the next push. No app persistence assertion was removed or relaxed.
+Object3 models/export/transport and section/page-field work remain unactivated private preparation.
+
+### Italiano
+
+Il proprietario conferma maiuscolo/Annulla nella .14 ma rifiuta il grande pannello Aa nel flusso.
+Nuovo menu fisso ancorato con cinque voci verticali e icone; Copia/Applica in gruppo Formato
+separato. Menu fuori dal layout, con clamp/flip nel viewport, frecce/Home/End/Esc/Tab e chiusura
+esterna, conservando selezione/history. Messaggi compatti nel menu o avviso non interattivo di4s,
+mai nel contenuto o nella stampa. Sei nuovi casi puri+19 PM nel run25/25;151/151 Node totali (121
+attivati+30 modelli futuri), TypeScript/Vite/Prettier verdi, build0 warning/errori e316 nativi
+headless selezionati verdi. Codec inerti270/270 già qualificati prima, non un nuovo run Core totale.
+Review root elimina min-width in conflitto con visual viewport stretto e separa status dal ruolo
+menu. Pattern APG come guida, senza dichiarare qualifica assistiva completa.
+
+882 chiavi native e289 editor per lingua, due coppie nuove e placeholder coerenti. Nessuna nuova
+dipendenza/versione documento/schema/servizio. Candidata `.15`:285 file,438.125.441 byte, bundle
+privato r15 esatto di tre file, inventario e quattro diagnostiche CLI in lettura verificati. Preview
+precedenti intatte, nessuna GUI/Window/MainWindow/CEF/browser, input o profilo reale usato
+localmente.
+
+Conferma testuale: menu .15 corretto vicino ad Aa senza spostare/tagliare il documento. È accettata
+questa configurazione osservata; non tutte le combinazioni DPI/lingua/tastiera/stampa. Altri quattro
+screenshot mostrano Link/Tabella/Frontespizio nel flusso: l'utilizzatore richiede la conversione di
+tutto il resto, con popup quando necessario. Sono la prossima priorità insieme a Simboli/Data,
+Trova/Sostituisci e impostazioni pagina; moduli complessi in popup limitati, senza menu ARIA
+impropri.
+
+CI remota c5bc6f9 identifica `study-navigation-flush`: il test chiamava OpenPageAsync saltando la
+navigazione salvante. Ora usa NavigateToPageAsync reale, con verifica durevole invariata; compilato
+solo localmente, attende il prossimo run remoto. Nessuna verifica di persistenza indebolita.
+Oggetti3, export/trasporto e sezioni/campi restano preparazione privata non attivata.
+
+### Publication boundary / Confine di pubblicazione
+
+EN: Automatic approval review rejected the expanded .15 commit/push containing unactivated object
+codecs, fixtures and prototypes because the previous publication scope excluded them. The safer
+publication contains only the active case/format/menu changes, their tests, documentation and the
+runtime-navigation correction. Object models/codecs and their fixture qualification remain local;
+their test counts above are not tests present in this publication.
+
+IT: Revisione automatica: rifiutato il commit/push .15 ampliato con codec, fixture e prototipi non
+attivati, esclusi dal perimetro precedente. La pubblicazione ristretta comprende solo comandi attivi
+testo/formato/menu, test relativi, documentazione e correzione navigazione del test runtime.
+Modelli/codec oggetti e loro fixture restano locali; i conteggi sopra non sono test presenti in
+questa pubblicazione.

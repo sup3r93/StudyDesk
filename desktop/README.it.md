@@ -46,6 +46,13 @@ Applicare una geometria diversa attiva il formato documento2: la sincronizzazion
 aggiornato con capability `rich-document-layout-v2`; altrimenti le modifiche locali restano
 disponibili. Il [programma completo](../docs/EDITOR_FEATURE_PROGRAM.md) elenca il lavoro aperto.
 
+Il pannello Aa modifica maiuscole/minuscole della selezione e copia/applica il formato visivo,
+compresi allineamento/interlinea del paragrafo, conservando i link senza usare la clipboard OS.
+
+Aa è un menu compatto ancorato. Il gruppo Formato separato copia/applica il formato visivo;
+l’apertura di Aa non ridimensiona il documento. Gli altri pannelli espandibili sono in conversione a
+menu o popup limitati per i moduli.
+
 ## Base implementata
 
 - Creazione immediata di spazi locali e appunti, senza registrazione né server.

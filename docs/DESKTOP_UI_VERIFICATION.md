@@ -576,3 +576,50 @@ Prossima accettazione: un appunto di test, tabella2righe×3colonne, Annulla, un 
 testuale, immagine solo per un difetto preciso. Per il layout fisico potrà bastare poi un PDF, senza
 fotografare ogni scheda. Restano tastiera/focus/popup/overflow reali, IT/EN/DPI/contrasto/
 tecnologie assistive e stampa; programma completo ancora aperto.
+
+## Preview.14 — targeted text acceptance / Accettazione mirata testo
+
+EN: Aa opens five case modes and visual format capture/application.19 new PM cases pass; the whole
+145-case Node run includes30 future object-model cases, which are not activated commands.316
+selected native cases, build, TypeScript/Vite and static integration review pass. No real UI was
+started on the owner's computer. One small acceptance is sufficient: select mixed-case text in a
+test note, uppercase it, Undo; report the result in text, image only on a defect. Copy/apply format
+intentionally transfers paragraph alignment/spacing as well as visual marks and preserves links.
+Real focus, announcements, keyboard/overflow/DPI and PDF/consumer layout remain pending.
+
+IT: Aa apre cinque modi maiuscole/minuscole e copia/applica formato visivo.19 nuovi PM verdi; i145
+Node comprendono30 casi modelli futuri, non comandi attivati.316 nativi selezionati, build,
+TypeScript/Vite e review statica verdi; nessuna GUI sul PC del proprietario. Basta una prova:
+selezione mista in appunto di test, maiuscolo, Annulla; esito testuale e immagine solo con difetto.
+Copia/applica trasferisce intenzionalmente anche allineamento/interlinea e conserva i link. Restano
+focus/annunci/tastiera/overflow/DPI reali e impaginazione PDF/consumer.
+
+### Owner text check and menu correction — 2026-12-02
+
+EN: The owner confirmed in text that preview.14 uppercases the selected phrase and Undo restores it.
+That verifies those two observed actions only. The supplied Aa screenshot then shows the expanded
+inline utility occupying the toolbar/paper area and clipping its lower controls. The owner
+explicitly requested a compact menu instead. The redesign moves five case choices into an anchored
+overlay and format capture/application into separate ribbon controls; actual .15 visual acceptance
+remains pending. No new screenshot set is requested.
+
+IT: Conferma testuale del proprietario: nella .14 il maiuscolo funziona e Annulla ripristina la
+frase. Sono confermate solo queste due azioni. Lo screenshot Aa mostra poi il pannello nel flusso
+che occupa l'area della barra/documento e taglia i controlli inferiori; richiesto esplicitamente un
+menu compatto. La correzione porta cinque voci in un menu ancorato e Copia/Applica formato nella
+barra. Accettazione visiva reale della .15 ancora pendente; nessuna nuova serie di screenshot.
+
+### Owner compact-menu acceptance / Accettazione menu — 2026-12-02
+
+EN: The owner confirmed the .15 Aa menu is compact, next to its button and does not move or clip the
+document. No additional image was required for that observation. The subsequent four crops identify
+the same inline-surface defect in Link, Table and Cover. Conversion of all expanding surfaces
+remains open; targeted popup verification follows that next candidate rather than asking for every
+application screen. Keyboard/assistive technology, DPI, both languages and print remain separate
+qualification.
+
+IT: Confermato il menu Aa .15 compatto, vicino al pulsante, senza spostare/tagliare il documento.
+Nessuna altra immagine necessaria per questa osservazione. Quattro ritagli successivi individuano lo
+stesso difetto in Link/Tabella/Frontespizio; resta aperta la conversione di tutti i pannelli
+espandibili. Prova mirata dei popup nella prossima candidata, senza ripetere tutte le schermate.
+Tastiera/tecnologie assistive, DPI, entrambe le lingue e stampa restano qualifiche distinte.

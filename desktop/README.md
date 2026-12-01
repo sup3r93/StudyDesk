@@ -15,7 +15,9 @@ footer. The editor toolbar appears only in text-edit mode; A4 paper stays white 
 
 The editing ribbon has SVG icons and named, spaced groups under Text, Insert, Study and Layout. A
 contextual Table tab appears inside a table; narrow windows scroll command groups horizontally. The
-current ribbon still needs live visual and keyboard qualification.
+current ribbon still needs live visual and keyboard qualification. The Aa palette changes selected
+text case and captures/applies visual formatting plus paragraph alignment/spacing, without copying
+links, content or using the OS clipboard.
 
 Insert offers a keyboard table grid/custom dimensions, literal symbols, date text and original
 editable covers. Layout offers18 paper presets, custom sizes and four independent margins. Applying
@@ -42,6 +44,10 @@ needed an undisturbed PC session. See the
 [UI verification record](../docs/DESKTOP_UI_VERIFICATION.md). Screen-reader editing, high-DPI
 behavior and native file dialogs remain release-validation work. No accessibility compliance is
 claimed from automated tests alone.
+
+Aa is a compact anchored case menu. The separate Format group captures/applies visual formatting;
+opening the case menu does not resize the paper viewport. Other expanding surfaces are being
+converted to menus or bounded form popups.
 
 ## Implemented foundation
 

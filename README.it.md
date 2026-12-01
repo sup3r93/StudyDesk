@@ -39,6 +39,9 @@ impaginazione con18 formati e margini indipendenti. Il
 [programma editor completo](docs/EDITOR_FEATURE_PROGRAM.md) segue le funzioni Word ancora aperte; i
 moduli prototipo non sono comandi attivati.
 
+La scheda Testo comprende anche maiuscole/minuscole e copia/applica del solo formato visivo; focus e
+resa reali restano da qualificare.
+
 ## Comportamento previsto
 
 - Scrivere subito offline, senza registrazione, account o connessione Internet.

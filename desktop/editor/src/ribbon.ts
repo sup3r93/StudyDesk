@@ -2,6 +2,7 @@ import type { Editor } from '@tiptap/core';
 import { createRibbonIcon } from './ribbon-icons';
 import { RibbonInsertTools } from './ribbon-insert-tools';
 import { PageLayoutTools } from './ribbon-page-layout';
+import { RibbonTextTools } from './ribbon-text-panel';
 import { applyPageLayout, getDocumentPageLayout, pageLayoutPresets } from './document-page-layout';
 import type { DocumentPageLayout } from './document-page-layout';
 import { resizeRibbonFont } from './ribbon-command-tools';
@@ -60,6 +61,8 @@ export class EditorRibbon {
   private readonly insertTools: RibbonInsertTools;
   private readonly pageLayoutTools: PageLayoutTools;
   private readonly pageLayoutButton: HTMLButtonElement;
+  private readonly textTools: RibbonTextTools;
+  private readonly textToolsButton: HTMLButtonElement;
 
   /** Construct the ribbon without adding native privileges or introducing any network-capable feature. */
   constructor(
@@ -151,6 +154,18 @@ export class EditorRibbon {
       undefined,
       () => editor.can().redo(),
     );
+    const formatPainter = this.group(text, 'editor.group.format', 'format');
+    this.button(formatPainter, 'editor.formatPainter.copy', 'copy', () =>
+      this.textTools.captureFormat(),
+    );
+    this.button(
+      formatPainter,
+      'editor.formatPainter.apply',
+      'apply',
+      () => this.textTools.applyFormat(),
+      undefined,
+      () => this.textTools.hasFormat,
+    );
     const font = this.group(text, 'editor.group.font', 'font');
     this.heading = this.select(
       font,
@@ -221,6 +236,19 @@ export class EditorRibbon {
     this.button(marks, 'editor.clearFormatting', 'T×', () =>
       editor.chain().focus().unsetAllMarks().clearNodes().run(),
     );
+    this.textToolsButton = this.button(font, 'editor.textTools', 'Aa', () => this.openTextTools());
+    this.textToolsButton.setAttribute('aria-expanded', 'false');
+    this.textToolsButton.setAttribute('aria-controls', 'ribbon-text-tools');
+    this.textToolsButton.setAttribute('aria-haspopup', 'menu');
+    this.textToolsButton.classList.add('ribbon-command--menu');
+    this.textToolsButton.addEventListener('keydown', (event) => {
+      if (event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey)
+        return;
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault();
+        if (!this.textTools.isOpen) this.openTextTools(event.key === 'ArrowUp');
+      }
+    });
     this.arrangeFont(font);
     const paragraph = this.group(text, 'editor.group.paragraph', 'paragraph');
     for (const [index, alignment] of alignments.entries())
@@ -323,6 +351,7 @@ export class EditorRibbon {
     tableButton.setAttribute('aria-expanded', 'false');
     tableButton.setAttribute('aria-controls', 'ribbon-insert-table');
     this.button(links, 'editor.link', undefined, () => {
+      this.textTools.close(false);
       this.insertTools.close(false);
       this.pageLayoutTools.close(false);
       this.linkPanel.hidden = !this.linkPanel.hidden;
@@ -564,8 +593,14 @@ export class EditorRibbon {
     root.append(this.linkPanel);
     this.insertTools = new RibbonInsertTools(root, editor, translate);
     this.pageLayoutTools = new PageLayoutTools(root, editor, translate);
+    this.textTools = new RibbonTextTools(root, editor, translate);
     root.addEventListener('keydown', (event) => {
       if (event.key === 'Escape' && !event.isComposing) {
+        if (this.textTools.isOpen) {
+          this.textTools.close(true);
+          event.preventDefault();
+          return;
+        }
         if (this.pageLayoutTools.isOpen) {
           this.pageLayoutTools.close(true);
           event.preventDefault();
@@ -602,6 +637,7 @@ export class EditorRibbon {
   /** Clear utility inputs only when native code selects/clears a document, never on a same-note transaction. */
   resetContext(): void {
     this.pageLayoutTools.close(false);
+    this.textTools.close(false);
     this.insertTools.close(false);
     this.findPanel.hidden = true;
     this.linkPanel.hidden = true;
@@ -617,6 +653,7 @@ export class EditorRibbon {
   refresh(): void {
     this.root.hidden = !this.editor.isEditable;
     if (!this.editor.isEditable) {
+      this.textTools.close(false);
       this.insertTools.close(false);
       this.pageLayoutTools.close(false);
     }
@@ -691,6 +728,7 @@ export class EditorRibbon {
     this.linkStatus.textContent = '';
     this.insertTools.refreshLanguage();
     this.pageLayoutTools.refreshLanguage();
+    this.textTools.refreshLanguage();
     this.refresh();
   }
 
@@ -698,6 +736,7 @@ export class EditorRibbon {
   private selectTab(index: number): void {
     if (!this.tabs[index] || this.tabs[index]!.hidden) index = 0;
     if (index !== this.selectedTab) {
+      this.textTools.close(false);
       this.insertTools.close(false);
       this.pageLayoutTools.close(false);
     }
@@ -745,7 +784,11 @@ export class EditorRibbon {
       first.append(parent.querySelector(`[data-title="editor.${key}"]`)!);
     for (const key of ['bold', 'italic', 'underline', 'strike', 'subscript', 'superscript'])
       second.append(parent.querySelector(`[data-title="editor.${key}"]`)!);
-    second.append(this.color.closest('label')!, this.highlight.closest('label')!);
+    second.append(
+      this.color.closest('label')!,
+      this.highlight.closest('label')!,
+      this.textToolsButton,
+    );
     parent.append(first, second);
   }
 
@@ -939,10 +982,20 @@ export class EditorRibbon {
     if (resizeRibbonFont(this.editor, direction)) this.editor.commands.focus();
   }
 
+  /** Keep a visual-only format snapshot in memory; no system clipboard or note identity is copied. */
+  private openTextTools(last = false): void {
+    this.findPanel.hidden = true;
+    this.linkPanel.hidden = true;
+    this.insertTools.close(false);
+    this.pageLayoutTools.close(false);
+    this.textTools.open(this.textToolsButton, last);
+  }
+
   /** Open one insertion surface without resetting the retained document selection. */
   private openPageLayout(proposedLayout?: DocumentPageLayout, rejected = false): void {
     this.findPanel.hidden = true;
     this.linkPanel.hidden = true;
+    this.textTools.close(false);
     this.insertTools.close(false);
     this.pageLayoutTools.open(this.pageLayoutButton, proposedLayout, rejected);
   }
@@ -954,12 +1007,14 @@ export class EditorRibbon {
   ): void {
     this.findPanel.hidden = true;
     this.linkPanel.hidden = true;
+    this.textTools.close(false);
     this.pageLayoutTools.close(false);
     this.insertTools.open(tool, trigger);
   }
 
   /** Open search without changing the editor's document selection. */
   private openFind(): void {
+    this.textTools.close(false);
     this.insertTools.close(false);
     this.pageLayoutTools.close(false);
     this.findPanel.hidden = false;

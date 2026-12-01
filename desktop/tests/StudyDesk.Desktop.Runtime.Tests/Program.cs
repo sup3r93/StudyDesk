@@ -546,7 +546,7 @@ public static class Program
         percent.Value = 57;
         PageDto[] pages = (await storage.GetPagesAsync((await storage.GetPageAsync(pageId, cancellationToken))!.SpaceId, cancellationToken)).ToArray();
         PageDto other = pages.First(page => page.Id != pageId);
-        await ((Task)open.Invoke(window, [other, false])!).WaitAsync(TimeSpan.FromSeconds(5), cancellationToken);
+        await InvokeAsync("NavigateToPageAsync", [other]);
         PageStudyDataDto savedOnNavigation = await ReadStudyAsync();
         if (savedOnNavigation.Progress.Percent != 57)
         {
