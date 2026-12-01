@@ -42,6 +42,11 @@ moduli prototipo non sono comandi attivati.
 La scheda Testo comprende anche maiuscole/minuscole e copia/applica del solo formato visivo; focus e
 resa reali restano da qualificare.
 
+L'editor usa il motore open source Tiptap/ProseMirror. StudyDesk realizza barra, controller popup e
+integrazioni native. Aa usa un menu compatto; gli altri moduli espandibili attivi ora si aprono
+sopra il foglio senza ridimensionarlo. La revisione popup .16 richiede una verifica visiva mirata
+dal vivo. Vedi [il registro delle verifiche](docs/DESKTOP_UI_VERIFICATION.md).
+
 ## Comportamento previsto
 
 - Scrivere subito offline, senza registrazione, account o connessione Internet.

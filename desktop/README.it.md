@@ -50,8 +50,8 @@ Il pannello Aa modifica maiuscole/minuscole della selezione e copia/applica il f
 compresi allineamento/interlinea del paragrafo, conservando i link senza usare la clipboard OS.
 
 Aa è un menu compatto ancorato. Il gruppo Formato separato copia/applica il formato visivo;
-l’apertura di Aa non ridimensiona il documento. Gli altri pannelli espandibili sono in conversione a
-menu o popup limitati per i moduli.
+l’apertura di Aa non ridimensiona il documento. Gli altri moduli espandibili attivi ora usano popup
+flottanti limitati alla finestra; la verifica visiva mirata .16 resta aperta.
 
 ## Base implementata
 
@@ -407,3 +407,10 @@ sola anteprima. Formati o dimensioni non visualizzabili vengono dichiarati non d
 chiusura attende le letture in corso. Non ci sono ripristino/applicazione/export dalla cronologia né
 pulizia automatica per retention. Tastiera/focus, scala e resa dei dialoghi reali restano da
 qualificare. Vedi il [contratto dello storico locale](src/StudyDesk.Desktop.Core/Storage/README.md).
+
+### Popup barra .16
+
+Tabella, frontespizio, simboli, data, collegamento, ricerca/sostituzione e impaginazione custom ora
+usano moduli flottanti non modali e limitati alla finestra. Aa conserva il menu compatto.
+Escape/chiusura esterna conserva la selezione; validazioni fallite conservano i valori digitati.
+Nessun pannello spinge il foglio in basso. Verifica visiva reale dei popup ancora da completare.

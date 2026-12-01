@@ -623,3 +623,19 @@ Nessuna altra immagine necessaria per questa osservazione. Quattro ritagli succe
 stesso difetto in Link/Tabella/Frontespizio; resta aperta la conversione di tutti i pannelli
 espandibili. Prova mirata dei popup nella prossima candidata, senza ripetere tutte le schermate.
 Tastiera/tecnologie assistive, DPI, entrambe le lingue e stampa restano qualifiche distinte.
+
+### Preview.16 floating forms / Moduli flottanti — 2026-12-02
+
+EN: All active expanding ribbon forms use bounded body portals.129 active editor tests and316
+selected headless native tests pass; the clean-source Windows build is0 warnings/errors. The
+previous published43284bb passes CI46770499819, including actual CEF/autosave; that smoke does not
+test the new popup controls. No .16 live rendering or complete accessibility claim is made. One
+requested check only: in a test note open Insert → Table, confirm it floats near the button without
+moving the paper, then press Escape. A text result is enough; send an image only if broken.
+
+IT: Tutti i moduli espandibili attivi sono portali body limitati alla finestra.129 test editor e316
+nativi selezionati verdi, build pulita0/0. Il precedente43284bb passa CI46770499819 con CEF/
+autosalvataggio reali; la smoke non prova i nuovi controlli popup. Nessuna qualifica visiva .16 o
+accessibilità completa dichiarata. Una sola prova: in un appunto di test apri Inserisci → Tabella,
+controlla che il popup resti vicino al pulsante senza spostare il foglio, poi premi Escape. Basta
+esito testuale; immagine solo in caso di difetto.

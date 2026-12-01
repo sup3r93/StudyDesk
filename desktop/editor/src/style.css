@@ -228,7 +228,7 @@ body {
   width: 18px;
   height: 18px;
 }
-#toolbar .ribbon-command {
+:is(#toolbar, .ribbon-popover) .ribbon-command {
   gap: 7px;
   border-color: transparent;
   padding: 6px 8px;
@@ -237,11 +237,11 @@ body {
   font-size: 12px;
   line-height: 1.15;
 }
-#toolbar .ribbon-command:hover:not(:disabled),
-#toolbar .ribbon-command[aria-pressed='true'] {
+:is(#toolbar, .ribbon-popover) .ribbon-command:hover:not(:disabled),
+:is(#toolbar, .ribbon-popover) .ribbon-command[aria-pressed='true'] {
   border-color: var(--chrome-accent);
 }
-#toolbar .ribbon-command--icon {
+:is(#toolbar, .ribbon-popover) .ribbon-command--icon {
   width: 30px;
   min-width: 30px;
   height: 30px;
@@ -249,7 +249,7 @@ body {
   padding: 5px;
   gap: 0;
 }
-#toolbar .ribbon-command--large {
+:is(#toolbar, .ribbon-popover) .ribbon-command--large {
   flex-direction: column;
   gap: 7px;
   min-width: 76px;
@@ -257,15 +257,15 @@ body {
   max-width: 122px;
   padding: 6px 9px;
 }
-#toolbar .ribbon-command--large .ribbon-icon {
+:is(#toolbar, .ribbon-popover) .ribbon-command--large .ribbon-icon {
   width: 28px;
   height: 28px;
 }
-#toolbar .ribbon-command--large .ribbon-label {
+:is(#toolbar, .ribbon-popover) .ribbon-command--large .ribbon-label {
   max-width: 102px;
   text-align: center;
 }
-#toolbar .ribbon-command--style {
+:is(#toolbar, .ribbon-popover) .ribbon-command--style {
   flex-direction: column;
   min-width: 50px;
   max-width: 58px;
@@ -273,15 +273,15 @@ body {
   gap: 8px;
   padding: 5px;
 }
-#toolbar .ribbon-command--style .ribbon-icon {
+:is(#toolbar, .ribbon-popover) .ribbon-command--style .ribbon-icon {
   width: 26px;
   height: 26px;
 }
-#toolbar .ribbon-label {
+:is(#toolbar, .ribbon-popover) .ribbon-label {
   overflow-wrap: normal;
   word-break: normal;
 }
-#toolbar .ribbon-command:focus-visible {
+:is(#toolbar, .ribbon-popover) .ribbon-command:focus-visible {
   scroll-margin-inline: 16px;
 }
 #toolbar .color-label {
@@ -1052,7 +1052,7 @@ input[type='color'] {
   gap: 4px;
   width: max-content;
 }
-#toolbar .ribbon-table-grid button {
+:is(#toolbar, .ribbon-popover) .ribbon-table-grid button {
   width: 24px;
   height: 24px;
   min-height: 24px;
@@ -1060,7 +1060,7 @@ input[type='color'] {
   border-radius: 3px;
   background: var(--chrome-surface);
 }
-#toolbar .ribbon-table-grid .table-preview {
+:is(#toolbar, .ribbon-popover) .ribbon-table-grid .table-preview {
   background: var(--chrome-active);
   border-color: var(--chrome-accent);
 }
@@ -1069,7 +1069,7 @@ input[type='color'] {
   grid-template-columns: repeat(auto-fit, 40px);
   gap: 8px;
 }
-#toolbar .ribbon-symbol-grid button {
+:is(#toolbar, .ribbon-popover) .ribbon-symbol-grid button {
   width: 40px;
   height: 40px;
   font-size: 22px;
@@ -1086,7 +1086,7 @@ input[type='color'] {
   gap: 14px;
   margin-bottom: 12px;
 }
-#toolbar .ribbon-cover-card {
+:is(#toolbar, .ribbon-popover) .ribbon-cover-card {
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -1142,7 +1142,7 @@ input[type='color'] {
   justify-content: center;
   gap: 6px;
 }
-#toolbar .ribbon-command--menu {
+:is(#toolbar, .ribbon-popover) .ribbon-command--menu {
   width: 42px;
   min-width: 42px;
   gap: 4px;
@@ -1233,6 +1233,106 @@ input[type='color'] {
 @media print {
   .ribbon-case-menu,
   .ribbon-format-notice {
+    display: none !important;
+  }
+}
+
+/* Nonmodal form portals share ribbon controls without changing toolbar or page dimensions. */
+.ribbon-popover {
+  position: fixed;
+  z-index: 1000;
+  min-width: 0;
+  max-width: calc(100vw - 16px);
+  max-height: calc(100vh - 16px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scroll-padding: 12px;
+  margin: 0;
+  padding: 14px;
+  border: 1px solid var(--chrome-border);
+  border-radius: 8px;
+  background: var(--chrome-surface);
+  color: var(--chrome-text);
+  box-shadow: 0 8px 28px rgb(0 0 0 / 28%);
+  font-size: 13px;
+  line-height: 1.4;
+}
+.ribbon-popover h2 {
+  margin: 0 0 12px;
+  font-size: 15px;
+  line-height: 1.35;
+  font-weight: 600;
+}
+.ribbon-popover p,
+.ribbon-popover .ribbon-hint,
+.ribbon-popover .utility-status {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.ribbon-popover .ribbon-hint {
+  color: var(--chrome-muted);
+  font-size: 12px;
+  margin: 10px 0;
+}
+.ribbon-popover .utility-status:empty {
+  display: none;
+}
+.ribbon-popover .check-label {
+  max-width: 100%;
+}
+.ribbon-popover .ribbon-table-grid {
+  max-width: 100%;
+  grid-template-columns: repeat(8, minmax(0, 24px));
+}
+.ribbon-popover .ribbon-table-grid button {
+  width: 100%;
+}
+.ribbon-popover.ribbon-utility-popover {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+}
+.ribbon-utility-popover .input-label,
+.ribbon-utility-popover input[type='text'] {
+  width: 100%;
+  min-width: 0;
+}
+.ribbon-utility-popover h2,
+.ribbon-utility-popover .ribbon-tool-footer {
+  margin: 0;
+}
+.ribbon-utility-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ribbon-popover .ribbon-cover-gallery {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.ribbon-popover .ribbon-cover-card {
+  width: 100%;
+  min-width: 0;
+}
+.ribbon-popover.ribbon-page-layout-tools form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.ribbon-popover .ribbon-page-layout-preset {
+  grid-column: 1 / -1;
+}
+.ribbon-popover .ribbon-page-layout-fields {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (max-width: 520px) {
+  .ribbon-popover.ribbon-page-layout-tools form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media print {
+  .ribbon-popover {
     display: none !important;
   }
 }

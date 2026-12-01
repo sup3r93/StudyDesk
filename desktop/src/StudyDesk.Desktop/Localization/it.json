@@ -809,7 +809,7 @@
   "editor.table.insert": "Inserisci tabella",
   "editor.table.invalidSize": "Inserisci un numero intero da 1 a 20 per righe e colonne.",
   "editor.table.sizeHint": "Griglia rapida o dimensioni personalizzate: fino a 20 righe e 20 colonne.",
-  "editor.table.dimensions": "{0} righe × {1} colonne",
+  "editor.table.dimensions": "Righe: {0} · Colonne: {1}",
   "editor.symbol.insert": "Inserisci simbolo {0}",
   "editor.insertDate": "Inserisci data",
   "editor.insertDateTime": "Inserisci data e ora",

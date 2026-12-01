@@ -38,6 +38,11 @@ the [server guide](server/README.md) for implemented behavior and limitations. S
 real-time collaboration, attachments, Windows Hello, complete exports and Studiario migration remain
 later milestones. Existing services have not been migrated or removed.
 
+The editor uses the open-source Tiptap/ProseMirror engine. StudyDesk supplies its ribbon, popup
+controllers and native integrations. Aa uses a compact menu; all other active expanding ribbon forms
+now float over the page instead of resizing it. The .16 popup revision still needs targeted live
+visual qualification. See [the verification record](docs/DESKTOP_UI_VERIFICATION.md).
+
 ## Intended experience
 
 - Start writing offline immediately, without registration, an account or an Internet connection.

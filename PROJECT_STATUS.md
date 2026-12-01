@@ -9,17 +9,19 @@ is retained.
 
 ## Latest integrated preview / Ultima anteprima integrata
 
-Preview.15 is the latest immutable local candidate. Aa now opens a compact anchored menu; visual
-format capture/application are separate ribbon controls. The owner confirmed case/Undo in .14 and
-the corrected menu in .15. Conversion of **all other expanding command panels** into appropriate
-menus/popups is the immediate open priority. Draft PR#6 contains the consolidated foundation;
-runtime CI qualification and the complete editor feature program remain open.
+Preview.16 is the latest local candidate: all active expanding ribbon forms now use bounded,
+nonmodal floating popups. Aa retains its accepted compact menu. The owner confirmed case/Undo in .14
+and the Aa menu in .15; actual .16 popup rendering remains a targeted owner check. Draft PR#6
+contains the consolidated foundation. CI run46770499819 is fully green on commit43284bb, including
+real CEF/autosave and registration-failure isolation; this is the preceding published checkpoint,
+not a remote qualification of the .16 delta. The complete editor feature program remains open.
 
-La preview.15 è la candidata locale immutabile più recente: menu Aa compatto ancorato e Copia/
-Applica formato separati nella barra. Confermati dal proprietario caso/Annulla .14 e menu .15.
-Priorità immediata aperta: convertire **tutti gli altri pannelli espandibili** in menu/popup adatti.
-Base consolidata nella PR#6 in bozza; qualifica runtime CI e programma editor completo ancora
-aperti.
+La preview.16 è la candidata locale più recente: tutti i moduli espandibili attivi della barra usano
+popup flottanti non modali e limitati alla finestra. Aa conserva il menu compatto accettato.
+Confermati caso/Annulla .14 e menu .15; la resa reale .16 richiede solo una prova mirata. Base nella
+PR#6 in bozza. CI46770499819 tutta verde su43284bb, incluse CEF/autosalvataggio e isolamento dei
+fallimenti di registrazione: qualifica del checkpoint precedente, non ancora del delta .16. Il
+programma editor completo resta aperto.
 
 ## English
 
@@ -1435,3 +1437,64 @@ attivati, esclusi dal perimetro precedente. La pubblicazione ristretta comprende
 testo/formato/menu, test relativi, documentazione e correzione navigazione del test runtime.
 Modelli/codec oggetti e loro fixture restano locali; i conteggi sopra non sono test presenti in
 questa pubblicazione.
+
+## Preview.16 — floating ribbon forms, 2026-12-02
+
+### English
+
+The owner's four crops show Link, Table and Cover still expanding in document flow after Aa was
+accepted. All active expanding forms now use `RibbonPopover`: Table/Cover/Symbols/Date400px,
+Find/Link430px and physical PageLayout600px. Existing IDs and translated controls are retained in
+fixed body portals with role dialog, an accessible localized name and aria-modal false. They clamp
+and flip within the visual viewport, center only when neither anchored side offers a usable form,
+and scroll internally. One form is open at a time; Aa is closed explicitly when another opens. Popup
+controls and gallery/grid styles work outside the toolbar. No document or toolbar height is
+allocated to these forms, and none prints.
+
+`new RibbonPopover(panel, {width, label, isAvailable, onClosed?, scrollRegion?})` exposes `isOpen`,
+`open(trigger, focusTarget?)`, `close(restoreFocus)` and `refresh()`. It owns listener cleanup,
+Escape, logical Tab exits, outside focus/pointer/scroll dismissal, viewport reflow and
+read-only/context closure. It owns no editor commands, raw form values or persistent settings.
+Search alone retains its popup while the paper scrolls to the next match; query/replace focus is
+preserved. Ctrl+F/H first exposes the Text tab and focuses the corresponding retained input.
+Validation refusals preserve typed values and stay open; successful edits retain existing undo
+transactions and return to the editor. Insert now translates its own portal subtree. Table size
+labels use Rows/Columns captions to avoid incorrect singular/plural forms.
+
+The active editor suite passes129/129, including8 new pure placement/key cases; strict TypeScript,
+Vite and Prettier pass. A clean archive of published43284bb plus exactly11 active UI files excludes
+all unregistered equation/drawing/rich-object prototypes and their C# fixtures/codecs. Its Windows
+solution builds with0 warnings/errors;316 selected native headless cases pass. Runtime tests are
+compiled only locally. No local graphical Host, Window, CEF, browser, profile or live server was
+started. Actual popup layout, DPI, assistive technology and printing remain manual qualification. No
+dependency, document format, storage schema or synchronization protocol changed.
+
+Publication uses an explicit UI/docs allowlist. The earlier broad prototype publication was rejected
+by automatic approval review because it included future unactivated codecs/fixtures; the
+UI-only43284bb publication succeeded. Future format3 work remains private and unactivated. Daybreak
+static reports01a233de-19bc-7a50-8cd5-05756d642733 and 01a233f8-397a-7f32-93db-506882178e81 found no
+concrete defects in the private export/transport snapshots;143 private transport assertions are
+reported separately, not part of this UI suite.
+
+### Italiano
+
+I quattro ritagli mostrano Link/Tabella/Frontespizio ancora nel flusso dopo l'accettazione di Aa.
+Ora tutti i moduli espandibili attivi usano `RibbonPopover`:400px per inserimento,430px per ricerca
+e link,600px per impaginazione. Portali fixed nel body, dialog non modali con nome localizzato,
+limiti della finestra, apertura sopra/sotto o centrata solo quando necessario e scroll interno. Un
+solo modulo aperto; Aa chiude esplicitamente prima degli altri. Stili di comandi/griglie/gallerie
+applicati anche fuori dalla barra; nessuno spazio sottratto al foglio e nessun popup stampato.
+
+Contratto API identico alla sezione inglese. Escape e uscite Tab mantengono il focus logico;
+chiusura da eventi esterni, cambio contesto o sola lettura con rilascio listener. La sola ricerca
+resta aperta mentre il foglio raggiunge un risultato. Ctrl+F/H espone Testo e il campo corretto. Gli
+errori conservano valori e popup; successo mantiene Annulla e torna all'editor. Traduzione autonoma
+di Inserisci e didascalie Righe/Colonne corrette.
+
+129/129 prove editor attive, TypeScript/Vite/Prettier verdi; copia pulita del commit pubblicato con
+soli11 file UI, senza prototipi futuri. Build Windows0/0 e316 nativi selezionati senza finestre.
+Runtime solo compilato localmente; nessun Host/Window/CEF/browser, profilo reale o server avviato.
+Resa popup, DPI, tecnologie assistive e stampa restano da qualificare dal vivo. Dipendenze, formato
+documenti, archivi e protocollo invariati. Pubblicazione limitata a UI/docs; prototipi formato3
+esclusi dopo il rifiuto automatico del payload ampliato. Review e143 prove private dei prototipi
+restano evidenze distinte, senza attivazione.

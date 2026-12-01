@@ -1,6 +1,7 @@
 import type { Editor } from '@tiptap/core';
 import { insertCoverPage } from './ribbon-cover';
 import { createRibbonIcon } from './ribbon-icons';
+import { RibbonPopover } from './ribbon-popover';
 import {
   formatRibbonDate,
   insertRibbonDate,
@@ -15,6 +16,7 @@ type Tool = 'table' | 'symbols' | 'date' | 'cover';
 /** Own bounded insertion controls without moving the editor selection or persisting UI state. */
 export class RibbonInsertTools {
   private readonly root: HTMLElement;
+  private readonly popover: RibbonPopover;
   private readonly panels = new Map<Tool, HTMLElement>();
   private readonly status: HTMLElement;
   private readonly rows: HTMLInputElement;
@@ -22,7 +24,6 @@ export class RibbonInsertTools {
   private readonly header: HTMLInputElement;
   private readonly tableButtons: HTMLButtonElement[] = [];
   private readonly datePreview: HTMLElement;
-  private trigger: HTMLButtonElement | null = null;
   private statusKey: string | null = null;
   private tablePreview: readonly [number, number] | null = null;
   private current: Tool | null = null;
@@ -32,14 +33,14 @@ export class RibbonInsertTools {
     private readonly editor: Editor,
     private readonly translate: Translate,
   ) {
-    this.root = document.createElement('section');
+    this.root = host.ownerDocument.createElement('section');
+    this.root.id = 'ribbon-insert-tools';
     this.root.className = 'ribbon-insert-tools';
     this.root.hidden = true;
     const heading = document.createElement('h2');
     heading.id = 'ribbon-insert-title';
     this.root.setAttribute('aria-labelledby', heading.id);
     this.root.append(heading);
-    host.append(this.root);
 
     const table = this.panel('table');
     const grid = document.createElement('div');
@@ -76,7 +77,7 @@ export class RibbonInsertTools {
           for (const cell of this.tableButtons) cell.tabIndex = -1;
           const next = this.tableButtons[(nextRow - 1) * 8 + nextColumn - 1]!;
           next.tabIndex = 0;
-          next.focus();
+          this.focus(next);
         });
         grid.append(button);
         this.tableButtons.push(button);
@@ -99,7 +100,7 @@ export class RibbonInsertTools {
         this.rows.setAttribute('aria-invalid', String(!this.rows.checkValidity()));
         this.columns.setAttribute('aria-invalid', String(!this.columns.checkValidity()));
         this.feedback('editor.table.invalidSize');
-        (this.rows.checkValidity() ? this.columns : this.rows).focus();
+        this.focus(this.rows.checkValidity() ? this.columns : this.rows);
         return;
       }
       this.rows.removeAttribute('aria-invalid');
@@ -163,6 +164,7 @@ export class RibbonInsertTools {
     this.status.className = 'utility-status';
     this.status.id = 'ribbon-insert-status';
     this.status.setAttribute('role', 'status');
+    this.status.setAttribute('aria-live', 'polite');
     this.rows.setAttribute('aria-describedby', this.status.id);
     this.columns.setAttribute('aria-describedby', this.status.id);
     this.root.append(this.status);
@@ -170,49 +172,63 @@ export class RibbonInsertTools {
     footer.className = 'ribbon-tool-footer';
     this.action(footer, 'editor.close', () => this.close(true));
     this.root.append(footer);
+    this.popover = new RibbonPopover(this.root, {
+      width: 400,
+      label: () => this.translate(`editor.tools.${this.current ?? 'table'}`),
+      isAvailable: () => !this.editor.isDestroyed && this.editor.isEditable,
+      onClosed: () => this.closed(),
+    });
     this.refreshLanguage();
   }
 
-  /** Show a single insertion surface; opening it never changes document or selection. */
+  /** Show one floating insertion surface without changing document, selection or toolbar height. */
   open(tool: Tool, trigger: HTMLButtonElement): void {
-    if (!this.editor.isEditable) return;
-    if (this.current === tool && !this.root.hidden) {
+    if (this.editor.isDestroyed || !this.editor.isEditable) return;
+    if (this.current === tool && this.isOpen) {
       this.close(true);
       return;
     }
     this.close(false);
-    this.trigger = trigger;
     this.current = tool;
-    trigger.setAttribute('aria-expanded', 'true');
-    this.root.hidden = false;
-    this.root.querySelector('h2')!.textContent = this.translate(`editor.tools.${tool}`);
     for (const [key, panel] of this.panels) panel.hidden = key !== tool;
     this.refreshLanguage();
     const target =
       tool === 'table'
         ? this.tableButtons.find((button) => button.tabIndex === 0)
-        : this.panels.get(tool)?.querySelector<HTMLElement>('button, input');
-    target?.focus();
-    this.root.scrollIntoView({ block: 'nearest' });
+        : (this.panels.get(tool)?.querySelector<HTMLElement>('button, input') ?? undefined);
+    if (!this.popover.open(trigger, target)) this.close(false);
+    else if (target) this.focus(target);
   }
 
   /** Report visibility without exposing internal input or selection state. */
   get isOpen(): boolean {
-    return !this.root.hidden;
+    return this.popover.isOpen;
   }
 
-  /** Context changes close utilities without stealing focus from native navigation. */
+  /** Every closure releases the portal's listeners; raw dimensions survive context changes. */
   close(restoreFocus: boolean): void {
-    this.root.hidden = true;
+    const wasOpen = this.isOpen;
+    this.popover.close(restoreFocus);
+    if (!wasOpen) this.closed();
+  }
+
+  private closed(): void {
     this.current = null;
-    this.trigger?.setAttribute('aria-expanded', 'false');
-    if (restoreFocus && this.editor.isEditable) this.trigger?.focus();
-    this.trigger = null;
     this.feedback(null);
   }
 
   /** Localize labels and examples while preserving any dimensions the user has entered. */
   refreshLanguage(): void {
+    // The portal is outside the ribbon, so it owns all of its translated labels and names.
+    for (const element of this.root.querySelectorAll<HTMLElement>('[data-label]'))
+      element.textContent = this.translate(element.dataset.label!);
+    for (const element of this.root.querySelectorAll<HTMLElement>('[data-title]')) {
+      const text = this.translate(element.dataset.title!);
+      element.title = text;
+      element.setAttribute('aria-label', text);
+    }
+    for (const element of this.root.querySelectorAll<HTMLElement>('[data-aria-label]'))
+      element.setAttribute('aria-label', this.translate(element.dataset.ariaLabel!));
     for (const button of this.tableButtons) {
       const title = this.translate(
         'editor.table.dimensions',
@@ -236,6 +252,7 @@ export class RibbonInsertTools {
     if (this.statusKey) this.status.textContent = this.translate(this.statusKey);
     else if (this.tablePreview)
       this.status.textContent = this.translate('editor.table.dimensions', ...this.tablePreview);
+    if (this.isOpen) this.popover.refresh();
   }
 
   private panel(key: Tool): HTMLElement {
@@ -290,6 +307,7 @@ export class RibbonInsertTools {
     this.statusKey = null;
     this.tablePreview = [rows, columns];
     this.status.textContent = this.translate('editor.table.dimensions', rows, columns);
+    if (this.isOpen) this.popover.refresh();
   }
 
   private insertTable(rows: number, columns: number): void {
@@ -302,13 +320,35 @@ export class RibbonInsertTools {
       return;
     }
     this.close(false);
-    this.editor.commands.focus();
+    if (!this.editor.isDestroyed && this.editor.isEditable && this.visible(this.editor.view.dom))
+      this.editor.commands.focus();
   }
 
   private feedback(key: string | null): void {
     this.statusKey = key;
     this.tablePreview = null;
     this.status.textContent = key ? this.translate(key) : '';
+    if (this.isOpen) this.popover.refresh();
+  }
+
+  private visible(element: HTMLElement): boolean {
+    return (
+      element.isConnected &&
+      !element.closest('[hidden], [inert]') &&
+      element.getClientRects().length > 0
+    );
+  }
+
+  /** Scroll only this fixed form, never the document page or the ribbon viewport. */
+  private focus(element: HTMLElement): void {
+    if (!this.isOpen || !this.visible(element)) return;
+    element.focus({ preventScroll: true });
+    const bounds = this.root.getBoundingClientRect();
+    const field = element.getBoundingClientRect();
+    const top = bounds.top + this.root.clientTop;
+    const bottom = top + this.root.clientHeight;
+    if (field.top < top) this.root.scrollTop += field.top - top;
+    else if (field.bottom > bottom) this.root.scrollTop += field.bottom - bottom;
   }
 
   private language(): 'it' | 'en' {

@@ -217,7 +217,7 @@
   "editor.table.insert": "Insert table",
   "editor.table.invalidSize": "Enter a whole number from 1 to 20 for rows and columns.",
   "editor.table.sizeHint": "Use the quick grid or custom dimensions: up to 20 rows and 20 columns.",
-  "editor.table.dimensions": "{0} rows × {1} columns",
+  "editor.table.dimensions": "Rows: {0} · Columns: {1}",
   "editor.symbol.insert": "Insert symbol {0}",
   "editor.insertDate": "Insert date",
   "editor.insertDateTime": "Insert date and time",

@@ -46,8 +46,10 @@ behavior and native file dialogs remain release-validation work. No accessibilit
 claimed from automated tests alone.
 
 Aa is a compact anchored case menu. The separate Format group captures/applies visual formatting;
-opening the case menu does not resize the paper viewport. Other expanding surfaces are being
-converted to menus or bounded form popups.
+opening the case menu does not resize the paper viewport. Table, cover, symbols, date, link,
+find/replace and custom physical page settings now use bounded nonmodal floating forms.
+Escape/outside dismissal retains the document selection; validation refusals retain typed values.
+Targeted live popup qualification remains open.
 
 ## Implemented foundation
 

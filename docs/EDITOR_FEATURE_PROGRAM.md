@@ -97,3 +97,15 @@ Build/test e chiusura statica del delta sono registrati nel checkpoint .13; rest
 di paginazione, PDF e DOCX nel consumer. La
 [documentazione Chromium](https://developer.chrome.com/blog/print-margins) descrive i margini di
 stampa, ma non sostituisce le prove dell'applicazione inclusa nel pacchetto.
+
+## Popup qualification checkpoint / Checkpoint popup — 2026-12-02
+
+EN: Preview.16 converts every currently active expanding ribbon form into a nonmodal bounded
+floating popup. Aa keeps its accepted compact menu. Future rich-object controllers remain
+unregistered/private and must follow the same popup policy before activation.129 active editor cases
+pass; actual popup rendering, screen-reader use and print remain separate checks.
+
+IT: La preview.16 converte ogni modulo espandibile attualmente attivo in un popup flottante non
+modale limitato alla finestra. Aa conserva il menu accettato. I controller oggetti futuri restano
+privati/non registrati e dovranno seguire la stessa regola prima dell'attivazione.129 casi editor
+attivi verdi; resa reale, lettore schermo e stampa restano prove separate.

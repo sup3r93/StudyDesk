@@ -3,6 +3,7 @@ import { createRibbonIcon } from './ribbon-icons';
 import { RibbonInsertTools } from './ribbon-insert-tools';
 import { PageLayoutTools } from './ribbon-page-layout';
 import { RibbonTextTools } from './ribbon-text-panel';
+import { RibbonPopover } from './ribbon-popover';
 import { applyPageLayout, getDocumentPageLayout, pageLayoutPresets } from './document-page-layout';
 import type { DocumentPageLayout } from './document-page-layout';
 import { resizeRibbonFont } from './ribbon-command-tools';
@@ -48,11 +49,15 @@ export class EditorRibbon {
   private readonly orientation: HTMLSelectElement;
   private readonly margins: HTMLSelectElement;
   private readonly findPanel: HTMLElement;
+  private readonly findButton: HTMLButtonElement;
+  private readonly findPopover: RibbonPopover;
   private readonly query: HTMLInputElement;
   private readonly replacement: HTMLInputElement;
   private readonly caseSensitive: HTMLInputElement;
   private readonly matchStatus: HTMLElement;
   private readonly linkPanel: HTMLElement;
+  private readonly linkButton: HTMLButtonElement;
+  private readonly linkPopover: RibbonPopover;
   private readonly link: HTMLInputElement;
   private readonly linkStatus: HTMLElement;
   private readonly tabs: HTMLButtonElement[] = [];
@@ -329,7 +334,10 @@ export class EditorRibbon {
       );
     }
     const search = this.group(text, 'editor.group.editing', 'editing');
-    this.button(search, 'editor.findReplace', undefined, () => this.openFind());
+    this.findButton = this.button(search, 'editor.findReplace', undefined, () => this.openFind());
+    this.findButton.setAttribute('aria-controls', 'ribbon-find');
+    this.findButton.setAttribute('aria-haspopup', 'dialog');
+    this.findButton.setAttribute('aria-expanded', 'false');
     this.button(search, 'editor.selectAll', undefined, () =>
       editor.chain().focus().selectAll().run(),
     );
@@ -350,17 +358,10 @@ export class EditorRibbon {
     );
     tableButton.setAttribute('aria-expanded', 'false');
     tableButton.setAttribute('aria-controls', 'ribbon-insert-table');
-    this.button(links, 'editor.link', undefined, () => {
-      this.textTools.close(false);
-      this.insertTools.close(false);
-      this.pageLayoutTools.close(false);
-      this.linkPanel.hidden = !this.linkPanel.hidden;
-      this.link.value = String(editor.getAttributes('link').href ?? '');
-      if (!this.linkPanel.hidden) {
-        this.linkStatus.textContent = '';
-        this.link.focus();
-      }
-    });
+    this.linkButton = this.button(links, 'editor.link', undefined, () => this.openLink());
+    this.linkButton.setAttribute('aria-controls', 'ribbon-link');
+    this.linkButton.setAttribute('aria-haspopup', 'dialog');
+    this.linkButton.setAttribute('aria-expanded', 'false');
     this.button(
       blocks,
       'editor.quote',
@@ -516,8 +517,12 @@ export class EditorRibbon {
     this.outlineToggle.addEventListener('click', () => this.outlineControls.toggle());
     navigation.append(this.outlineToggle);
     this.findPanel = document.createElement('div');
-    this.findPanel.className = 'utility-panel';
+    this.findPanel.id = 'ribbon-find';
+    this.findPanel.className = 'utility-panel ribbon-utility-popover';
     this.findPanel.hidden = true;
+    const findHeading = document.createElement('h2');
+    findHeading.dataset.label = 'editor.findReplace';
+    this.findPanel.append(findHeading);
     this.query = this.input(this.findPanel, 'editor.find', 256);
     this.replacement = this.input(this.findPanel, 'editor.replaceWith', 4096);
     const caseLabel = document.createElement('label');
@@ -528,19 +533,27 @@ export class EditorRibbon {
     caseText.dataset.label = 'editor.matchCase';
     caseLabel.append(this.caseSensitive, caseText);
     this.findPanel.append(caseLabel);
-    this.button(this.findPanel, 'editor.findPrevious', '↑', () => this.findNext(-1));
-    this.button(this.findPanel, 'editor.findNext', '↓', () => this.findNext(1));
-    this.button(this.findPanel, 'editor.replace', undefined, () => this.replace(false));
-    this.button(this.findPanel, 'editor.replaceAll', undefined, () => this.replace(true));
-    this.button(this.findPanel, 'editor.close', '×', () => {
-      this.findPanel.hidden = true;
-      editor.commands.focus();
-    });
+    const findActions = document.createElement('div');
+    findActions.className = 'ribbon-utility-actions';
+    this.findPanel.append(findActions);
+    this.button(findActions, 'editor.findPrevious', undefined, () => this.findNext(-1));
+    this.button(findActions, 'editor.findNext', undefined, () => this.findNext(1));
+    this.button(findActions, 'editor.replace', undefined, () => this.replace(false));
+    this.button(findActions, 'editor.replaceAll', undefined, () => this.replace(true));
+    const findFooter = document.createElement('div');
+    findFooter.className = 'ribbon-tool-footer';
+    this.button(findFooter, 'editor.close', undefined, () => this.findPopover.close(true));
     this.matchStatus = document.createElement('span');
     this.matchStatus.className = 'utility-status';
     this.matchStatus.setAttribute('role', 'status');
     this.findPanel.append(this.matchStatus);
-    root.append(this.findPanel);
+    this.findPanel.append(findFooter);
+    this.findPopover = new RibbonPopover(this.findPanel, {
+      width: 430,
+      label: () => translate('editor.findReplace'),
+      scrollRegion: document.getElementById('paper-scroll') ?? undefined,
+      isAvailable: () => editor.isEditable,
+    });
     this.query.addEventListener('input', () => this.updateMatches());
     this.caseSensitive.addEventListener('change', () => this.updateMatches());
     this.query.addEventListener('keydown', (event) => {
@@ -557,10 +570,17 @@ export class EditorRibbon {
     });
 
     this.linkPanel = document.createElement('div');
-    this.linkPanel.className = 'utility-panel';
+    this.linkPanel.id = 'ribbon-link';
+    this.linkPanel.className = 'utility-panel ribbon-utility-popover';
     this.linkPanel.hidden = true;
+    const linkHeading = document.createElement('h2');
+    linkHeading.dataset.label = 'editor.link';
+    this.linkPanel.append(linkHeading);
     this.link = this.input(this.linkPanel, 'editor.linkUrl', 2048);
-    this.button(this.linkPanel, 'editor.applyLink', undefined, () => {
+    const linkActions = document.createElement('div');
+    linkActions.className = 'ribbon-utility-actions';
+    this.linkPanel.append(linkActions);
+    this.button(linkActions, 'editor.applyLink', undefined, () => {
       const value = this.link.value.trim();
       if (!isSafeLink(value)) {
         this.linkStatus.textContent = translate('editor.invalidLink');
@@ -571,26 +591,30 @@ export class EditorRibbon {
         return;
       }
       this.linkStatus.textContent = '';
-      this.linkPanel.hidden = true;
+      this.linkPopover.close(false);
       editor.commands.focus();
     });
-    this.button(this.linkPanel, 'editor.removeLink', undefined, () => {
+    this.button(linkActions, 'editor.removeLink', undefined, () => {
       if (!removeRibbonLink(editor)) {
         this.linkStatus.textContent = translate('editor.linkUnavailable');
         return;
       }
       this.linkStatus.textContent = '';
-      this.linkPanel.hidden = true;
+      this.linkPopover.close(false);
       editor.commands.focus();
     });
-    this.button(this.linkPanel, 'editor.close', '×', () => {
-      this.linkPanel.hidden = true;
-      editor.commands.focus();
-    });
+    const linkFooter = document.createElement('div');
+    linkFooter.className = 'ribbon-tool-footer';
+    this.button(linkFooter, 'editor.close', undefined, () => this.linkPopover.close(true));
     this.linkStatus = document.createElement('span');
     this.linkStatus.setAttribute('role', 'status');
     this.linkPanel.append(this.linkStatus);
-    root.append(this.linkPanel);
+    this.linkPanel.append(linkFooter);
+    this.linkPopover = new RibbonPopover(this.linkPanel, {
+      width: 430,
+      label: () => translate('editor.link'),
+      isAvailable: () => editor.isEditable,
+    });
     this.insertTools = new RibbonInsertTools(root, editor, translate);
     this.pageLayoutTools = new PageLayoutTools(root, editor, translate);
     this.textTools = new RibbonTextTools(root, editor, translate);
@@ -611,10 +635,11 @@ export class EditorRibbon {
           event.preventDefault();
           return;
         }
-        this.findPanel.hidden = true;
-        this.linkPanel.hidden = true;
-        editor.commands.focus();
-        event.preventDefault();
+        if (this.findPopover.isOpen || this.linkPopover.isOpen) {
+          this.findPopover.close(true);
+          this.linkPopover.close(true);
+          event.preventDefault();
+        }
       }
     });
     document.addEventListener('keydown', (event) => {
@@ -627,7 +652,7 @@ export class EditorRibbon {
         (event.key.toLowerCase() === 'f' || event.key.toLowerCase() === 'h')
       ) {
         event.preventDefault();
-        this.openFind();
+        this.openFind(event.key.toLowerCase() === 'h');
       }
     });
     this.selectTab(0);
@@ -639,8 +664,8 @@ export class EditorRibbon {
     this.pageLayoutTools.close(false);
     this.textTools.close(false);
     this.insertTools.close(false);
-    this.findPanel.hidden = true;
-    this.linkPanel.hidden = true;
+    this.findPopover.close(false);
+    this.linkPopover.close(false);
     this.query.value = '';
     this.replacement.value = '';
     this.link.value = '';
@@ -656,6 +681,8 @@ export class EditorRibbon {
       this.textTools.close(false);
       this.insertTools.close(false);
       this.pageLayoutTools.close(false);
+      this.findPopover.close(false);
+      this.linkPopover.close(false);
     }
     const tableVisible = this.editor.isActive('table');
     this.tabs[4]!.hidden = !tableVisible;
@@ -710,20 +737,24 @@ export class EditorRibbon {
       margins.every((value) => value === margins[0]) && [15000, 20000, 25000].includes(margins[0]!)
         ? String(margins[0]! / 1000)
         : 'custom';
-    if (!this.findPanel.hidden) this.updateMatches();
+    if (this.findPopover.isOpen) this.updateMatches();
+    this.findPopover.refresh();
+    this.linkPopover.refresh();
   }
 
   /** Translate control labels without resetting typed searches, selections or document content. */
   refreshLanguage(): void {
-    for (const element of this.root.querySelectorAll<HTMLElement>('[data-label]'))
-      element.textContent = this.translate(element.dataset.label!);
-    for (const element of this.root.querySelectorAll<HTMLElement>('[data-title]')) {
-      const text = this.translate(element.dataset.title!);
-      element.title = text;
-      element.setAttribute('aria-label', text);
+    for (const surface of [this.root, this.findPanel, this.linkPanel]) {
+      for (const element of surface.querySelectorAll<HTMLElement>('[data-label]'))
+        element.textContent = this.translate(element.dataset.label!);
+      for (const element of surface.querySelectorAll<HTMLElement>('[data-title]')) {
+        const label = this.translate(element.dataset.title!);
+        element.title = label;
+        element.setAttribute('aria-label', label);
+      }
+      for (const element of surface.querySelectorAll<HTMLElement>('[data-aria-label]'))
+        element.setAttribute('aria-label', this.translate(element.dataset.ariaLabel!));
     }
-    for (const element of this.root.querySelectorAll<HTMLElement>('[data-aria-label]'))
-      element.setAttribute('aria-label', this.translate(element.dataset.ariaLabel!));
     this.root.setAttribute('aria-label', this.translate('editor.toolbarLabel'));
     this.linkStatus.textContent = '';
     this.insertTools.refreshLanguage();
@@ -739,6 +770,8 @@ export class EditorRibbon {
       this.textTools.close(false);
       this.insertTools.close(false);
       this.pageLayoutTools.close(false);
+      this.findPopover.close(false);
+      this.linkPopover.close(false);
     }
     this.selectedTab = index;
     this.tabs.forEach((tab, current) => {
@@ -984,8 +1017,8 @@ export class EditorRibbon {
 
   /** Keep a visual-only format snapshot in memory; no system clipboard or note identity is copied. */
   private openTextTools(last = false): void {
-    this.findPanel.hidden = true;
-    this.linkPanel.hidden = true;
+    this.findPopover.close(false);
+    this.linkPopover.close(false);
     this.insertTools.close(false);
     this.pageLayoutTools.close(false);
     this.textTools.open(this.textToolsButton, last);
@@ -993,8 +1026,8 @@ export class EditorRibbon {
 
   /** Open one insertion surface without resetting the retained document selection. */
   private openPageLayout(proposedLayout?: DocumentPageLayout, rejected = false): void {
-    this.findPanel.hidden = true;
-    this.linkPanel.hidden = true;
+    this.findPopover.close(false);
+    this.linkPopover.close(false);
     this.textTools.close(false);
     this.insertTools.close(false);
     this.pageLayoutTools.open(this.pageLayoutButton, proposedLayout, rejected);
@@ -1005,22 +1038,39 @@ export class EditorRibbon {
     tool: 'table' | 'symbols' | 'date' | 'cover',
     trigger: HTMLButtonElement,
   ): void {
-    this.findPanel.hidden = true;
-    this.linkPanel.hidden = true;
+    this.findPopover.close(false);
+    this.linkPopover.close(false);
     this.textTools.close(false);
     this.pageLayoutTools.close(false);
     this.insertTools.open(tool, trigger);
   }
 
-  /** Open search without changing the editor's document selection. */
-  private openFind(): void {
+  /** Keep a link form near its command while preserving the document selection and invalid input. */
+  private openLink(): void {
+    if (this.linkPopover.isOpen) {
+      this.linkPopover.close(true);
+      return;
+    }
     this.textTools.close(false);
     this.insertTools.close(false);
     this.pageLayoutTools.close(false);
-    this.findPanel.hidden = false;
+    this.findPopover.close(false);
+    this.link.value = String(this.editor.getAttributes('link').href ?? '');
+    this.linkStatus.textContent = '';
+    this.linkPopover.open(this.linkButton, this.link);
+  }
+
+  /** Keyboard shortcuts expose a visible anchor before opening the retained search form. */
+  private openFind(replace = false): void {
+    this.textTools.close(false);
+    this.insertTools.close(false);
+    this.pageLayoutTools.close(false);
+    this.linkPopover.close(false);
+    this.selectTab(0);
+    this.findButton.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     this.updateMatches();
-    this.query.focus();
-    this.query.select();
+    const target = replace ? this.replacement : this.query;
+    if (this.findPopover.open(this.findButton, target)) target.select();
   }
   /** Show the bounded literal-match count, never silently implying every match was scanned beyond the cap. */
   private updateMatches(): void {

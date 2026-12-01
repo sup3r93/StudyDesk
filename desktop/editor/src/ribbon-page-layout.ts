@@ -1,6 +1,7 @@
 import type { Editor } from '@tiptap/core';
 import { applyPageLayout, getDocumentPageLayout, pageLayoutPresets } from './document-page-layout';
 import type { DocumentPageLayout } from './document-page-layout';
+import { RibbonPopover } from './ribbon-popover';
 import type { Translate } from './study-templates';
 
 const layoutFields = [
@@ -16,12 +17,12 @@ type LayoutField = (typeof layoutFields)[number];
 /** Edit physical geometry explicitly; typed text remains untouched until the user chooses a preset. */
 export class PageLayoutTools {
   private readonly root: HTMLElement;
+  private readonly popover: RibbonPopover;
   private readonly form: HTMLFormElement;
   private readonly preset: HTMLSelectElement;
   private readonly fields = new Map<LayoutField, HTMLInputElement>();
   private readonly status: HTMLElement;
   private readonly applyButton: HTMLButtonElement;
-  private trigger: HTMLButtonElement | null = null;
   private statusKey: string | null = null;
   private landscape = false;
 
@@ -30,7 +31,7 @@ export class PageLayoutTools {
     private readonly editor: Editor,
     private readonly translate: Translate,
   ) {
-    this.root = document.createElement('section');
+    this.root = host.ownerDocument.createElement('section');
     this.root.id = 'ribbon-page-layout';
     this.root.className = 'ribbon-insert-tools ribbon-page-layout-tools';
     this.root.hidden = true;
@@ -93,14 +94,12 @@ export class PageLayoutTools {
     close.addEventListener('click', () => this.close(true));
     footer.append(this.applyButton, close);
     this.root.append(footer);
-    this.root.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && !event.isComposing) {
-        event.preventDefault();
-        event.stopPropagation();
-        this.close(true);
-      }
+    this.popover = new RibbonPopover(this.root, {
+      width: 600,
+      label: () => this.translate('editor.pageLayout.title'),
+      isAvailable: () => !this.editor.isDestroyed && this.editor.isEditable,
+      onClosed: () => this.clearValidation(),
     });
-    host.append(this.root);
     this.refreshLanguage();
   }
 
@@ -111,15 +110,12 @@ export class PageLayoutTools {
       this.close(true);
       return;
     }
-    this.trigger?.setAttribute('aria-expanded', 'false');
-    this.trigger = trigger;
-    trigger.setAttribute('aria-controls', this.root.id);
-    trigger.setAttribute('aria-expanded', 'true');
+    this.close(false);
     this.clearValidation();
-    this.root.hidden = false;
     this.form.hidden = false;
     this.applyButton.disabled = false;
     this.refreshLanguage();
+    let target: HTMLElement = this.preset;
     try {
       const current = getDocumentPageLayout(this.editor.state.doc.attrs);
       const layout = proposedLayout ?? current;
@@ -130,36 +126,28 @@ export class PageLayoutTools {
       this.updatePreset();
       if (rejected) {
         this.feedback('editor.pageLayout.unavailable');
-        this.focus(this.status);
-      } else this.focus(this.preset);
+        target = this.status;
+      }
     } catch {
       // Unsupported geometry must not be presented as the previous document's editable dimensions.
       this.form.hidden = true;
       this.applyButton.disabled = true;
       this.feedback('editor.pageLayout.unavailable');
-      this.focus(this.status);
+      target = this.status;
     }
+    if (!this.popover.open(trigger, target)) this.close(false);
+    else this.focus(target);
   }
 
   get isOpen(): boolean {
-    return !this.root.hidden;
+    return this.popover.isOpen;
   }
 
-  /** Native context/read-only changes request false and never return focus to an old trigger. */
+  /** Native context/read-only changes release the portal without focusing an old trigger. */
   close(restoreFocus: boolean): void {
-    this.root.hidden = true;
-    const trigger = this.trigger;
-    trigger?.setAttribute('aria-expanded', 'false');
-    this.trigger = null;
-    this.clearValidation();
-    if (
-      restoreFocus &&
-      !this.editor.isDestroyed &&
-      this.editor.isEditable &&
-      trigger &&
-      !trigger.disabled
-    )
-      this.focus(trigger);
+    const wasOpen = this.isOpen;
+    this.popover.close(restoreFocus);
+    if (!wasOpen) this.clearValidation();
   }
 
   /** Translate names, hints and errors without changing any input value or selected preset. */
@@ -172,6 +160,7 @@ export class PageLayoutTools {
       element.setAttribute('aria-label', text);
     }
     if (this.statusKey) this.status.textContent = this.translate(this.statusKey);
+    if (this.isOpen) this.popover.refresh();
   }
 
   private group(key: string): HTMLElement {
@@ -338,6 +327,7 @@ export class PageLayoutTools {
   private feedback(key: string | null): void {
     this.statusKey = key;
     this.status.textContent = key ? this.translate(key) : '';
+    if (this.isOpen) this.popover.refresh();
   }
 
   private visible(element: HTMLElement): boolean {
@@ -349,8 +339,13 @@ export class PageLayoutTools {
   }
 
   private focus(element: HTMLElement): void {
-    if (!this.visible(element)) return;
-    element.focus();
-    element.scrollIntoView({ block: 'nearest' });
+    if (!this.isOpen || !this.visible(element)) return;
+    element.focus({ preventScroll: true });
+    const bounds = this.root.getBoundingClientRect();
+    const field = element.getBoundingClientRect();
+    const top = bounds.top + this.root.clientTop;
+    const bottom = top + this.root.clientHeight;
+    if (field.top < top) this.root.scrollTop += field.top - top;
+    else if (field.bottom > bottom) this.root.scrollTop += field.bottom - bottom;
   }
 }
