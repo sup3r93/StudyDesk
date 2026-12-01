@@ -58,3 +58,11 @@ TestResults/
 
 # WPF markup compilation creates transient projects beside the source project.
 *_wpftmp.csproj
+
+# Keep the Recovery source namespace while excluding runtime recovery files.
+!desktop/src/StudyDesk.Desktop/Recovery/
+desktop/src/StudyDesk.Desktop/Recovery/*
+!desktop/src/StudyDesk.Desktop/Recovery/*.cs
+!desktop/tests/StudyDesk.Desktop.Ui.Tests/Recovery/
+desktop/tests/StudyDesk.Desktop.Ui.Tests/Recovery/*
+!desktop/tests/StudyDesk.Desktop.Ui.Tests/Recovery/*.cs

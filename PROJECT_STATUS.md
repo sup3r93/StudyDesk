@@ -1219,3 +1219,27 @@ copia formato e il programma restante incluse sezioni, intestazioni/pièdipagina
 Prossima prova: un appunto di test, tabella2×3, Annulla, un simbolo; basta esito testuale, immagine
 solo con difetto. Restano tastiera/focus/popup/scorrimento reali, DPI/contrasto/tecnologie
 assistive, stampa/PDF e installazione/manutenzione.
+
+## Git publication and clean checkout correction — 2026-12-01
+
+EN: At the owner's explicit request, checkpoint `2e31a3d` was pushed to
+`feat/study-workspace-and-design` and draft PR#6 opened towards `dev`. No merge or release was made.
+GitHub passed repository quality, history secret scanning, dependency review and server tests. Its
+Windows job exposed an inventory defect: the generic `recovery/` ignore rule also hid six Recovery
+C# source files and one test on case-insensitive Windows. Narrow `.cs` exceptions now include those
+two source directories while JSON recovery files remain ignored. An independent 490-file build/test
+inventory review found no other ignore omission. A clean archive of the published commit plus only
+this correction builds with zero warnings/errors;316 selected native headless tests pass. Complete
+Core execution is separately tracked, not reported as passed here. The local preview binary is
+unchanged. Earlier local-source scans did not include these seven ignored files; the follow-up scan
+includes them and passes. Future object/text prototypes remain outside this CI-fix commit.
+
+IT: Su ordine esplicito, checkpoint `2e31a3d` inviato al branch di lavoro e PR#6 aperta in bozza
+verso `dev`, senza merge/release. GitHub ha superato formato, scansione storico, dipendenze e test
+server. Il job Windows ha trovato la regola generica `recovery/` che nascondeva anche sei sorgenti
+C# e un test su Windows. Eccezioni ristrette ai `.cs` delle due cartelle; JSON privati ancora
+ignorati. Review indipendente su490 file build/test senza altre omissioni. Archivio pulito del
+commit più sola correzione: build0 warning/errori e316 test nativi headless selezionati verdi. Suite
+Core completa tracciata separatamente, non dichiarata superata qui. Binario preview locale
+invariato. Le scansioni precedenti non comprendevano questi sette file ignorati; quella successiva
+li include ed è verde. Prototipi futuri esclusi dal commit della correzione CI.
