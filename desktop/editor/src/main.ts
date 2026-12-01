@@ -1,8 +1,23 @@
 import { Editor } from '@tiptap/core';
 import type { JSONContent } from '@tiptap/core';
-import StarterKit from '@tiptap/starter-kit';
-import { TableKit } from '@tiptap/extension-table';
-import Image from '@tiptap/extension-image';
+import {
+  countWords,
+  createDocumentExtensions,
+  getPrintLayout,
+  insertValidatedImage,
+  replaceEditorDocument,
+  setEditorReadOnly,
+} from './document-model';
+import { EditorRibbon } from './ribbon';
+import { pageLayoutPresets } from './document-page-layout';
+import { resolveEditorPaperZoom } from './editor-presentation';
+import { DocumentOutlineView } from './outline-view';
+import { insertInternalNoteLink } from './note-links';
+import { refreshStudyNodeViews } from './study-node-views';
+import { NativeImageRequests } from './native-image-requests';
+import { NativeDocumentContent } from './native-document-content';
+import english from './resources/en.json?raw';
+import italian from './resources/it.json?raw';
 import './style.css';
 
 interface EditorState {
@@ -11,7 +26,6 @@ interface EditorState {
   sequence: number;
   content: JSONContent;
 }
-
 interface NativeDocument {
   pageId: string;
   sessionId: string;
@@ -25,9 +39,11 @@ declare global {
       connect(challenge: string): boolean;
       clear(): void;
       setLanguage(language: string, dictionary: Readonly<Record<string, string>>): void;
+      setTheme(theme: 'light' | 'dark'): void;
       load(document: NativeDocument): void;
       snapshot(): string | null;
-      insertImage(source: string): void;
+      insertImage(source: string): boolean;
+      insertNoteLink(pageId: string, label: string): boolean;
       setReadOnly(value: boolean): void;
     };
   }
@@ -36,36 +52,46 @@ declare global {
 let current: Omit<EditorState, 'content'> | null = null;
 let nativeChannel: string | null = null;
 let measuring = false;
+let outline: DocumentOutlineView | null = null;
 let paperZoom = 1;
-let translations: Readonly<Record<string, string>> = {};
-let language = 'en';
+let zoomChoice = 'fit';
+const imageRequests = new NativeImageRequests();
+const documentContent = new NativeDocumentContent();
+const catalogs: Readonly<Record<string, Readonly<Record<string, string>>>> = {
+  en: JSON.parse(english),
+  it: JSON.parse(italian),
+};
+let translations = catalogs.en!;
 const stage = required<HTMLElement>('paper-stage');
 const sheets = required<HTMLElement>('sheets');
 const notice = required<HTMLElement>('notice');
 const paperStatus = required<HTMLElement>('paper-status');
+const statusText = document.createElement('span');
+// Word/page counters are inspectable text; typing must not announce the footer controls repeatedly.
+paperStatus.setAttribute('aria-live', 'off');
+let noticeKey: 'editor.editRejected' | 'editor.layoutLimit' | 'editor.layoutUnsupported' | null =
+  null;
+const zoomControl = document.createElement('select');
+for (const value of ['fit', '50', '75', '100', '125', '150', '200']) {
+  const option = document.createElement('option');
+  option.value = value;
+  option.textContent = value === 'fit' ? translate('editor.fitWidth') : value + '%';
+  zoomControl.append(option);
+}
+zoomControl.setAttribute('aria-label', translate('editor.viewZoom'));
+zoomControl.addEventListener('change', () => setPaperZoom(zoomControl.value));
+paperStatus.replaceChildren(statusText, zoomControl);
 const nativeColumns = CSS.supports('column-wrap', 'wrap') && CSS.supports('column-height', '100px');
+const pageGapMm = 12;
+const printStyle = document.createElement('style');
+document.head.append(printStyle);
 
-/** Resolve embedded UI text without changing any user-authored document content. */
-function translate(key: string, ...arguments_: unknown[]): string {
+/** Resolve dedicated UI resources without translating any user-authored document or worksheet after insertion. */
+function translate(key: string, ...values: unknown[]): string {
   const template = translations[key] ?? `[${key}]`;
   return template.replace(/\{(\d+)\}/g, (_match, index: string) =>
-    String(arguments_[Number(index)] ?? ''),
+    String(values[Number(index)] ?? ''),
   );
-}
-
-/** Fit the physical sheet to the available viewport while keeping print dimensions and saved content intact. */
-function fitPaper(): void {
-  const viewport = required<HTMLElement>('paper-scroll');
-  paperZoom = Math.max(0.5, Math.min(1, (viewport.clientWidth - 48) / (210 * (96 / 25.4))));
-  stage.style.zoom = String(paperZoom);
-  measurePages();
-}
-
-/** Start a newly loaded or cleared note at its beginning without affecting edits, snapshots or UI language. */
-function resetDocumentScroll(): void {
-  const viewport = required<HTMLElement>('paper-scroll');
-  viewport.scrollTop = 0;
-  viewport.scrollLeft = 0;
 }
 
 /** Resolve required packaged elements while failing clearly on an invalid editor bundle. */
@@ -82,99 +108,144 @@ function notifyNative(type: string, state?: EditorState): boolean {
   return true;
 }
 
-/** Return the current document for an explicit native flush before switching or closing. */
+/** Return a final native-readable flush with the same page/session/sequence contract. */
 function snapshot(): string | null {
-  return current
-    ? JSON.stringify({ ...current, channel: nativeChannel, content: editor.getJSON() })
-    : null;
+  return current ? documentContent.snapshot({ ...current, channel: nativeChannel }) : null;
 }
 
-/** Check loaded content before it can initiate image requests or replace the current note. */
-function validateDocument(content: JSONContent): void {
-  const serialized = JSON.stringify(content);
-  if (content.type !== 'doc' || new TextEncoder().encode(serialized).length > 1_048_576) {
-    throw new Error(translate('editor.error.documentFormat'));
-  }
-  /** Inspect only schema nodes; inline images must be inert bounded raster data. */
-  function visit(node: JSONContent, depth: number): void {
-    if (depth > 48) throw new Error(translate('editor.error.documentDepth'));
-    if (node.type === 'image') {
-      const source: unknown = node.attrs?.src;
-      if (typeof source !== 'string' || !isAllowedImage(source)) {
-        throw new Error(translate('editor.error.imageUnsupported'));
-      }
-    }
-    for (const child of node.content ?? []) visit(child, depth + 1);
-  }
-  visit(content, 0);
+/** Present rejected edits without acknowledging or replacing the previous valid document. */
+function editRejected(): void {
+  showNotice('editor.editRejected');
 }
 
-/** Match the native PNG/JPEG restrictions without allowing SVG, remote images or oversized data. */
-function isAllowedImage(source: string): boolean {
-  if (source.length > 350_000 || !/^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(source))
-    return false;
-  try {
-    const bytes = atob(source.slice(source.indexOf(',') + 1));
-    if (bytes.length < 8 || bytes.length > 262_144) return false;
-    return source.startsWith('data:image/png;')
-      ? [137, 80, 78, 71, 13, 10, 26, 10].every((value, index) => bytes.charCodeAt(index) === value)
-      : bytes.charCodeAt(0) === 255 && bytes.charCodeAt(1) === 216 && bytes.charCodeAt(2) === 255;
-  } catch {
-    return false;
-  }
+/** Relocalize only the current transient notice; rejected content never enters this presentation state. */
+function showNotice(key: typeof noticeKey): void {
+  noticeKey = key;
+  notice.textContent = key ? translate(key) : '';
+  notice.hidden = key === null;
 }
 
-/** Repaint sheet backgrounds without inserting pagination artifacts into saved content. */
+/** Fit the actual saved paper width while preserving print dimensions and the user's stored content. */
+function fitPaper(): void {
+  const viewport = required<HTMLElement>('paper-scroll');
+  const layout = getPrintLayout(editor.state.doc.attrs);
+  paperZoom = resolveEditorPaperZoom(layout.widthMm, viewport.clientWidth, zoomChoice);
+  stage.style.zoom = String(paperZoom);
+  measurePages();
+}
+
+/** Keep both read-view and ribbon zoom controls synchronized without adding an editor transaction. */
+function setPaperZoom(value: string): void {
+  resolveEditorPaperZoom(
+    getPrintLayout(editor.state.doc.attrs).widthMm,
+    required('paper-scroll').clientWidth,
+    value,
+  );
+  zoomChoice = value;
+  zoomControl.value = value;
+  for (const select of document.querySelectorAll<HTMLSelectElement>(
+    '#toolbar select[data-title="editor.viewZoom"]',
+  ))
+    select.value = value;
+  fitPaper();
+}
+
+/** Reset scroll only when native code selects or clears a note. */
+function resetDocumentScroll(): void {
+  const viewport = required('paper-scroll');
+  viewport.scrollTop = 0;
+  viewport.scrollLeft = 0;
+}
+
+/** Repaint presentation-only pages from the saved paper settings; measured boundaries never enter the document. */
 function measurePages(): void {
   if (measuring) return;
   measuring = true;
   requestAnimationFrame(() => {
     measuring = false;
-    const body = editor.view.dom;
-    const step = 309 * (96 / 25.4);
-    const bodyHeight = 257 * (96 / 25.4);
-    const gap = 52 * (96 / 25.4);
+    const layout = getPrintLayout(editor.state.doc.attrs);
+    const root = document.documentElement.style;
+    root.setProperty('--page-width', `${layout.widthMm}mm`);
+    root.setProperty('--page-height', `${layout.heightMm}mm`);
+    const top = layout.marginTopMm ?? layout.marginMm;
+    const right = layout.marginRightMm ?? layout.marginMm;
+    const bottom = layout.marginBottomMm ?? layout.marginMm;
+    const left = layout.marginLeftMm ?? layout.marginMm;
+    root.setProperty('--page-margin', `${layout.marginMm}mm`);
+    root.setProperty('--page-margin-top', `${top}mm`);
+    root.setProperty('--page-margin-right', `${right}mm`);
+    root.setProperty('--page-margin-bottom', `${bottom}mm`);
+    root.setProperty('--page-margin-left', `${left}mm`);
+    root.setProperty(
+      '--body-width',
+      `${layout.bodyWidthMm ?? layout.widthMm - 2 * layout.marginMm}mm`,
+    );
+    root.setProperty('--body-height', `${layout.bodyHeightMm}mm`);
+    root.setProperty('--page-gap', `${pageGapMm}mm`);
+    printStyle.textContent = `@page { size:${layout.widthMm}mm ${layout.heightMm}mm; margin:${top}mm ${right}mm ${bottom}mm ${left}mm; }`;
+    const step = (layout.heightMm + pageGapMm) * (96 / 25.4);
+    const bodyHeight = layout.bodyHeightMm * (96 / 25.4);
+    const gap = (top + bottom + pageGapMm) * (96 / 25.4);
     const count = Math.max(
       1,
       Math.ceil(
-        (Math.max(bodyHeight, body.getBoundingClientRect().height / paperZoom) + gap - 1) / step,
+        (Math.max(bodyHeight, editor.view.dom.getBoundingClientRect().height / paperZoom) +
+          gap -
+          1) /
+          step,
       ),
     );
-    if (count > 200) {
-      notice.textContent = translate('editor.layoutLimit');
-      notice.hidden = false;
-    }
+    if (count > 200) showNotice('editor.layoutLimit');
+    const shown = Math.min(200, count);
     sheets.replaceChildren(
-      ...Array.from({ length: Math.min(200, count) }, (_, index) => {
+      ...Array.from({ length: shown }, (_, index) => {
         const sheet = document.createElement('div');
         sheet.className = 'sheet';
-        sheet.style.top = `${index * 309}mm`;
+        sheet.style.top = `${index * (layout.heightMm + pageGapMm)}mm`;
         return sheet;
       }),
     );
-    stage.style.minHeight = `${Math.min(200, count) * 297 + Math.max(0, Math.min(200, count) - 1) * 12}mm`;
-    paperStatus.textContent = `${translate(count === 1 ? 'editor.layoutSingle' : 'editor.layoutPlural', count)} · ${translate('editor.zoom', Math.round(paperZoom * 100))}`;
+    stage.style.minHeight = `${shown * layout.heightMm + Math.max(0, shown - 1) * pageGapMm}mm`;
+    const preset = pageLayoutPresets.find(
+      (paper) =>
+        (paper.widthUm === Math.round(layout.widthMm * 1000) &&
+          paper.heightUm === Math.round(layout.heightMm * 1000)) ||
+        (paper.heightUm === Math.round(layout.widthMm * 1000) &&
+          paper.widthUm === Math.round(layout.heightMm * 1000)),
+    );
+    const number = new Intl.NumberFormat(
+      document.documentElement.lang === 'it' ? 'it-IT' : 'en-US',
+      { maximumFractionDigits: 3 },
+    );
+    const paperName = preset
+      ? translate(`editor.paperPreset.${preset.key}`)
+      : translate(
+          'editor.pageLayout.dimensions',
+          number.format(layout.widthMm),
+          number.format(layout.heightMm),
+        );
+    statusText.textContent = `${translate(editor.isEditable ? 'editor.mode.editing' : 'editor.mode.readOnly')} · ${translate(count === 1 ? 'editor.printStatusSingle' : 'editor.printStatusPlural', paperName, count)} · ${translate('editor.zoom', Math.round(paperZoom * 100))} · ${translate('editor.words', countWords(editor.state.doc))}`;
   });
 }
 
 const editor = new Editor({
   element: required('editor'),
-  extensions: [
-    StarterKit.configure({ link: { openOnClick: false }, trailingNode: false }),
-    TableKit,
-    Image.configure({ allowBase64: true }),
-  ],
+  extensions: createDocumentExtensions(
+    editRejected,
+    () => translate('editor.taskStatus'),
+    translate,
+  ),
   editable: false,
   content: { type: 'doc', content: [{ type: 'paragraph' }] },
   editorProps: {
     attributes: {
-      'aria-label': '',
+      'aria-label': translate('editor.label'),
       role: 'textbox',
       'aria-multiline': 'true',
       spellcheck: 'true',
     },
     handleDOMEvents: {
-      /** Keep external links and drag navigation outside the native bridge origin. */
+      /** Keep files, remote image requests and drag navigation outside the native bridge origin. */
       drop(_view, event): boolean {
         if (event.dataTransfer?.files.length || event.dataTransfer?.getData('text/uri-list')) {
           event.preventDefault();
@@ -184,186 +255,142 @@ const editor = new Editor({
       },
     },
   },
-  /** Mark changes as unsaved until the native host commits its local transaction. */
+  /** Changes retain native identifiers and are acknowledged only after the host's durable SQLite save. */
   onUpdate: () => {
     if (!current) return;
     current.sequence += 1;
+    showNotice(nativeColumns ? null : 'editor.layoutUnsupported');
+    documentContent.changed(editor.getJSON());
     notifyNative('documentChanged', { ...current, content: editor.getJSON() });
-    measurePages();
+    outline?.documentChanged();
+    fitPaper();
   },
 });
-
-type Tool = { labelKey: string; action: () => void; active?: () => boolean };
-const tools: Tool[] = [
-  {
-    labelKey: 'editor.bold',
-    action: () => {
-      editor.chain().focus().toggleBold().run();
-    },
-    active: () => editor.isActive('bold'),
+outline = new DocumentOutlineView(editor, required('paper-scroll'), paperStatus, translate, () =>
+  current
+    ? { pageId: current.pageId, sessionId: current.sessionId, document: editor.state.doc }
+    : null,
+);
+const ribbon = new EditorRibbon(
+  editor,
+  translate,
+  setPaperZoom,
+  () => {
+    if (typeof window.CefSharp?.PostMessage !== 'function') return;
+    const message = imageRequests.createRequest(editor.isEditable);
+    if (message) window.CefSharp.PostMessage(message);
   },
   {
-    labelKey: 'editor.italic',
-    action: () => {
-      editor.chain().focus().toggleItalic().run();
-    },
-    active: () => editor.isActive('italic'),
+    toggle: () => outline?.toggle(),
+    isOpen: () => outline?.isOpen ?? false,
+    available: () => current !== null,
   },
-  {
-    labelKey: 'editor.underline',
-    action: () => {
-      editor.chain().focus().toggleUnderline().run();
-    },
-    active: () => editor.isActive('underline'),
-  },
-  {
-    labelKey: 'editor.heading',
-    action: () => {
-      editor.chain().focus().toggleHeading({ level: 2 }).run();
-    },
-    active: () => editor.isActive('heading'),
-  },
-  {
-    labelKey: 'editor.bullets',
-    action: () => {
-      editor.chain().focus().toggleBulletList().run();
-    },
-    active: () => editor.isActive('bulletList'),
-  },
-  {
-    labelKey: 'editor.numbering',
-    action: () => {
-      editor.chain().focus().toggleOrderedList().run();
-    },
-    active: () => editor.isActive('orderedList'),
-  },
-  {
-    labelKey: 'editor.table',
-    action: () => {
-      editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run();
-    },
-  },
-  {
-    labelKey: 'editor.undo',
-    action: () => {
-      editor.chain().focus().undo().run();
-    },
-  },
-  {
-    labelKey: 'editor.redo',
-    action: () => {
-      editor.chain().focus().redo().run();
-    },
-  },
-];
-
-/** Reflect selection formatting using standard accessible toolbar buttons. */
-function updateToolbar(): void {
-  document.querySelectorAll<HTMLButtonElement>('#toolbar button').forEach((button, index) => {
-    button.disabled = !editor.isEditable;
-    const tool = tools[index];
-    if (tool) {
-      const label = translate(tool.labelKey);
-      button.title = label;
-      button.setAttribute('aria-label', label);
-    }
-    if (tool?.active) button.setAttribute('aria-pressed', String(tool.active()));
-  });
-}
-
-const icons: Readonly<Record<string, string>> = {
-  'editor.bold': 'B',
-  'editor.italic': 'I',
-  'editor.underline': 'U',
-  'editor.heading': 'H₂',
-  'editor.bullets': '•≡',
-  'editor.numbering': '1.',
-  'editor.table': '▦',
-  'editor.undo': '↶',
-  'editor.redo': '↷',
+);
+outline.onVisibilityChanged = () => {
+  ribbon.refresh();
+  fitPaper();
 };
+editor.on('transaction', () => ribbon.refresh());
 
-for (const tool of tools) {
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.textContent = icons[tool.labelKey] ?? '';
-  button.dataset.tool = tool.labelKey;
-  button.setAttribute('aria-label', translate(tool.labelKey));
-  button.addEventListener('click', tool.action);
-  required('toolbar').append(button);
+/** Expose native editability without writing attributes into document JSON or moving its selection. */
+function refreshEditorMode(): void {
+  editor.view.dom.setAttribute('aria-readonly', String(!editor.isEditable));
+  ribbon.refresh();
+  measurePages();
 }
-
-editor.on('selectionUpdate', updateToolbar);
 
 window.studyDesk = {
   /** Acknowledge a repeated native challenge only after the real post-message API is available. */
   connect(challenge: string): boolean {
     if (!/^[a-f0-9]{32}$/i.test(challenge)) return false;
     nativeChannel = challenge;
+    imageRequests.connect(challenge);
     return notifyNative('editorReady');
   },
-  /** Clear the previous selection after native code has saved it, without exposing hidden note content. */
+  /** Clear only after native code has saved the previous note, without leaking it through a stale snapshot. */
   clear(): void {
     current = null;
-    editor.commands.setContent(
-      { type: 'doc', content: [{ type: 'paragraph' }] },
-      { emitUpdate: false },
-    );
-    editor.setEditable(false);
-    notice.hidden = true;
-    updateToolbar();
-    measurePages();
+    imageRequests.clear();
+    documentContent.clear();
+    replaceEditorDocument(editor, { type: 'doc', content: [{ type: 'paragraph' }] });
+    setEditorReadOnly(editor, true);
+    showNotice(null);
+    ribbon.resetContext();
+    refreshEditorMode();
+    outline?.documentChanged(true);
+    fitPaper();
     resetDocumentScroll();
   },
-  /** Refresh only packaged UI strings and accessibility names; the editor document is not rewritten. */
-  setLanguage(selected: string, dictionary: Readonly<Record<string, string>>): void {
-    if (selected !== 'it' && selected !== 'en') throw new Error('Unsupported editor UI language.');
-    language = selected;
-    translations = { ...dictionary };
+  /** Refresh only UI resources and accessibility names; existing note content and worksheet titles stay unchanged. */
+  setLanguage(language: string, dictionary: Readonly<Record<string, string>>): void {
+    if (language !== 'it' && language !== 'en') throw new Error('Unsupported editor UI language.');
+    translations = { ...catalogs[language], ...dictionary };
+    zoomControl.setAttribute('aria-label', translate('editor.viewZoom'));
+    zoomControl.options[0]!.textContent = translate('editor.fitWidth');
     document.documentElement.lang = language;
     document.title = translate('editor.title');
-    required('toolbar').setAttribute('aria-label', translate('editor.toolbarLabel'));
     required('paper-scroll').setAttribute('aria-label', translate('editor.documentSheets'));
     editor.view.dom.setAttribute('aria-label', translate('editor.label'));
-    if (!current) {
-      notice.textContent = translate('editor.selectNote');
-      notice.hidden = true;
-    } else if (!nativeColumns) {
-      notice.textContent = translate('editor.layoutUnsupported');
-      notice.hidden = false;
-    }
-    updateToolbar();
+    for (const checkbox of editor.view.dom.querySelectorAll<HTMLInputElement>(
+      'input[type="checkbox"]',
+    ))
+      checkbox.setAttribute('aria-label', translate('editor.taskStatus'));
+    if (!current) showNotice(null);
+    else showNotice(!nativeColumns ? 'editor.layoutUnsupported' : noticeKey);
+    refreshStudyNodeViews(editor);
+    ribbon.refreshLanguage();
+    outline?.refreshLanguage();
     fitPaper();
   },
-  /** Load one native-selected note; pagination remains a presentation-only concern. */
+  /** Follow native appearance while retaining white paper and readable document colors in either theme. */
+  setTheme(theme: 'light' | 'dark'): void {
+    if (theme !== 'light' && theme !== 'dark') throw new Error('Unsupported editor appearance.');
+    document.documentElement.dataset.theme = theme;
+  },
+  /** Validate against the actual schema before replacing the displayed note or its native identity. */
   load(document: NativeDocument): void {
     const parsed: JSONContent = JSON.parse(document.contentJson);
-    validateDocument(parsed);
+    replaceEditorDocument(editor, parsed);
+    documentContent.load(document.contentJson);
     current = { pageId: document.pageId, sessionId: document.sessionId, sequence: 0 };
-    editor.commands.setContent(parsed, { emitUpdate: false, errorOnInvalidContent: true });
-    editor.setEditable(false);
-    updateToolbar();
-    notice.textContent = nativeColumns ? '' : translate('editor.layoutUnsupported');
-    notice.hidden = nativeColumns;
-    measurePages();
+    imageRequests.select(document.pageId, document.sessionId);
+    setEditorReadOnly(editor, true);
+    ribbon.resetContext();
+    refreshEditorMode();
+    outline?.documentChanged(true);
+    showNotice(nativeColumns ? null : 'editor.layoutUnsupported');
+    for (const checkbox of editor.view.dom.querySelectorAll<HTMLInputElement>(
+      'input[type="checkbox"]',
+    ))
+      checkbox.disabled = true;
+    fitPaper();
     resetDocumentScroll();
   },
   snapshot,
-  /** Insert only a bounded image selected and validated by the native file picker. */
-  insertImage(source: string): void {
-    if (current && editor.isEditable && isAllowedImage(source)) {
-      editor.chain().focus().setImage({ src: source }).run();
-    }
+  /** Insert only bounded PNG/JPEG data selected and validated by the existing native picker. */
+  insertImage(source: string): boolean {
+    const inserted = insertValidatedImage(editor, source, current !== null);
+    if (inserted) editor.commands.focus();
+    return inserted;
   },
-  /** Disable editing while a native save or shutdown operation requires a stable snapshot. */
+  /** Add a stable note reference without a navigable URL or any additional bridge privilege. */
+  insertNoteLink(pageId: string, label: string): boolean {
+    const inserted = insertInternalNoteLink(editor, pageId, label, current !== null);
+    if (inserted) editor.commands.focus();
+    return inserted;
+  },
+  /** Preserve the native save/navigation barrier and print-only fallback on unsupported renderers. */
   setReadOnly(value: boolean): void {
-    editor.setEditable(!value && current !== null && nativeColumns);
-    updateToolbar();
+    setEditorReadOnly(editor, value || current === null || !nativeColumns);
+    for (const checkbox of editor.view.dom.querySelectorAll<HTMLInputElement>(
+      'input[type="checkbox"]',
+    ))
+      checkbox.disabled = !editor.isEditable;
+    refreshEditorMode();
   },
 };
 
-updateToolbar();
-
+refreshEditorMode();
 new ResizeObserver(measurePages).observe(editor.view.dom);
 new ResizeObserver(fitPaper).observe(required('paper-scroll'));
 document.addEventListener('click', (event) => {

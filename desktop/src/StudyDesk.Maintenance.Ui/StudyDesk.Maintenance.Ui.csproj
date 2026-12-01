@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../StudyDesk.Maintenance.Core/StudyDesk.Maintenance.Core.csproj" />
+    <Page Include="../StudyDesk.Desktop/Themes/StudyDeskTheme.xaml" Link="Themes/StudyDeskTheme.xaml" />
+    <Resource Include="../StudyDesk.Desktop/Assets/StudyDesk.ico" Link="Assets/StudyDesk.ico" />
+    <EmbeddedResource Include="Localization/en.json" LogicalName="StudyDesk.Maintenance.Ui.en.json" />
+    <EmbeddedResource Include="Localization/it.json" LogicalName="StudyDesk.Maintenance.Ui.it.json" />
+  </ItemGroup>
+</Project>

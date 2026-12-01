@@ -19,6 +19,7 @@ public partial class MainWindow
         Language = XmlLanguage.GetLanguage(LocalizationService.Instance.Culture.IetfLanguageTag);
         LanguagePicker.SelectedItem = LanguagePicker.Items.OfType<ComboBoxItem>().FirstOrDefault(item => Equals(item.Tag, settings.Language));
         selectingLanguage = false;
+        RefreshCalendarLabels();
     }
 
     /// <summary>Persists a deliberate language change without translating any stored note or title.</summary>
@@ -33,6 +34,7 @@ public partial class MainWindow
         {
             settings.SaveLanguagePreference(preference);
             LocalizationService.Instance.SetLanguage(settings.EffectiveLanguage);
+            RefreshCalendarLabels();
             Language = XmlLanguage.GetLanguage(LocalizationService.Instance.Culture.IetfLanguageTag);
             if (current is null)
             {
@@ -45,12 +47,23 @@ public partial class MainWindow
                 UpdateDetails();
             }
 
+            ApplyDashboardSummary(Study.DashboardSummary.Create(workspaceSpaces, workspacePages, DateOnly.FromDateTime(DateTime.Today)));
+            RefreshStudyControls();
+            RebuildLibraryTree();
+            if (selectedFolder is not null)
+            {
+                await RefreshFolderAsync();
+            }
+
+            personalView?.RefreshLanguage();
             UpdateActions();
             UpdateConnectionStatus();
+            await RefreshLibrarySearchAsync(debounce: false);
             if (initialized)
             {
                 await RefreshIssuesAsync();
                 SaveStatus.Text = revision == savedRevision ? LocalizationService.Instance["status.saved"] : LocalizationService.Instance["status.unsaved"];
+                UpdateTextConflictState();
             }
 
             if (rendererApiReady)
@@ -58,6 +71,14 @@ public partial class MainWindow
                 await ApplyEditorLanguageAsync();
             }
         });
+    }
+
+    /// <summary>Supplies shared native calendar automation labels before display and whenever the selected UI language changes.</summary>
+    private static void RefreshCalendarLabels()
+    {
+        if (Application.Current is not Application application) { return; }
+        application.Resources["StudyDesk.CalendarPreviousLabel"] = LocalizationService.Instance["calendar.previous"];
+        application.Resources["StudyDesk.CalendarNextLabel"] = LocalizationService.Instance["calendar.next"];
     }
 
     /// <summary>Transfers only embedded UI translations; note content and native credentials are untouched.</summary>

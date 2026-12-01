@@ -132,6 +132,19 @@
           "StudyDesk.Contracts": "[1.0.0, )"
         }
       },
+      "studydesk.personal.core": {
+        "type": "Project",
+        "dependencies": {
+          "Microsoft.Data.Sqlite": "[10.0.15, )",
+          "StudyDesk.Contracts": "[1.0.0, )"
+        }
+      },
+      "studydesk.server": {
+        "type": "Project",
+        "dependencies": {
+          "StudyDesk.Server.Core": "[1.0.0, )"
+        }
+      },
       "studydesk.server.core": {
         "type": "Project",
         "dependencies": {

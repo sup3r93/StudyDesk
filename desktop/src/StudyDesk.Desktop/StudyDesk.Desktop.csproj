@@ -10,6 +10,8 @@
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <AssemblyName>StudyDesk</AssemblyName>
     <ApplicationIcon>Assets/StudyDesk.ico</ApplicationIcon>
+    <!-- The development package explicitly requires the globally installed .NET Desktop runtime. -->
+    <AppHostDotNetSearch>Global</AppHostDotNetSearch>
     <RootNamespace>StudyDesk.Desktop</RootNamespace>
     <BundledEditorDirectory Condition="'$(BundledEditorDirectory)' == ''">$(MSBuildProjectDirectory)/../../editor/dist</BundledEditorDirectory>
   </PropertyGroup>
@@ -18,6 +20,9 @@
     <EmbeddedResource Include="Localization/en.json" LogicalName="StudyDesk.Desktop.Localization.en.json" />
     <EmbeddedResource Include="Localization/it.json" LogicalName="StudyDesk.Desktop.Localization.it.json" />
     <ProjectReference Include="../StudyDesk.Desktop.Core/StudyDesk.Desktop.Core.csproj" />
+    <ProjectReference Include="../StudyDesk.Personal.Core/StudyDesk.Personal.Core.csproj" />
+    <ProjectReference Include="../StudyDesk.Backup.Core/StudyDesk.Backup.Core.csproj" />
+    <ProjectReference Include="../StudyDesk.Installation.Core/StudyDesk.Installation.Core.csproj" />
     <PackageReference Include="CefSharp.Wpf.NETCore" />
   </ItemGroup>
   <ItemGroup>

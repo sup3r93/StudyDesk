@@ -2,11 +2,28 @@
   <Folder Name="/src/">
     <Project Path="../server/src/StudyDesk.Contracts/StudyDesk.Contracts.csproj" />
     <Project Path="src/StudyDesk.Desktop.Core/StudyDesk.Desktop.Core.csproj" />
+    <Project Path="src/StudyDesk.Personal.Core/StudyDesk.Personal.Core.csproj" />
+    <Project Path="src/StudyDesk.Backup.Core/StudyDesk.Backup.Core.csproj" />
     <Project Path="src/StudyDesk.Desktop/StudyDesk.Desktop.csproj" />
+    <Project Path="src/StudyDesk.Launcher/StudyDesk.Launcher.csproj" />
+    <Project Path="src/StudyDesk.Uninstaller/StudyDesk.Uninstaller.csproj" />
+    <Project Path="src/StudyDesk.Updater/StudyDesk.Updater.csproj" />
+    <Project Path="src/StudyDesk.Maintenance.Ui/StudyDesk.Maintenance.Ui.csproj" />
+    <Project Path="src/StudyDesk.Maintenance.Core/StudyDesk.Maintenance.Core.csproj" />
+    <Project Path="src/StudyDesk.Installation.Core/StudyDesk.Installation.Core.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/StudyDesk.Desktop.Core.Tests/StudyDesk.Desktop.Core.Tests.csproj" />
     <Project Path="tests/StudyDesk.Desktop.Ui.Tests/StudyDesk.Desktop.Ui.Tests.csproj" />
     <Project Path="tests/StudyDesk.Desktop.Runtime.Tests/StudyDesk.Desktop.Runtime.Tests.csproj" />
+    <Project Path="tests/StudyDesk.Packaging.Tests/StudyDesk.Packaging.Tests.csproj" />
+    <Project Path="tests/StudyDesk.Maintenance.Ui.Tests/StudyDesk.Maintenance.Ui.Tests.csproj" />
+    <Project Path="tests/StudyDesk.Maintenance.Tests/StudyDesk.Maintenance.Tests.csproj" />
+    <Project Path="tests/StudyDesk.PackageTool.Tests/StudyDesk.PackageTool.Tests.csproj" />
+    <Project Path="tests/StudyDesk.Personal.Tests/StudyDesk.Personal.Tests.csproj" />
+    <Project Path="tests/StudyDesk.Backup.Tests/StudyDesk.Backup.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/StudyDesk.PackageTool/StudyDesk.PackageTool.csproj" />
   </Folder>
 </Solution>

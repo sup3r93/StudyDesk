@@ -23,7 +23,7 @@ public sealed class PairServerDialog : DialogWindow, IDisposable
         : base(owner, Localization.LocalizationService.Instance["dialog.pairTitle"], 530)
     {
         this.settings = settings ?? throw new ArgumentNullException(nameof(settings));
-        StackPanel panel = new() { Margin = new Thickness(24, 12, 24, 24) };
+        StackPanel panel = new();
         panel.Children.Add(new TextBlock { Text = Title, FontSize = 24, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 10), TextWrapping = TextWrapping.Wrap });
         TextBlock description = new() { Text = Localization.LocalizationService.Instance["dialog.pairingDescription"], TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 24) };
         description.SetResourceReference(TextBlock.ForegroundProperty, "StudyDesk.MutedTextBrush");
@@ -36,12 +36,11 @@ public sealed class PairServerDialog : DialogWindow, IDisposable
         consent.Content = new TextBlock { Text = LocalizationService.Instance["dialog.pairConsent"], TextWrapping = TextWrapping.Wrap };
         panel.Children.Add(consent);
         panel.Children.Add(status);
-        StackPanel buttons = new() { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 8, 0, 0) };
+        WrapPanel buttons = new() { HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 8, 0, 0) };
         buttons.Children.Add(new Button { Content = LocalizationService.Instance["common.cancel"], IsCancel = true, Margin = new Thickness(0, 0, 8, 0) });
         connect.SetResourceReference(StyleProperty, "StudyDesk.PrimaryButton");
         buttons.Children.Add(connect);
-        panel.Children.Add(buttons);
-        SetBody(panel);
+        SetBody(new DialogContentLayout(panel, buttons, 540));
         System.Windows.Automation.AutomationProperties.SetName(address, LocalizationService.Instance["dialog.serverAddressAccessible"]);
         System.Windows.Automation.AutomationProperties.SetName(token, LocalizationService.Instance["dialog.deviceToken"]);
         connect.Click += ConnectClicked;

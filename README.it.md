@@ -9,18 +9,35 @@ facoltativo e gestito dall'utilizzatore.
 > in particolare OpenAI Codex, sotto la direzione del proprietario della repository. Il codice
 > generato richiede revisione e verifiche. Vedi [AI_DISCLOSURE.md](AI_DISCLOSURE.md).
 
+Vedi il [rapporto su dipendenze e componenti riutilizzati](docs/DEPENDENCIES.md) per versioni,
+utilizzo e licenze.
+
 ## Stato del progetto
 
-**Fondazione eseguibile in verifica locale; nessuna versione applicativa pubblicata.** La bozza
-contiene un host Windows WPF/CEF, l'editor Tiptap incluso, archivi SQLite, un server ASP.NET Core
-protetto tramite token e test di comportamento. Il collaudo di modifica offline, interfaccia
-bilingue e riavvio è passato; restano in corso i controlli finali di sicurezza e del pacchetto. La
-presenza del codice non significa che tutte le funzionalità previste siano già disponibili.
+**Applicazione Windows e server di sincronizzazione in sviluppo; nessuna versione pubblicata.** La
+bozza contiene un host WPF/CEF, l'editor Tiptap incluso, archivi SQLite e un server ASP.NET Core
+protetto tramite token. Avanzamento e Fonti hanno ora salvataggio durevole e copertura della
+sincronizzazione. La nuova grafica e i relativi moduli vengono verificati separatamente: la presenza
+del codice non significa che tutte le funzionalità previste siano già disponibili.
+
+La barra editor attuale usa icone SVG, gruppi titolati e comandi contestuali per le tabelle; la
+verifica visiva e da tastiera dal vivo di questa revisione è ancora da completare.
 
 Consultare [lo stato di integrazione](PROJECT_STATUS.md), la [guida desktop](desktop/README.it.md) e
 la [guida server](server/README.it.md) per comportamento e limiti attuali. Permessi di condivisione,
 collaborazione simultanea, allegati, Windows Hello, esportazioni complete e migrazione di Studiario
 restano fasi successive. Nessun servizio esistente è stato migrato o eliminato.
+
+Spazi e cartelle tipizzati, collegamenti interni, grafo offline e strumenti estesi dell'editor sono
+implementati. Updater firmato e disinstallatore sono in qualificazione locale; attività, calendario
+e libretto hanno strumenti offline nativi e un protocollo privato facoltativo fra dispositivi del
+proprietario nella bozza locale. Il gate server resta spento per impostazione predefinita; nessun
+VPS o profilo esistente è stato aggiornato. Le nuove schermate richiedono verifica interattiva.
+
+La preview locale aggiunge tabelle con dimensione scelta, simboli, frontespizi modificabili e
+impaginazione con18 formati e margini indipendenti. Il
+[programma editor completo](docs/EDITOR_FEATURE_PROGRAM.md) segue le funzioni Word ancora aperte; i
+moduli prototipo non sono comandi attivati.
 
 ## Comportamento previsto
 

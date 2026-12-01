@@ -6,6 +6,8 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/StudyDesk.Server.Core/StudyDesk.Server.Core.csproj" />
+    <ProjectReference Include="../../src/StudyDesk.Server/StudyDesk.Server.csproj" />
+    <ProjectReference Include="../../../desktop/src/StudyDesk.Personal.Core/StudyDesk.Personal.Core.csproj" />
     <ProjectReference Include="../../../desktop/src/StudyDesk.Desktop.Core/StudyDesk.Desktop.Core.csproj" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
     <PackageReference Include="xunit" />

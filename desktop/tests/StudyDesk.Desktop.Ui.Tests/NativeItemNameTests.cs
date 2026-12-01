@@ -6,6 +6,7 @@ using System.Windows.Markup;
 using System.Windows.Threading;
 using System.Xml.Linq;
 using StudyDesk.Contracts;
+using StudyDesk.Desktop.Study;
 using Xunit;
 
 namespace StudyDesk.Desktop.Ui.Tests;
@@ -16,7 +17,8 @@ public sealed partial class NativeBindingTests
     /// <summary>The actual source container binding exposes only a human title or issue label.</summary>
     [Theory]
     [InlineData("PageList", "Synthetic page")]
-    [InlineData("SpacePicker", "Synthetic space")]
+    [InlineData("LibraryTree", "Synthetic space")]
+    [InlineData("LibraryTree", "Synthetic item")]
     [InlineData("IssuesList", "Synthetic issue")]
     public void ItemAutomationNamesContainOnlyTheirHumanCaption(string ownerName, string expected)
     {
@@ -27,16 +29,25 @@ public sealed partial class NativeBindingTests
             XElement setter = owner.Descendants().Single(element => element.Name.LocalName == "Setter" && (string?)element.Attribute("Property") == "AutomationProperties.Name");
             string binding = (string?)setter.Attribute("Value") ?? throw new InvalidOperationException("The item has no explicit accessible name.");
             XNamespace presentation = "http://schemas.microsoft.com/winfx/2006/xaml/presentation";
-            XElement markup = new(presentation + (ownerName == "SpacePicker" ? "ComboBoxItem" : "ListBoxItem"), new XAttribute("AutomationProperties.Name", binding));
-            ContentControl container = (ContentControl)XamlReader.Parse(markup.ToString(SaveOptions.DisableFormatting));
+            XElement markup = new(presentation + (ownerName == "LibraryTree" ? "TreeViewItem" : "ListBoxItem"), new XAttribute("AutomationProperties.Name", binding));
+            FrameworkElement container = (FrameworkElement)XamlReader.Parse(markup.ToString(SaveOptions.DisableFormatting));
             object value = ownerName switch
             {
-                "SpacePicker" => new SpaceDto(Guid.NewGuid(), expected, 1, false, DateTimeOffset.UtcNow),
+                "LibraryTree" => new LibraryTreeNode(new SpaceDto(Guid.NewGuid(), expected, 1, false, DateTimeOffset.UtcNow), expected == "Synthetic space" ? null
+                    : new PageDto(Guid.NewGuid(), Guid.NewGuid(), null, expected, "Private body must not enter the accessible name", 1, false, DateTimeOffset.UtcNow)),
                 "PageList" => new PageDto(Guid.NewGuid(), Guid.NewGuid(), null, expected, "Synthetic private content must not enter the accessible name", 1, false, DateTimeOffset.UtcNow),
                 _ => new { Label = expected, PrivateMetadata = "Synthetic metadata must not enter the accessible name" },
             };
             container.DataContext = value;
-            container.Content = value;
+            if (container is ContentControl content)
+            {
+                content.Content = value;
+            }
+            else if (container is HeaderedItemsControl header)
+            {
+                header.Header = value;
+            }
+
             Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.Background);
             BindingOperations.GetBindingExpression(container, AutomationProperties.NameProperty)?.UpdateTarget();
             Assert.Equal(expected, AutomationProperties.GetName(container));

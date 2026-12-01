@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../StudyDesk.Maintenance.Core/StudyDesk.Maintenance.Core.csproj" />
+    <ProjectReference Include="../../../server/src/StudyDesk.Contracts/StudyDesk.Contracts.csproj" />
+    <ProjectReference Include="../StudyDesk.Installation.Core/StudyDesk.Installation.Core.csproj" />
+    <PackageReference Include="Microsoft.Data.Sqlite" />
+  </ItemGroup>
+</Project>

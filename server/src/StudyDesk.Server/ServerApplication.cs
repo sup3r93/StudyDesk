@@ -8,20 +8,26 @@ using StudyDesk.Server.Core.Configuration;
 using StudyDesk.Server.Core.Runtime;
 using StudyDesk.Server.Core.Security;
 using StudyDesk.Server.Core.Storage;
+using StudyDesk.Server.Personal;
 
 namespace StudyDesk.Server;
 
 /// <summary>Builds the private-data sync API with explicit transport and authorization boundaries.</summary>
-public static class ServerApplication
+public static partial class ServerApplication
 {
     private const long MaximumRequestBytes = 16 * 1024 * 1024;
     private const int MaximumOperations = 100;
 
     /// <summary>Initializes durable stores and creates an application without starting listeners.</summary>
-    public static async Task<WebApplication> BuildAsync(ServerSettings settings,
+    public static Task<WebApplication> BuildAsync(ServerSettings settings, CancellationToken cancellationToken = default) =>
+        BuildAsync(settings, PersonalSyncServerOptions.FromEnvironment(), cancellationToken);
+
+    /// <summary>Creates a server with an explicit rollout policy for local qualification.</summary>
+    public static async Task<WebApplication> BuildAsync(ServerSettings settings, PersonalSyncServerOptions personalOptions,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(settings);
+        ArgumentNullException.ThrowIfNull(personalOptions);
         WebApplicationBuilder builder = WebApplication.CreateBuilder(new WebApplicationOptions
         {
             Args = [],
@@ -50,9 +56,15 @@ public static class ServerApplication
             IServerWorkspaceStore workspace = app.Services.GetRequiredService<IServerWorkspaceStore>();
             await devices.InitializeAsync(cancellationToken).ConfigureAwait(false);
             SyncSnapshotChunkResponse initial = await workspace.GetSnapshotChunkAsync(0, null, cancellationToken).ConfigureAwait(false);
-            ServerInfoResponse serverInfo = new(initial.ServerId, initial.Generation, 1);
+            SqliteServerPersonalStore personal = new(settings.DataDirectory);
+            if (personalOptions.Enabled) { await personal.InitializeAsync(initial.ServerId, cancellationToken).ConfigureAwait(false); }
+            ServerInfoResponse serverInfo = new(initial.ServerId, initial.Generation, 1)
+            {
+                Capabilities = [StudyDataCodec.Capability, PageItemKinds.Capability, DocumentLayoutContract.Capability],
+            };
             app.Use((context, next) => HandleBoundaryAsync(context, next, settings));
             MapRoutes(app, serverInfo, devices, workspace);
+            MapPersonalRoutes(app, devices, personal, personalOptions);
             return app;
         }
         catch

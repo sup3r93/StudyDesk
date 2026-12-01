@@ -8,12 +8,22 @@ una versione definitiva.
 
 ## Interfaccia e lingua
 
-Il desktop usa una struttura scura compatta, una raccolta di spazi e appunti, un foglio A4 bianco e
-schede distinte per documento e azioni secondarie. Il selettore nella barra del titolo cambia
-interfaccia nativa, finestre, messaggi, nomi accessibili ed editor tra italiano e inglese. La scelta
-viene conservata localmente; **Lingua di sistema** sceglie italiano quando la cultura
-dell'interfaccia Windows è italiana, altrimenti inglese. Testi e titoli degli appunti non vengono
-tradotti.
+La Home presenta conteggi locali reali, appunti recenti e spazi di studio selezionabili. La barra
+superiore riunisce menu a scomparsa, logo StudyDesk cliccabile, ricerca, **Nuovo elemento**, tema e
+lingua. La barra laterale apre Home, tutti gli appunti, cestino e singoli spazi. Gli appunti
+mantengono cinque schede: Editor, Dettagli, Avanzamento, Fonti e Azioni secondarie. I comandi server
+restano nel fondo della barra laterale. La toolbar editor compare soltanto in modifica; il foglio A4
+resta bianco.
+
+La barra di modifica presenta icone SVG e gruppi titolati distanziati in Testo, Inserisci, Studio e
+Layout. Tabella compare quando il cursore è in una tabella; nelle finestre strette i gruppi scorrono
+orizzontalmente. La nuova barra richiede ancora verifica visiva e da tastiera dal vivo.
+
+Il tema predefinito è scuro ardesia con accenti menta. La barra superiore permette di scegliere
+**Scuro**, **Chiaro** o **Sistema**; la preferenza locale non modifica il contenuto degli appunti.
+Il selettore della lingua cambia interfaccia nativa, finestre, messaggi, nomi accessibili ed editor
+tra italiano e inglese. **Auto** sceglie italiano quando la cultura dell’interfaccia Windows è
+italiana, altrimenti inglese. Testi e titoli scritti dall’utilizzatore non vengono tradotti.
 
 La finestra iniziale è centrata e limitata all'area di lavoro del monitor primario nelle unità WPF;
 anche i minimi si riducono quando serve per uno schermo portatile con ridimensionamento Windows.
@@ -21,15 +31,28 @@ Restano disponibili ridimensionamento della finestra e scorrimento del documento
 monitor con densità diverse richiedono ancora verifica manuale.
 
 Il gestore di accessibilità CefSharp incluso è sperimentale e di sola lettura. Sono implementati
-focus da tastiera, etichette e controlli nativi. Le prove manuali a 1320×860, 1280×800 e 1024×768
-sono state completate in entrambe le lingue: vedi il
+focus da tastiera, etichette e controlli nativi. Le prove storiche della fondazione precedente
+coprono 1320×860, 1280×800 e 1024×768 in entrambe le lingue. La prima struttura ridisegnata è stata
+osservata a 1320×860 e 1024×768 prima delle aggiunte attuali a Home, navigazione, temi, Avanzamento,
+Fonti, date e ricerca: questi nuovi flussi richiedono ancora verifica interattiva. Non sono state
+aperte nuove finestre mentre il PC deve restare indisturbato. Vedi il
 [registro di verifica UI](../docs/DESKTOP_UI_VERIFICATION.md). Restano da verificare modifica con
 lettore di schermo, schermi ad alta densità e finestre native per i file. I soli test automatici non
 costituiscono una dichiarazione di conformità accessibile.
 
+Inserisci offre griglia tabella da tastiera/misure scelte, simboli, data testuale e frontespizi
+originali modificabili. Layout comprende18 formati, misure custom e quattro margini indipendenti.
+Applicare una geometria diversa attiva il formato documento2: la sincronizzazione richiede un centro
+aggiornato con capability `rich-document-layout-v2`; altrimenti le modifiche locali restano
+disponibili. Il [programma completo](../docs/EDITOR_FEATURE_PROGRAM.md) elenca il lavoro aperto.
+
 ## Base implementata
 
 - Creazione immediata di spazi locali e appunti, senza registrazione né server.
+- Navigazione dei dati reali da Home, tutti gli appunti, singolo spazio e cestino. La Home conta
+  appunti/spazi attivi, elementi completati e appunti segnati da ripassare o con data
+  odierna/scaduta. I metadata incompatibili sono esclusi dalle statistiche di studio con un
+  messaggio esplicativo.
 - Editor Tiptap open source incluso nell'applicazione: formattazione di base, titoli, elenchi,
   tabelle, annulla/ripeti e immagini PNG/JPEG incorporate.
 - Presentazione in layout di stampa A4. L'impaginazione riguarda la visualizzazione e non inserisce
@@ -38,8 +61,14 @@ costituiscono una dichiarazione di conformità accessibile.
   automatico viene confermato dopo la transazione locale. La chiusura acquisisce prima l'ultima
   versione del testo dall'editor.
 - Apertura degli appunti esistenti in lettura, con attivazione esplicita della modifica.
-- Schede Editor, Dettagli e Azioni secondarie. Avanzamento e Fonti sono visibilmente disabilitate
-  perché questi flussi non sono implementati nella milestone corrente.
+- Stato dello studio, percentuale, data del prossimo ripasso e registrazione esplicita del ripasso
+  nella scheda Avanzamento.
+- Creazione, modifica e rimozione delle fonti inserite dall’utilizzatore, anteprima e copia della
+  bibliografia testuale, apertura esplicita di collegamenti HTTP(S) validati o DOI nel browser.
+- Avanzamento e fonti salvati separatamente dal testo. Le date non valide restano visibili per la
+  correzione; i formati metadata incompatibili sono conservati e non modificabili dal client meno
+  recente. Le scritture usano lo stesso gate del testo e il confronto atomico della base metadata
+  per rifiutare aggiornamenti concorrenti senza sovrascriverli.
 - Cestino reversibile, ripristino, esportazione JSON strutturata ed esportazione PDF mediante il
   motore di stampa Chromium locale.
 - Associazione facoltativa a un proprio server e sincronizzazione manuale. In caso di errore di rete
@@ -103,6 +132,21 @@ La [prova reale Chromium](tests/StudyDesk.Desktop.Runtime.Tests/README.md) separ
 finestra nativa e l'editor su dati sintetici, verificando IPC, salvataggio, chiusura e rilettura. È
 un comando eseguibile: il solo `dotnet test` non esegue questa prova.
 
+## Pacchetto ordinato di anteprima
+
+La radice del pacchetto preparato contiene solo README.md, StudyDesk.exe, Updater.exe e
+Uninstaller.exe, oltre a runtime/. Il publish completo WPF/CEF/editor rimane sotto
+runtime/app/versione; librerie gestite e native non vanno spostate singolarmente. Gli avvisi
+originali restano allegati. Avvia StudyDesk.exe della radice. I comandi di sviluppo sopra producono
+output del compilatore, diverso da questo pacchetto ordinato.
+
+Updater usa per ora un pacchetto firmato offline, una chiave pubblica esterna e l'impronta ottenuta
+indipendentemente; non cerca o scarica automaticamente aggiornamenti GitHub. Entrambi gli strumenti
+mostrano anteprima/conferma e consentono recupero esplicito. Il disinstallatore conserva dati
+privati e file ignoti; rimangono dichiarati il suo eseguibile e il gate vuoto. La
+[guida bilingue al pacchetto](packaging/README.md) descrive comportamento e limiti. Il profilo final
+non equivale a installer qualificato o rilascio applicativo firmato.
+
 ## Configurazione privata e primo avvio offline
 
 Al primo avvio StudyDesk crea `%LOCALAPPDATA%/StudyDesk/.env` con percorsi assoluti per lo spazio
@@ -118,6 +162,7 @@ Le variabili supportate sono:
 | `STUDYDESK_DESKTOP_DATA_DIR`                | Cartella assoluta con `workspace.sqlite3` e i file locali del browser.                            |
 | `STUDYDESK_DESKTOP_TOKEN_FILE`              | Percorso assoluto dell'associazione al server protetta per l'utente Windows.                      |
 | `STUDYDESK_DESKTOP_CONNECTION_FILE`         | Percorso assoluto della copia JSON consultiva e non segreta dell'identità del server.             |
+| `STUDYDESK_DESKTOP_THEME`                   | `dark` (predefinito), `light` o `system`; il selettore conserva il tema locale.                   |
 | `STUDYDESK_DESKTOP_LANGUAGE`                | `auto`, `it` oppure `en`; il selettore conserva la preferenza locale.                             |
 | `STUDYDESK_DESKTOP_ALLOW_INSECURE_LOOPBACK` | `false` predefinito; eccezione esplicita solo per HTTP di sviluppo su IP loopback letterale.      |
 
@@ -157,6 +202,12 @@ segue reindirizzamenti e non usa proxy. HTTP di sviluppo richiede contemporaneam
 `STUDYDESK_DESKTOP_ALLOW_INSECURE_LOOPBACK=true` e un'origine su IP loopback letterale, per esempio
 `http://127.0.0.1:5091`; l'eccezione non accetta nomi DNS, incluso `localhost`.
 
+Le informazioni di studio richiedono la capacità server `page-study-data-v1`, anche quando non ci
+sono operazioni locali da inviare. Un server precedente interrompe la sincronizzazione prima di
+congelare operazioni o applicare uno snapshot; appunti e informazioni locali restano disponibili.
+L’interfaccia chiede di aggiornare il server invece di perdere metadata. Le fonti sono riferimenti
+inseriti dall’utilizzatore, non verifiche cliniche automatiche; l’app non ne scarica il contenuto.
+
 ## Limiti attuali
 
 L'editor nativo accetta documenti fino a 1 MiB e immagini PNG/JPEG incorporate fino a 256 KiB
@@ -168,12 +219,13 @@ locale disabilita inoltre il caricatore di rete ordinario e riceve sempre una ri
 Il messaggio del bridge è limitato a 2 MiB UTF-8 prima della creazione dell'evento e ricontrollato
 dal subscriber; resta più restrittivo il limite dei singoli documenti.
 
-PDF e JSON sono implementati. Importazione/esportazione DOCX, schede allegati e media, impostazioni
-di stampa personalizzate, blocchi di studio, scale cliniche, ricerca, spazi condivisi, Windows
-Hello, installer firmato e migrazione dei dati Studiario restano attività distinte. Questa milestone
-non elimina né modifica il servizio Studiario esistente. Il livello di archiviazione conserva
-revisioni SQLite; non è ancora presente un'interfaccia per esplorarle e recuperarle. Copie locali e
-sincronizzazione non sostituiscono backup indipendenti verificati.
+Sono implementate esportazioni PDF, JSON strutturato, Markdown e HTML autonomo.
+Importazione/esportazione DOCX, schede allegati e media, impostazioni di stampa personalizzate,
+disegni/grafici liberi, formule, ulteriori blocchi di studio, scale cliniche, spazi condivisi,
+Windows Hello, installer firmato e migrazione dei dati Studiario restano attività distinte. Questa
+milestone non elimina né modifica il servizio Studiario esistente. Il livello di archiviazione
+conserva revisioni SQLite; non è ancora presente un'interfaccia per esplorarle e recuperarle. Copie
+locali e sincronizzazione non sostituiscono backup indipendenti verificati.
 
 ## Componenti open source
 
@@ -185,3 +237,166 @@ richieste estensioni Tiptap proprietarie né servizi ospitati.
 
 Consulta [architettura](../docs/ARCHITECTURE.md), [roadmap](../docs/ROADMAP.md) e
 [standard di sviluppo](../docs/CODING_STANDARDS.md) per il piano complessivo.
+
+Le modifiche attuali ad Avanzamento e Fonti hanno verifiche di compilazione e test non visivi su
+date e riferimenti. La prova ampliata con WPF/Chromium reale è preparata ma ancora da eseguire,
+insieme ai controlli interattivi dei moduli, degli errori data e dell’alta densità. Le osservazioni
+precedenti su editor e layout non qualificano automaticamente questi moduli nuovi.
+
+## Ricerca locale nella raccolta
+
+Usa il campo della raccolta o Ctrl+K per cercare nei titoli, nel testo salvato e nei campi delle
+fonti supportate dello spazio, di tutti gli appunti o del cestino correnti. Dalla Home la ricerca
+salva prima il documento conservato e poi apre la raccolta completa. La ricerca è cancellabile e
+lavora fuori dal thread grafico. La query vuota ripristina l'intera raccolta; la ricerca limitata
+dichiara i primi 100 risultati senza fingere un conteggio totale. Il filtro non salva né chiude il
+documento aperto, anche quando esce dai risultati. Esc svuota il filtro. La verifica interattiva
+della nuova ricerca resta da eseguire insieme alla prova ampliata dei flussi di studio.
+
+La selezione nativa delle immagini legge al massimo 256 KiB più un byte sentinella, controlla la
+firma PNG/JPEG e invia all’editor soltanto un data URL. La richiesta è limitata alla pagina e alla
+sessione attualmente in modifica; il percorso del file rimane nel processo nativo.
+
+## Albero, elementi e collegamenti interni
+
+La barra laterale presenta gli spazi come radici di un albero reale: cartelle, sottocartelle e
+documenti conservano le proprie identità e relazioni. Il comando **+** di uno spazio o di una
+cartella e **Nuovo elemento** aprono lo stesso modulo per Cartella, Pagina, Procedura, Schema e
+Appunto, con destinazione esplicita e modelli iniziali vuoti. Le cartelle mostrano solo i figli; non
+aprono editor, Avanzamento o Fonti. Le relazioni precedenti con un documento padre restano visibili,
+mentre i nuovi elementi possono avere come padre soltanto una cartella reale.
+
+**Grafo** mostra i documenti locali e i collegamenti interni salvati. In modifica, **Azioni
+secondarie → Inserisci collegamento a un appunto** permette di cercare documenti disponibili e
+scegliere un testo fino a 200 caratteri. Il collegamento conserva l'identità della destinazione.
+L'inserimento mantiene occupata la navigazione fino alla risposta effettiva dell'editor e al
+salvataggio locale; dopo cinque secondi compare uno stato di attesa senza abbandonare l'operazione.
+Home, raccolte, selezioni dell'albero, risultati di ricerca e nodi del grafo salvano il documento
+corrente prima di cambiare destinazione. Il filtro di una raccolta già aperta non cambia documento.
+
+Il grafo limita la visualizzazione a 400 documenti e 4.000 collegamenti e offre una lista nativa
+alternativa. Compilazione e test non visivi non qualificano ancora questi nuovi flussi per tastiera,
+lettore di schermo, proporzioni o alta densità: la verifica interattiva resta da eseguire.
+
+## Attività personali, calendario e libretto
+
+Le destinazioni globali **TO-DO**, **Calendario** e **Libretto** usano la finestra e la barra
+superiore esistenti. Restano locali finché **Collega strumenti personali** non viene confermato
+esplicitamente per il centro del proprietario già configurato. **Sincronizza strumenti personali**
+trasferisce il loro archivio privato separatamente dagli appunti e da eventuali bozze invalide. La
+ricerca contestuale filtra lo strumento corrente (il giorno selezionato nel Calendario); **Nuova
+attività/evento/esame** e Ctrl+N creano il corrispondente elemento personale. Ctrl+K porta alla
+ricerca. Seleziona una riga e usa Modifica o Invio; Esc annulla un modulo. La barra laterale può
+essere nascosta quando serve più spazio orizzontale.
+
+TO-DO comprende note, priorità esplicita, scadenze facoltative di sole date, filtri per stato,
+ordinamento, completamento, riapertura e storico delle transizioni confermate. Ogni strumento ha una
+vista del proprio cestino reversibile con ripristino. La modifica usa la versione aperta: se un
+altro processo cambia il record, il modulo conserva l'input e offre un comando esplicito di
+ricaricamento che scarta le modifiche del modulo. Un salvataggio fallito lascia il modulo aperto.
+Scritture accettate e aggiornamento successivo terminano prima di sbloccare la navigazione.
+
+Il Calendario combina un selettore mensile nativo e l'elenco degli eventi del giorno selezionato.
+Per la giornata intera mostra una fine inclusa: dal 10 al 12 salva il termine esclusivo al 13. Gli
+eventi con orario distinguono fuso originale e campi in formato 24 ore. I buchi dell'ora legale
+restano errori correggibili; gli orari ripetuti richiedono scelte separate dell'offset UTC di inizio
+e fine e mostrano la durata effettiva prima del salvataggio. Il fuso di visualizzazione cambia
+soltanto la vista. Istanti UTC, offset e identificativi originali non più disponibili restano
+visibili; un fuso assente o un offset salvato non più coerente richiede una modifica valida
+esplicita, senza spostamenti automatici. Annulla conserva l'evento salvato.
+
+Il Libretto comprende CFU decimali positivi, esiti pianificato/superato con voto/idoneità/
+convalidato/non superato, voti 18–30 e lode solo con 30. Usa il separatore decimale della lingua
+selezionata, senza separatori delle migliaia. I voti convalidati entrano nella media soltanto dopo
+una scelta esplicita. CFU acquisiti e CFU usati nella media sono distinti; la media indicativa è
+arrotondata solo per mostrarla e non costituisce un calcolo ufficiale dell'ateneo.
+
+Il database personale separato si inizializza al primo accesso. Un archivio personale incompatibile
+o non leggibile non viene azzerato e non impedisce l'accesso agli appunti. La sincronizzazione delle
+pagine non trasferisce attività, eventi o esami personali. Sono disponibili test non visivi su
+parsing, culture, sicurezza delle destinazioni, archivio futuro reale, query e localizzazione; i
+flussi reali dei moduli, tastiera/lettore di schermo, layout compatti e alta densità richiedono
+ancora verifica interattiva.
+
+## Esportazioni leggibili Markdown, HTML e DOCX
+
+Nelle **Azioni secondarie** della nota, usa **Esporta Markdown…**, **Esporta HTML…** o **Esporta
+DOCX…**. Restano disponibili PDF e JSON strutturato. L'app salva prima la nota, rilegge la versione
+persistita più recente e la elabora in un worker mantenendo la prenotazione della navigazione
+nativa. Cartelle e formati documento non supportati non diventano silenziosamente appunti esportati.
+
+Le opzioni includono esplicitamente **fonti e tutte le note dei riferimenti** per impostazione
+iniziale. **L'avanzamento privato è disattivato inizialmente** e richiede una scelta deliberata; può
+comprendere stato, percentuale e date di ripasso. Le intestazioni generate usano la lingua corrente
+dell'app, senza tradurre i testi dell'utilizzatore. Verifica gli avvisi localizzati prima di
+scegliere la destinazione. Annullare la verifica o il dialogo del file non crea output. Eventuali
+stili/layout semplificati, riferimenti interni inattivi, metadata omessi e stato nel cestino sono
+indicati esplicitamente.
+
+La prima versione conservativa crea soltanto un **nuovo file locale `.md`, `.html` o `.docx`**, con
+estensione esatta e limite di 8 MiB (UTF-8 per il testo, ZIP per DOCX). Non sovrascrive file
+esistenti, database o configurazioni e rifiuta nomi dispositivo, flussi alternativi e percorsi di
+rete. Il successo viene confermato solo dopo scrittura e flush completati. Se un errore lascia un
+nuovo file parziale, l'app lo conserva, segnala l'esportazione non riuscita e non cancella
+automaticamente percorsi. Non considerare completo quel file parziale.
+
+Sono formati di lettura e scambio, non backup nativi o riproduzioni con stampa garantita. Tabelle,
+schemi e stampa possono avere una presentazione diversa; le immagini incorporate dipendono anche dal
+lettore Markdown. Non vengono eseguite richieste di rete dal renderer o aperture automatiche del
+file esportato. Dialoghi nativi, tecnologie assistive e layout compatti/ad alta densità richiedono
+ancora verifica interattiva; i controlli attuali coprono opzioni/avvisi, culture, sequenza di
+scrittura ed errori su file temporanei reali senza avviare finestre.
+
+DOCX usa i writer XML/ZIP del framework, senza incorporare Word o un SDK Office. Conserva titoli,
+liste ordinarie e tabelle semplici; le strutture complesse sono semplificate con avvisi. Le immagini
+sono rappresentate da un avviso e dai testi alternativi/titoli/dimensioni salvati, senza
+incorporarle. I collegamenti restano testo inerte. XML complessivo e ZIP hanno ciascuno limite 8
+MiB. La revisione degli avvisi indica queste differenze; resa, paginazione e tecnologie assistive in
+Word/LibreOffice restano da qualificare. Vedi il
+[contratto del componente export](src/StudyDesk.Desktop.Core/Export/README.md).
+
+## Modifiche concorrenti e copie delle bozze
+
+Il salvataggio confronta titolo, testo e gerarchia caricati originariamente nella stessa transazione
+SQLite, separatamente dalle revisioni di metadati/sincronizzazione. Un'altra modifica non viene
+sovrascritta silenziosamente. Il banner persistente sospende l'autosalvataggio e offre **Conserva
+bozza e ricarica**. L'app raccoglie titolo grezzo, contenuto, input Fonti/Avanzamento e testo esatto
+della data prima di creare un nuovo JSON privato. La ricarica è consentita soltanto dopo copia
+completa e flush. Un'identità non disponibile non viene ricreata; il cestino resta in sola lettura.
+
+Sono file di recupero inerti, non appunti importati automaticamente o modifiche integrate. Errori e
+copie parziali conservano la bozza corrente e non vengono dichiarati recuperi riusciti. Il limite di
+dimensione è esplicito e non tronca input. L'interfaccia futura di recupero/import resta aperta.
+
+## Backup locale e recupero inerte
+
+Il comando globale **Backup** offre **Crea**, **Verifica** ed **Estrai**. La creazione raccoglie la
+bozza grezza di questa finestra e riserva temporaneamente l'area di lavoro, senza forzare input
+invalidi nel salvataggio della nota. Se la cattura non è disponibile, proseguire con i soli dati
+salvati richiede una scelta esplicita. Alla chiusura del dialogo torna lo stato precedente di
+autosave. Verifica ed estrazione non attivano profili, non associano server e non inviano code.
+
+Scegli un nuovo nome ZIP. Per estrarre servono un padre privato esistente e un nuovo nome, senza
+riutilizzare una destinazione esistente. Gli archivi sono in chiaro: conservali in un percorso
+privato. Si verifica integrità, non autenticità. Ogni database ha una copia coerente, ma la coppia
+non è un'istantanea atomica unica. Credenziali/configurazioni sono escluse; appunti, dati personali
+supportati, storico, code e recuperi riconosciuti restano. L'annullamento può attendere la copia
+nativa in corso. Output pubblicati incerti o staging trattenuto vengono segnalati e conservati,
+senza essere dichiarati successi verificati. Nessun file o cartella viene aperto automaticamente.
+
+L'estrazione produce snapshot inerti: non equivale a ripristino del profilo o import automatico
+delle bozze. Resa, tastiera, scalabilità e chiusura della finestra reale richiedono ancora collaudo.
+
+## Cronologia locale in sola lettura
+
+Apri **Azioni secondarie → Cronologia revisioni** per consultare le revisioni salvate su questo PC
+senza salvare, catturare o sostituire la bozza aperta. Revisioni precedenti cambia la pagina
+mostrata; Aggiorna torna alle recenti. La registrazione locale include l'offset UTC e non identifica
+l'istante della modifica originale sul server.
+
+L'anteprima Markdown è testo selezionabile, con link inattivi, dati immagine omessi e limite
+esplicito di 128 KiB. Fonti e Avanzamento privato restano nella revisione, ma sono esclusi dalla
+sola anteprima. Formati o dimensioni non visualizzabili vengono dichiarati non disponibili. La
+chiusura attende le letture in corso. Non ci sono ripristino/applicazione/export dalla cronologia né
+pulizia automatica per retention. Tastiera/focus, scala e resa dei dialoghi reali restano da
+qualificare. Vedi il [contratto dello storico locale](src/StudyDesk.Desktop.Core/Storage/README.md).

@@ -71,6 +71,14 @@ public sealed class LocalizationService : INotifyPropertyChanged
         return string.Format(selected.Culture, Lookup(selected, key), arguments);
     }
 
+    /// <summary>Formats an integer count with the singular or plural resource for the supported Italian and English catalogs.</summary>
+    public string FormatCount(string key, int count)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(key);
+        ArgumentOutOfRangeException.ThrowIfNegative(count);
+        return Format(count == 1 ? key + ".one" : key, count);
+    }
+
     /// <summary>Accepts supported codes case-insensitively without silently choosing an unrelated language.</summary>
     private static string NormalizeLanguage(string language)
     {

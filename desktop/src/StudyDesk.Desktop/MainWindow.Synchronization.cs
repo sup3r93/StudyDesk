@@ -12,20 +12,38 @@ public partial class MainWindow
     /// <summary>Pairs the local workspace only after an explicit native confirmation and token check.</summary>
     private async void PairServerClicked(object sender, RoutedEventArgs e)
     {
-        if (!initialized || busy || navigating)
+        if (!initialized || busy || navigating || closePending || disposed)
         {
             return;
         }
-        await RunSafelyAsync(async () =>
-        {
-            await SaveCurrentAsync(true);
-            PairServerDialog dialog = new(this, settings);
-            if (dialog.ShowDialog() == true)
+        await RunSafelyAsync(() => ServerPairingEntryPolicy.RunAsync(
+            () =>
             {
-                connection = dialog.Connection;
-                UpdateConnectionStatus();
-            }
-        });
+                if (!initialized || busy || navigating || closePending || disposed) { return false; }
+                busy = true;
+                UpdateActions();
+                return true;
+            },
+            () => personalSynchronization.PauseAsync(),
+            () => initialized && !navigating && !closePending && !disposed,
+            async () =>
+            {
+                await SaveCurrentAsync(true);
+                if (!initialized || navigating || closePending || disposed) { return; }
+                using PairServerDialog dialog = new(this, settings);
+                if (dialog.ShowDialog() == true)
+                {
+                    connection = dialog.Connection;
+                    personalSyncNotice = "personalSync.associationChanged";
+                    UpdateConnectionStatus();
+                    UpdatePersonalSyncActions();
+                }
+            },
+            () =>
+            {
+                busy = false;
+                if (!disposed) { UpdateActions(); }
+            }));
     }
 
     /// <summary>Pushes operations in order, checks the server generation and applies fresh snapshots.</summary>
@@ -52,6 +70,8 @@ public partial class MainWindow
                 throw new InvalidOperationException("The paired server identity changed. Local work has been preserved.");
             }
 
+            await client.EnsureStudyDataCompatibilityAsync(await store.HasStudyDataAsync(cancellationToken), cancellationToken);
+            await client.EnsureItemKindCompatibilityAsync(await store.HasStructuredItemsAsync(cancellationToken), cancellationToken);
             int sent = 0;
             bool conflict = false;
             while (true)
@@ -75,6 +95,8 @@ public partial class MainWindow
                     throw new InvalidOperationException("The server returned an unsupported receipt status.");
                 }
 
+                await client.EnsureStudyDataCompatibilityAsync(await store.HasStudyDataAsync(cancellationToken), cancellationToken);
+                await client.EnsureItemKindCompatibilityAsync(await store.HasStructuredItemsAsync(cancellationToken), cancellationToken);
                 await store.ApplySyncAsync(snapshot, push, cancellationToken);
                 sent++;
                 if (sent >= 10000)
@@ -95,9 +117,12 @@ public partial class MainWindow
                 SyncSnapshotResponse snapshot = await client.GetSnapshotAsync(cancellationToken);
                 SyncPushResponse empty = new(paired.Generation, snapshot.Cursor, []);
                 ValidateSnapshot(paired, snapshot, empty);
+                await client.EnsureStudyDataCompatibilityAsync(await store.HasStudyDataAsync(cancellationToken), cancellationToken);
+                await client.EnsureItemKindCompatibilityAsync(await store.HasStructuredItemsAsync(cancellationToken), cancellationToken);
                 await store.ApplySyncAsync(snapshot, empty, cancellationToken);
             }
 
+            WorkspaceScreen previousScreen = workspaceScreen;
             Guid? selected = current?.Id;
             await ReloadSpacesAsync();
             if (selected.HasValue && await store.GetPageAsync(selected.Value) is PageDto updated)
@@ -106,11 +131,35 @@ public partial class MainWindow
                 await ReloadPagesAsync();
             }
 
+            await RefreshDashboardAsync();
+            if (previousScreen == WorkspaceScreen.Folder)
+            {
+                await RefreshFolderAsync();
+            }
+
+            if (previousScreen == WorkspaceScreen.Graph)
+            {
+                WorkspaceGraph.SetPages(workspaceSpaces, workspacePages);
+            }
+
+            ShowWorkspaceScreen(previousScreen);
             await RefreshIssuesAsync();
             conflict = (await store.GetSyncIssuesAsync()).Count > 0;
             var remaining = await store.GetPendingOperationsAsync(cancellationToken);
             ConnectionStatus.Text = conflict ? LocalizationService.Instance["status.syncConflict"]
                 : remaining.Count > 0 ? LocalizationService.Instance["status.syncPending"] : LocalizationService.Instance["status.syncComplete"];
+        }
+        catch (DocumentLayoutCompatibilityException)
+        {
+            ConnectionStatus.Text = LocalizationService.Instance["status.documentLayoutServerUpgrade"];
+        }
+        catch (ItemKindCompatibilityException)
+        {
+            ConnectionStatus.Text = LocalizationService.Instance["status.itemKindServerUpgrade"];
+        }
+        catch (StudyDataCompatibilityException)
+        {
+            ConnectionStatus.Text = LocalizationService.Instance["status.studyServerUpgrade"];
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
@@ -123,7 +172,7 @@ public partial class MainWindow
         catch (Exception error) when (IsExpectedError(error))
         {
             ConnectionStatus.Text = LocalizationService.Instance["status.syncFailed"];
-            ShowFailure();
+            ShowFailure(error);
         }
         finally
         {

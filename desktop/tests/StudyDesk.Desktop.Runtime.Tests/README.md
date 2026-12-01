@@ -74,3 +74,35 @@ dipendenze e il modulo di sistema Windows verificato e mantenuto in memoria fino
 Non vengono aggiunte opzioni per disattivare la GPU. Test nativi separati rifiutano altre dipendenze
 mancanti, compilatore di sistema non caricabile, copia locale e modulo risolto nel percorso errato.
 La verifica riguarda il PC di test attuale, non qualifica i prerequisiti su un PC pulito.
+
+## Extended study workflow
+
+The expanded ordinary probe also selects the native Progress controls, types dates without Tab,
+checks preservation of an impossible date, runs the actual WPF source-form Save handler, applies
+source create/edit/remove through native helpers, switches language and checks metadata after note
+navigation and close/reopen. Its modal forms stay offscreen and receive programmatic WPF field
+values; this is distinct from physical keyboard/mouse or visual testing. It does create windows and
+may affect focus through native control behavior: do not run it while the owner needs an undisturbed
+desktop session. The expanded study scenario has not yet been executed in this phase.
+
+La prova ordinaria ampliata usa anche i controlli Avanzamento, date digitate senza Tab,
+conservazione di una data impossibile, handler Salva del vero modulo WPF delle fonti,
+creazione/modifica/rimozione tramite helper nativi, cambio lingua e verifica dopo navigazione e
+riapertura. I moduli sono fuori schermo e ricevono valori WPF da programma: non equivale a input
+fisico o verifica visiva. Crea comunque finestre e i controlli nativi possono influire sul focus:
+non eseguirla quando il PC deve restare indisturbato. Lo scenario di studio ampliato non è ancora
+stato eseguito in questa fase.
+
+## Home and collection navigation — prepared, not executed
+
+The ordinary probe now also invokes the real Home and all-notes buttons, compares the displayed note
+count with its isolated local archive, selects a collection row and verifies that body and study
+metadata remain unchanged. The new Home/theme/navigation workflow has been compiled, but has not
+been executed while the owner needs the PC. Pure dashboard projection and bounded image reader tests
+run separately without windows.
+
+La prova ordinaria usa anche i veri pulsanti Home e Tutti gli appunti, confronta il conteggio con
+l’archivio locale isolato, seleziona una riga e verifica che testo e metadata restino invariati. Il
+nuovo flusso Home/temi/navigazione è compilato ma non è stato eseguito mentre il PC deve restare
+indisturbato. I test della proiezione Home e del lettore immagini sono separati e non aprono
+finestre.

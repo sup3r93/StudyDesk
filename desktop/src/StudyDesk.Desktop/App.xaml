@@ -15,6 +15,7 @@
       <Style TargetType="Separator" BasedOn="{StaticResource StudyDesk.Separator}" />
       <Style TargetType="TextBox" BasedOn="{StaticResource StudyDesk.TextBox}" />
       <Style TargetType="ComboBox" BasedOn="{StaticResource StudyDesk.ComboBox}" />
+      <Style TargetType="Slider" BasedOn="{StaticResource StudyDesk.Slider}" />
       <Style TargetType="CheckBox" BasedOn="{StaticResource StudyDesk.CheckBox}" />
       <Style TargetType="TabControl" BasedOn="{StaticResource StudyDesk.TabControl}" />
       <Style TargetType="TabItem" BasedOn="{StaticResource StudyDesk.TabItem}" />

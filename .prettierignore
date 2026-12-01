@@ -17,3 +17,6 @@ packages.lock.json
 
 # Preserve upstream third-party legal texts byte for byte.
 desktop/src/StudyDesk.Desktop/ThirdParty/
+
+# WPF markup compilation creates transient projects beside the source project.
+*_wpftmp.csproj

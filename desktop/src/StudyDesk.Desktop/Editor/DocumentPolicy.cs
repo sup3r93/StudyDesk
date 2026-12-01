@@ -1,5 +1,6 @@
 using System.Text;
 using System.Text.Json;
+using StudyDesk.Contracts;
 
 namespace StudyDesk.Desktop.Editor;
 
@@ -22,6 +23,7 @@ public static class DocumentPolicy
             throw new InvalidOperationException("The document format is not supported by this editor.");
         }
 
+        _ = DocumentLayoutContract.ReadLayout(root);
         ValidateNode(root);
     }
 

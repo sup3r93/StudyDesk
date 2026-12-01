@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <!-- Required only by source-generated Windows handle and Restart Manager interop. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../StudyDesk.Installation.Core/StudyDesk.Installation.Core.csproj" />
+  </ItemGroup>
+</Project>

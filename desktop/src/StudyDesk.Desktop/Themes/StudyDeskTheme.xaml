@@ -1,637 +1,2065 @@
-<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-  <!-- Shared colors keep the native shell and dialogs consistent. Editor paper uses its own white surface. -->
-  <SolidColorBrush x:Key="StudyDesk.WindowBrush" Color="#141C26" />
-  <SolidColorBrush x:Key="StudyDesk.PanelBrush" Color="#1B2735" />
-  <SolidColorBrush x:Key="StudyDesk.RaisedBrush" Color="#223244" />
-  <SolidColorBrush x:Key="StudyDesk.AccentBrush" Color="#93DEC9" />
-  <SolidColorBrush x:Key="StudyDesk.TextBrush" Color="#EAF1F7" />
-  <SolidColorBrush x:Key="StudyDesk.MutedTextBrush" Color="#B4C3D1" />
-  <SolidColorBrush x:Key="StudyDesk.BorderBrush" Color="#344658" />
+<ResourceDictionary
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:system="clr-namespace:System;assembly=System.Runtime"
+  xmlns:primitives="clr-namespace:System.Windows.Controls.Primitives;assembly=PresentationFramework">
+  <!-- AppearanceService updates these dynamic colors; the native shell and dialogs remain consistent. Editor paper uses its own white surface. -->
+  <SolidColorBrush
+    x:Key="StudyDesk.WindowBrush"
+    Color="#20252E" />
+  <SolidColorBrush
+    x:Key="StudyDesk.PanelBrush"
+    Color="#272F3C" />
+  <SolidColorBrush
+    x:Key="StudyDesk.RaisedBrush"
+    Color="#303B4D" />
+  <SolidColorBrush
+    x:Key="StudyDesk.AccentBrush"
+    Color="#9AE4D5" />
+  <SolidColorBrush
+    x:Key="StudyDesk.TextBrush"
+    Color="#EDF2F8" />
+  <SolidColorBrush
+    x:Key="StudyDesk.MutedTextBrush"
+    Color="#BAC7D9" />
+  <SolidColorBrush
+    x:Key="StudyDesk.BorderBrush"
+    Color="#414E63" />
   <!-- Interactive boundaries meet a stronger contrast target than decorative separators. -->
-  <SolidColorBrush x:Key="StudyDesk.InteractiveBorderBrush" Color="#738A9D" />
-  <SolidColorBrush x:Key="StudyDesk.InteractiveHoverBrush" Color="#9AB2C5" />
-  <SolidColorBrush x:Key="StudyDesk.SelectionBrush" Color="#24443F" />
-  <SolidColorBrush x:Key="StudyDesk.HoverBrush" Color="#293D50" />
-  <SolidColorBrush x:Key="StudyDesk.AccentTextBrush" Color="#142921" />
-
+  <SolidColorBrush
+    x:Key="StudyDesk.InteractiveBorderBrush"
+    Color="#788BA5" />
+  <SolidColorBrush
+    x:Key="StudyDesk.InteractiveHoverBrush"
+    Color="#B4EFE4" />
+  <SolidColorBrush
+    x:Key="StudyDesk.SelectionBrush"
+    Color="#304F4D" />
+  <SolidColorBrush
+    x:Key="StudyDesk.HoverBrush"
+    Color="#354351" />
+  <SolidColorBrush
+    x:Key="StudyDesk.AccentTextBrush"
+    Color="#102D29" />
+  <SolidColorBrush
+    x:Key="StudyDesk.CaptionBrush"
+    Color="#202A39" />
+  <SolidColorBrush
+    x:Key="StudyDesk.LibraryBrush"
+    Color="#1E242D" />
+  <SolidColorBrush
+    x:Key="StudyDesk.CaptionTextBrush"
+    Color="#EDF2F8" />
+  <SolidColorBrush
+    x:Key="StudyDesk.CaptionAccentBrush"
+    Color="#9AE4D5" />
   <!-- Focus adorners are outside the control bounds so focus never changes its measured size. -->
-  <Style x:Key="StudyDesk.FocusVisual" TargetType="Control">
-    <Setter Property="Template">
+  <Style
+    x:Key="StudyDesk.FocusVisual"
+    TargetType="Control">
+    <Setter
+      Property="Template">
       <Setter.Value>
-        <ControlTemplate TargetType="Control">
-          <Border Margin="-3" BorderBrush="{StaticResource StudyDesk.AccentBrush}"
-                  BorderThickness="2" CornerRadius="8" SnapsToDevicePixels="True" />
+        <ControlTemplate
+          TargetType="Control">
+          <Border
+            Margin="-3"
+            BorderBrush="{DynamicResource StudyDesk.AccentBrush}"
+            BorderThickness="2"
+            CornerRadius="8"
+            SnapsToDevicePixels="True" />
         </ControlTemplate>
       </Setter.Value>
     </Setter>
   </Style>
-
   <!-- Derived windows apply this key explicitly; no implicit Window style is registered. -->
-  <Style x:Key="StudyDesk.WindowStyle" TargetType="Window">
-    <Setter Property="FontFamily" Value="Segoe UI" />
-    <Setter Property="FontSize" Value="14" />
-    <Setter Property="Foreground" Value="{StaticResource StudyDesk.TextBrush}" />
-    <Setter Property="Background" Value="{StaticResource StudyDesk.WindowBrush}" />
-    <Setter Property="UseLayoutRounding" Value="True" />
-    <Setter Property="SnapsToDevicePixels" Value="True" />
-    <Setter Property="TextOptions.TextFormattingMode" Value="Display" />
+  <Style
+    x:Key="StudyDesk.WindowStyle"
+    TargetType="Window">
+    <Setter
+      Property="FontFamily"
+      Value="Segoe UI" />
+    <Setter
+      Property="FontSize"
+      Value="14" />
+    <Setter
+      Property="Foreground"
+      Value="{DynamicResource StudyDesk.TextBrush}" />
+    <Setter
+      Property="Background"
+      Value="{DynamicResource StudyDesk.WindowBrush}" />
+    <Setter
+      Property="UseLayoutRounding"
+      Value="True" />
+    <Setter
+      Property="SnapsToDevicePixels"
+      Value="True" />
+    <Setter
+      Property="TextOptions.TextFormattingMode"
+      Value="Display" />
   </Style>
-
   <!-- All buttons share one complete template; their variants change only presentation properties. -->
-  <Style x:Key="StudyDesk.Button" TargetType="Button">
-    <Setter Property="FontFamily" Value="Segoe UI" />
-    <Setter Property="FontSize" Value="14" />
-    <Setter Property="MinHeight" Value="36" />
-    <Setter Property="Padding" Value="14,8" />
-    <Setter Property="Foreground" Value="{StaticResource StudyDesk.TextBrush}" />
-    <Setter Property="Background" Value="{StaticResource StudyDesk.RaisedBrush}" />
-    <Setter Property="BorderBrush" Value="{StaticResource StudyDesk.InteractiveBorderBrush}" />
-    <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="HorizontalContentAlignment" Value="Center" />
-    <Setter Property="VerticalContentAlignment" Value="Center" />
-    <Setter Property="FocusVisualStyle" Value="{StaticResource StudyDesk.FocusVisual}" />
-    <Setter Property="SnapsToDevicePixels" Value="True" />
-    <Setter Property="Template">
+  <Style
+    x:Key="StudyDesk.Button"
+    TargetType="Button">
+    <Setter
+      Property="FontFamily"
+      Value="Segoe UI" />
+    <Setter
+      Property="FontSize"
+      Value="14" />
+    <Setter
+      Property="MinHeight"
+      Value="36" />
+    <Setter
+      Property="Padding"
+      Value="14,8" />
+    <Setter
+      Property="Foreground"
+      Value="{DynamicResource StudyDesk.TextBrush}" />
+    <Setter
+      Property="Background"
+      Value="{DynamicResource StudyDesk.RaisedBrush}" />
+    <Setter
+      Property="BorderBrush"
+      Value="{DynamicResource StudyDesk.InteractiveBorderBrush}" />
+    <Setter
+      Property="BorderThickness"
+      Value="1" />
+    <Setter
+      Property="HorizontalContentAlignment"
+      Value="Center" />
+    <Setter
+      Property="VerticalContentAlignment"
+      Value="Center" />
+    <Setter
+      Property="FocusVisualStyle"
+      Value="{StaticResource StudyDesk.FocusVisual}" />
+    <Setter
+      Property="SnapsToDevicePixels"
+      Value="True" />
+    <Setter
+      Property="Template">
       <Setter.Value>
-        <ControlTemplate TargetType="Button">
+        <ControlTemplate
+          TargetType="Button">
           <Grid>
-            <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
-                    BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="6" />
-            <Border x:Name="InteractionLayer" Background="#14FFFFFF" Opacity="0" CornerRadius="6"
-                    IsHitTestVisible="False" />
-            <ContentPresenter Margin="{TemplateBinding Padding}" RecognizesAccessKey="True"
-                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
-                              SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
+            <Border
+              Background="{TemplateBinding Background}"
+              BorderBrush="{TemplateBinding BorderBrush}"
+              BorderThickness="{TemplateBinding BorderThickness}"
+              CornerRadius="6" />
+            <Border
+              x:Name="InteractionLayer"
+              Background="#124456CF"
+              Opacity="0"
+              CornerRadius="6"
+              IsHitTestVisible="False" />
+            <ContentPresenter
+              Margin="{TemplateBinding Padding}"
+              RecognizesAccessKey="True"
+              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+              SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}">
+              <ContentPresenter.Resources>
+                <!-- Only string labels wrap; UIElement content keeps its original visual and automation semantics. -->
+                <DataTemplate DataType="{x:Type system:String}">
+                  <AccessText Text="{Binding}" TextWrapping="Wrap" TextAlignment="Center"/>
+                </DataTemplate>
+              </ContentPresenter.Resources>
+            </ContentPresenter>
           </Grid>
           <ControlTemplate.Triggers>
-            <Trigger Property="IsMouseOver" Value="True">
-              <Setter TargetName="InteractionLayer" Property="Opacity" Value="1" />
+            <Trigger
+              Property="IsMouseOver"
+              Value="True">
+              <Setter
+                TargetName="InteractionLayer"
+                Property="Opacity"
+                Value="1" />
             </Trigger>
-            <Trigger Property="IsPressed" Value="True">
-              <Setter TargetName="InteractionLayer" Property="Background" Value="#20000000" />
-              <Setter TargetName="InteractionLayer" Property="Opacity" Value="1" />
+            <Trigger
+              Property="IsPressed"
+              Value="True">
+              <Setter
+                TargetName="InteractionLayer"
+                Property="Background"
+                Value="#204456CF" />
+              <Setter
+                TargetName="InteractionLayer"
+                Property="Opacity"
+                Value="1" />
             </Trigger>
-            <Trigger Property="IsDefaulted" Value="True">
-              <Setter Property="BorderBrush" Value="{StaticResource StudyDesk.AccentBrush}" />
+            <Trigger
+              Property="IsDefaulted"
+              Value="True">
+              <Setter
+                Property="BorderBrush"
+                Value="{DynamicResource StudyDesk.AccentBrush}" />
             </Trigger>
-            <Trigger Property="IsEnabled" Value="False">
-              <Setter Property="Opacity" Value="0.45" />
-              <Setter TargetName="InteractionLayer" Property="Opacity" Value="0" />
+            <Trigger
+              Property="IsEnabled"
+              Value="False">
+              <Setter
+                Property="Opacity"
+                Value="0.45" />
+              <Setter
+                TargetName="InteractionLayer"
+                Property="Opacity"
+                Value="0" />
             </Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
       </Setter.Value>
     </Setter>
   </Style>
-  <Style x:Key="StudyDesk.PrimaryButton" TargetType="Button" BasedOn="{StaticResource StudyDesk.Button}">
-    <Setter Property="Background" Value="{StaticResource StudyDesk.AccentBrush}" />
-    <Setter Property="Foreground" Value="{StaticResource StudyDesk.AccentTextBrush}" />
-    <Setter Property="BorderBrush" Value="{StaticResource StudyDesk.AccentBrush}" />
-    <Setter Property="FontWeight" Value="SemiBold" />
+  <Style
+    x:Key="StudyDesk.PrimaryButton"
+    TargetType="Button"
+    BasedOn="{StaticResource StudyDesk.Button}">
+    <Setter
+      Property="Background"
+      Value="{DynamicResource StudyDesk.AccentBrush}" />
+    <Setter
+      Property="Foreground"
+      Value="{DynamicResource StudyDesk.AccentTextBrush}" />
+    <Setter
+      Property="BorderBrush"
+      Value="{DynamicResource StudyDesk.AccentBrush}" />
+    <Setter
+      Property="FontWeight"
+      Value="SemiBold" />
   </Style>
-  <Style x:Key="StudyDesk.SecondaryButton" TargetType="Button" BasedOn="{StaticResource StudyDesk.Button}" />
-  <Style x:Key="StudyDesk.IconButton" TargetType="Button" BasedOn="{StaticResource StudyDesk.Button}">
-    <Setter Property="Width" Value="36" />
-    <Setter Property="Height" Value="36" />
-    <Setter Property="Padding" Value="8" />
-    <Setter Property="Background" Value="Transparent" />
-    <Setter Property="BorderBrush" Value="Transparent" />
+  <Style
+    x:Key="StudyDesk.SecondaryButton"
+    TargetType="Button"
+    BasedOn="{StaticResource StudyDesk.Button}">
+    <Setter
+      Property="Background"
+      Value="{DynamicResource StudyDesk.PanelBrush}" />
+    <Setter
+      Property="BorderBrush"
+      Value="{DynamicResource StudyDesk.InteractiveBorderBrush}" />
+    <Setter
+      Property="Foreground"
+      Value="{DynamicResource StudyDesk.TextBrush}" />
   </Style>
-
+  <Style
+    x:Key="StudyDesk.IconButton"
+    TargetType="Button"
+    BasedOn="{StaticResource StudyDesk.Button}">
+    <Setter
+      Property="Width"
+      Value="36" />
+    <Setter
+      Property="Height"
+      Value="36" />
+    <Setter
+      Property="Padding"
+      Value="8" />
+    <Setter
+      Property="Background"
+      Value="Transparent" />
+    <Setter
+      Property="BorderBrush"
+      Value="Transparent" />
+  </Style>
   <!-- Text input keeps its content host intact for caret, selection, IME and multiline scrolling. -->
-  <Style x:Key="StudyDesk.TextBox" TargetType="TextBox">
-    <Setter Property="FontFamily" Value="Segoe UI" />
-    <Setter Property="FontSize" Value="14" />
-    <Setter Property="MinHeight" Value="36" />
-    <Setter Property="Padding" Value="12,8" />
-    <Setter Property="Background" Value="{StaticResource StudyDesk.WindowBrush}" />
-    <Setter Property="Foreground" Value="{StaticResource StudyDesk.TextBrush}" />
-    <Setter Property="CaretBrush" Value="{StaticResource StudyDesk.TextBrush}" />
-    <Setter Property="SelectionBrush" Value="#406E63" />
-    <Setter Property="BorderBrush" Value="{StaticResource StudyDesk.InteractiveBorderBrush}" />
-    <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="VerticalContentAlignment" Value="Center" />
-    <Setter Property="FocusVisualStyle" Value="{x:Null}" />
-    <Setter Property="Template">
+  <Style
+    x:Key="StudyDesk.TextBox"
+    TargetType="TextBox">
+    <Setter
+      Property="FontFamily"
+      Value="Segoe UI" />
+    <Setter
+      Property="FontSize"
+      Value="14" />
+    <Setter
+      Property="MinHeight"
+      Value="36" />
+    <Setter
+      Property="Padding"
+      Value="12,8" />
+    <Setter
+      Property="Background"
+      Value="{DynamicResource StudyDesk.WindowBrush}" />
+    <Setter
+      Property="Foreground"
+      Value="{DynamicResource StudyDesk.TextBrush}" />
+    <Setter
+      Property="CaretBrush"
+      Value="{DynamicResource StudyDesk.TextBrush}" />
+    <Setter
+      Property="SelectionBrush"
+      Value="{DynamicResource StudyDesk.SelectionBrush}" />
+    <Setter
+      Property="BorderBrush"
+      Value="{DynamicResource StudyDesk.InteractiveBorderBrush}" />
+    <Setter
+      Property="BorderThickness"
+      Value="1" />
+    <Setter
+      Property="VerticalContentAlignment"
+      Value="Center" />
+    <Setter
+      Property="FocusVisualStyle"
+      Value="{x:Null}" />
+    <Setter
+      Property="Template">
       <Setter.Value>
-        <ControlTemplate TargetType="TextBox">
+        <ControlTemplate
+          TargetType="TextBox">
           <Grid>
-            <Border x:Name="Chrome" Background="{TemplateBinding Background}"
-                    BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
-                    CornerRadius="6">
-              <ScrollViewer x:Name="PART_ContentHost" Padding="{TemplateBinding Padding}" Focusable="False"
-                            HorizontalScrollBarVisibility="{TemplateBinding HorizontalScrollBarVisibility}"
-                            VerticalScrollBarVisibility="{TemplateBinding VerticalScrollBarVisibility}" />
+            <Border
+              x:Name="Chrome"
+              Background="{TemplateBinding Background}"
+              BorderBrush="{TemplateBinding BorderBrush}"
+              BorderThickness="{TemplateBinding BorderThickness}"
+              CornerRadius="6">
+              <ScrollViewer
+                x:Name="PART_ContentHost"
+                Padding="{TemplateBinding Padding}"
+                Focusable="False"
+                HorizontalScrollBarVisibility="{TemplateBinding HorizontalScrollBarVisibility}"
+                VerticalScrollBarVisibility="{TemplateBinding VerticalScrollBarVisibility}" />
             </Border>
-            <Border x:Name="FocusRing" BorderBrush="{StaticResource StudyDesk.AccentBrush}"
-                    BorderThickness="2" CornerRadius="6" Visibility="Collapsed" IsHitTestVisible="False" />
+            <Border
+              x:Name="FocusRing"
+              BorderBrush="{DynamicResource StudyDesk.AccentBrush}"
+              BorderThickness="2"
+              CornerRadius="6"
+              Visibility="Collapsed"
+              IsHitTestVisible="False" />
           </Grid>
           <ControlTemplate.Triggers>
-            <Trigger Property="IsMouseOver" Value="True">
-              <Setter TargetName="Chrome" Property="BorderBrush" Value="{StaticResource StudyDesk.InteractiveHoverBrush}" />
+            <Trigger
+              Property="IsMouseOver"
+              Value="True">
+              <Setter
+                TargetName="Chrome"
+                Property="BorderBrush"
+                Value="{DynamicResource StudyDesk.InteractiveHoverBrush}" />
             </Trigger>
-            <Trigger Property="IsKeyboardFocusWithin" Value="True">
-              <Setter TargetName="FocusRing" Property="Visibility" Value="Visible" />
+            <Trigger
+              Property="IsKeyboardFocusWithin"
+              Value="True">
+              <Setter
+                TargetName="FocusRing"
+                Property="Visibility"
+                Value="Visible" />
             </Trigger>
-            <Trigger Property="Validation.HasError" Value="True">
-              <Setter TargetName="Chrome" Property="BorderBrush" Value="#F4A89E" />
+            <Trigger
+              Property="Validation.HasError"
+              Value="True">
+              <Setter
+                TargetName="Chrome"
+                Property="BorderBrush"
+                Value="#A32939" />
             </Trigger>
-            <Trigger Property="IsEnabled" Value="False">
-              <Setter Property="Opacity" Value="0.45" />
+            <Trigger
+              Property="IsEnabled"
+              Value="False">
+              <Setter
+                Property="Opacity"
+                Value="0.45" />
             </Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
       </Setter.Value>
     </Setter>
   </Style>
-
   <!-- Token entry uses the same geometry as ordinary fields without replacing PasswordBox behavior. -->
-  <Style x:Key="StudyDesk.PasswordBox" TargetType="PasswordBox">
-    <Setter Property="FontFamily" Value="Segoe UI" />
-    <Setter Property="FontSize" Value="14" />
-    <Setter Property="MinHeight" Value="36" />
-    <Setter Property="Padding" Value="12,8" />
-    <Setter Property="Background" Value="{StaticResource StudyDesk.WindowBrush}" />
-    <Setter Property="Foreground" Value="{StaticResource StudyDesk.TextBrush}" />
-    <Setter Property="CaretBrush" Value="{StaticResource StudyDesk.TextBrush}" />
-    <Setter Property="SelectionBrush" Value="#406E63" />
-    <Setter Property="BorderBrush" Value="{StaticResource StudyDesk.InteractiveBorderBrush}" />
-    <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="FocusVisualStyle" Value="{StaticResource StudyDesk.FocusVisual}" />
-    <Setter Property="Template">
+  <Style
+    x:Key="StudyDesk.PasswordBox"
+    TargetType="PasswordBox">
+    <Setter
+      Property="FontFamily"
+      Value="Segoe UI" />
+    <Setter
+      Property="FontSize"
+      Value="14" />
+    <Setter
+      Property="MinHeight"
+      Value="36" />
+    <Setter
+      Property="Padding"
+      Value="12,8" />
+    <Setter
+      Property="Background"
+      Value="{DynamicResource StudyDesk.WindowBrush}" />
+    <Setter
+      Property="Foreground"
+      Value="{DynamicResource StudyDesk.TextBrush}" />
+    <Setter
+      Property="CaretBrush"
+      Value="{DynamicResource StudyDesk.TextBrush}" />
+    <Setter
+      Property="SelectionBrush"
+      Value="{DynamicResource StudyDesk.SelectionBrush}" />
+    <Setter
+      Property="BorderBrush"
+      Value="{DynamicResource StudyDesk.InteractiveBorderBrush}" />
+    <Setter
+      Property="BorderThickness"
+      Value="1" />
+    <Setter
+      Property="FocusVisualStyle"
+      Value="{StaticResource StudyDesk.FocusVisual}" />
+    <Setter
+      Property="Template">
       <Setter.Value>
-        <ControlTemplate TargetType="PasswordBox">
-          <Border x:Name="Chrome" Background="{TemplateBinding Background}" CornerRadius="6"
-                  BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
-            <ScrollViewer x:Name="PART_ContentHost" Padding="{TemplateBinding Padding}" Focusable="False" />
+        <ControlTemplate
+          TargetType="PasswordBox">
+          <Border
+            x:Name="Chrome"
+            Background="{TemplateBinding Background}"
+            CornerRadius="6"
+            BorderBrush="{TemplateBinding BorderBrush}"
+            BorderThickness="{TemplateBinding BorderThickness}">
+            <ScrollViewer
+              x:Name="PART_ContentHost"
+              Padding="{TemplateBinding Padding}"
+              Focusable="False" />
           </Border>
           <ControlTemplate.Triggers>
-            <Trigger Property="IsMouseOver" Value="True">
-              <Setter TargetName="Chrome" Property="BorderBrush" Value="{StaticResource StudyDesk.InteractiveHoverBrush}" />
+            <Trigger
+              Property="IsMouseOver"
+              Value="True">
+              <Setter
+                TargetName="Chrome"
+                Property="BorderBrush"
+                Value="{DynamicResource StudyDesk.InteractiveHoverBrush}" />
             </Trigger>
-            <Trigger Property="IsKeyboardFocusWithin" Value="True">
-              <Setter TargetName="Chrome" Property="BorderBrush" Value="{StaticResource StudyDesk.AccentBrush}" />
+            <Trigger
+              Property="IsKeyboardFocusWithin"
+              Value="True">
+              <Setter
+                TargetName="Chrome"
+                Property="BorderBrush"
+                Value="{DynamicResource StudyDesk.AccentBrush}" />
             </Trigger>
-            <Trigger Property="IsEnabled" Value="False">
-              <Setter Property="Opacity" Value="0.45" />
+            <Trigger
+              Property="IsEnabled"
+              Value="False">
+              <Setter
+                Property="Opacity"
+                Value="0.45" />
             </Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
       </Setter.Value>
     </Setter>
   </Style>
-
   <!-- Scrollbars have no platform-gray arrows; the entire track still supports page commands. -->
-  <Style x:Key="StudyDesk.ScrollTrackButton" TargetType="RepeatButton">
-    <Setter Property="Focusable" Value="False" />
-    <Setter Property="IsTabStop" Value="False" />
-    <Setter Property="Template">
+  <Style
+    x:Key="StudyDesk.ScrollTrackButton"
+    TargetType="RepeatButton">
+    <Setter
+      Property="Focusable"
+      Value="False" />
+    <Setter
+      Property="IsTabStop"
+      Value="False" />
+    <Setter
+      Property="Template">
       <Setter.Value>
-        <ControlTemplate TargetType="RepeatButton">
-          <Border Background="Transparent" />
+        <ControlTemplate
+          TargetType="RepeatButton">
+          <Border
+            Background="Transparent" />
         </ControlTemplate>
       </Setter.Value>
     </Setter>
   </Style>
-  <Style x:Key="StudyDesk.ScrollThumb" TargetType="Thumb">
-    <Setter Property="MinHeight" Value="32" />
-    <Setter Property="MinWidth" Value="8" />
-    <Setter Property="Template">
+  <Style
+    x:Key="StudyDesk.ScrollThumb"
+    TargetType="Thumb">
+    <Setter
+      Property="MinHeight"
+      Value="32" />
+    <Setter
+      Property="MinWidth"
+      Value="8" />
+    <Setter
+      Property="Template">
       <Setter.Value>
-        <ControlTemplate TargetType="Thumb">
-          <Border x:Name="ThumbChrome" Background="{StaticResource StudyDesk.InteractiveBorderBrush}" CornerRadius="4" Margin="8,2" />
+        <ControlTemplate
+          TargetType="Thumb">
+          <Border
+            x:Name="ThumbChrome"
+            Background="{DynamicResource StudyDesk.InteractiveBorderBrush}"
+            CornerRadius="4"
+            Margin="8,2" />
           <ControlTemplate.Triggers>
             <!-- The pointer target stays 24 DIPs wide while the visible grip stays eight DIPs. -->
-            <DataTrigger Binding="{Binding Orientation, RelativeSource={RelativeSource AncestorType={x:Type ScrollBar}}}" Value="Horizontal">
-              <Setter TargetName="ThumbChrome" Property="Margin" Value="2,8" />
+            <DataTrigger
+              Binding="{Binding Orientation, RelativeSource={RelativeSource AncestorType={x:Type ScrollBar}}}"
+              Value="Horizontal">
+              <Setter
+                TargetName="ThumbChrome"
+                Property="Margin"
+                Value="2,8" />
             </DataTrigger>
-            <Trigger Property="IsMouseOver" Value="True">
-              <Setter TargetName="ThumbChrome" Property="Background" Value="{StaticResource StudyDesk.InteractiveHoverBrush}" />
+            <Trigger
+              Property="IsMouseOver"
+              Value="True">
+              <Setter
+                TargetName="ThumbChrome"
+                Property="Background"
+                Value="{DynamicResource StudyDesk.InteractiveHoverBrush}" />
             </Trigger>
-            <Trigger Property="IsDragging" Value="True">
-              <Setter TargetName="ThumbChrome" Property="Background" Value="{StaticResource StudyDesk.AccentBrush}" />
+            <Trigger
+              Property="IsDragging"
+              Value="True">
+              <Setter
+                TargetName="ThumbChrome"
+                Property="Background"
+                Value="{DynamicResource StudyDesk.AccentBrush}" />
             </Trigger>
-            <Trigger Property="IsEnabled" Value="False">
-              <Setter TargetName="ThumbChrome" Property="Opacity" Value="0.4" />
+            <Trigger
+              Property="IsEnabled"
+              Value="False">
+              <Setter
+                TargetName="ThumbChrome"
+                Property="Opacity"
+                Value="0.4" />
             </Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
       </Setter.Value>
     </Setter>
   </Style>
-  <Style x:Key="StudyDesk.ScrollBar" TargetType="ScrollBar">
-    <Setter Property="Width" Value="24" />
-    <Setter Property="MinWidth" Value="24" />
-    <Setter Property="Background" Value="Transparent" />
-    <Setter Property="Focusable" Value="False" />
-    <Setter Property="Template">
+  <Style
+    x:Key="StudyDesk.ScrollBar"
+    TargetType="ScrollBar">
+    <Setter
+      Property="Width"
+      Value="24" />
+    <Setter
+      Property="MinWidth"
+      Value="24" />
+    <Setter
+      Property="Background"
+      Value="Transparent" />
+    <Setter
+      Property="Focusable"
+      Value="False" />
+    <Setter
+      Property="Template">
       <Setter.Value>
-        <ControlTemplate TargetType="ScrollBar">
-          <Grid Background="{TemplateBinding Background}">
-            <Track x:Name="PART_Track" Orientation="{TemplateBinding Orientation}"
-                   Minimum="{TemplateBinding Minimum}" Maximum="{TemplateBinding Maximum}"
-                   Value="{TemplateBinding Value}" ViewportSize="{TemplateBinding ViewportSize}"
-                   IsDirectionReversed="True" Focusable="False">
+        <ControlTemplate
+          TargetType="ScrollBar">
+          <Grid
+            Background="{TemplateBinding Background}">
+            <Track
+              x:Name="PART_Track"
+              Orientation="{TemplateBinding Orientation}"
+              Minimum="{TemplateBinding Minimum}"
+              Maximum="{TemplateBinding Maximum}"
+              Value="{TemplateBinding Value}"
+              ViewportSize="{TemplateBinding ViewportSize}"
+              IsDirectionReversed="True"
+              Focusable="False">
               <Track.DecreaseRepeatButton>
-                <RepeatButton x:Name="DecreaseButton" Command="ScrollBar.PageUpCommand"
-                              Style="{StaticResource StudyDesk.ScrollTrackButton}" />
+                <RepeatButton
+                  x:Name="DecreaseButton"
+                  Command="ScrollBar.PageUpCommand"
+                  Style="{StaticResource StudyDesk.ScrollTrackButton}" />
               </Track.DecreaseRepeatButton>
               <Track.Thumb>
-                <Thumb x:Name="ScrollThumb" Style="{StaticResource StudyDesk.ScrollThumb}" />
+                <Thumb
+                  x:Name="ScrollThumb"
+                  Style="{StaticResource StudyDesk.ScrollThumb}" />
               </Track.Thumb>
               <Track.IncreaseRepeatButton>
-                <RepeatButton x:Name="IncreaseButton" Command="ScrollBar.PageDownCommand"
-                              Style="{StaticResource StudyDesk.ScrollTrackButton}" />
+                <RepeatButton
+                  x:Name="IncreaseButton"
+                  Command="ScrollBar.PageDownCommand"
+                  Style="{StaticResource StudyDesk.ScrollTrackButton}" />
               </Track.IncreaseRepeatButton>
             </Track>
           </Grid>
           <ControlTemplate.Triggers>
-            <Trigger Property="Orientation" Value="Horizontal">
-              <Setter TargetName="PART_Track" Property="IsDirectionReversed" Value="False" />
-              <Setter TargetName="DecreaseButton" Property="Command" Value="ScrollBar.PageLeftCommand" />
-              <Setter TargetName="IncreaseButton" Property="Command" Value="ScrollBar.PageRightCommand" />
-              <Setter TargetName="ScrollThumb" Property="MinWidth" Value="32" />
-              <Setter TargetName="ScrollThumb" Property="MinHeight" Value="8" />
+            <Trigger
+              Property="Orientation"
+              Value="Horizontal">
+              <Setter
+                TargetName="PART_Track"
+                Property="IsDirectionReversed"
+                Value="False" />
+              <Setter
+                TargetName="DecreaseButton"
+                Property="Command"
+                Value="ScrollBar.PageLeftCommand" />
+              <Setter
+                TargetName="IncreaseButton"
+                Property="Command"
+                Value="ScrollBar.PageRightCommand" />
+              <Setter
+                TargetName="ScrollThumb"
+                Property="MinWidth"
+                Value="32" />
+              <Setter
+                TargetName="ScrollThumb"
+                Property="MinHeight"
+                Value="8" />
             </Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
       </Setter.Value>
     </Setter>
     <Style.Triggers>
-      <Trigger Property="Orientation" Value="Horizontal">
-        <Setter Property="Width" Value="Auto" />
-        <Setter Property="MinWidth" Value="0" />
-        <Setter Property="Height" Value="24" />
-        <Setter Property="MinHeight" Value="24" />
+      <Trigger
+        Property="Orientation"
+        Value="Horizontal">
+        <Setter
+          Property="Width"
+          Value="Auto" />
+        <Setter
+          Property="MinWidth"
+          Value="0" />
+        <Setter
+          Property="Height"
+          Value="24" />
+        <Setter
+          Property="MinHeight"
+          Value="24" />
       </Trigger>
     </Style.Triggers>
   </Style>
-  <Style TargetType="ScrollBar" BasedOn="{StaticResource StudyDesk.ScrollBar}" />
-
-  <!-- Combo boxes preserve named popup and editable-text parts, keyboard navigation and text search. -->
-  <Style x:Key="StudyDesk.ComboBoxItem" TargetType="ComboBoxItem">
-    <Setter Property="FontFamily" Value="Segoe UI" />
-    <Setter Property="FontSize" Value="14" />
-    <Setter Property="Padding" Value="10,8" />
-    <Setter Property="Margin" Value="4,2" />
-    <Setter Property="MinHeight" Value="34" />
-    <Setter Property="Foreground" Value="{StaticResource StudyDesk.TextBrush}" />
-    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-    <Setter Property="FocusVisualStyle" Value="{StaticResource StudyDesk.FocusVisual}" />
+  <Style
+    TargetType="ScrollBar"
+    BasedOn="{StaticResource StudyDesk.ScrollBar}" />
+  <!-- Scoped tree scrolling retains the framework parts while both scrollbars and their corner follow live application colors. -->
+  <Style
+    x:Key="StudyDesk.TreeScrollViewer"
+    TargetType="ScrollViewer">
+    <Setter
+      Property="Focusable"
+      Value="False" />
     <Setter Property="Template">
       <Setter.Value>
-        <ControlTemplate TargetType="ComboBoxItem">
+        <ControlTemplate TargetType="ScrollViewer">
+          <Grid Background="{TemplateBinding Background}">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*"/>
+              <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+              <RowDefinition Height="*"/>
+              <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <ScrollContentPresenter
+              x:Name="PART_ScrollContentPresenter"
+              Margin="{TemplateBinding Padding}"
+              Content="{TemplateBinding Content}"
+              ContentTemplate="{TemplateBinding ContentTemplate}"
+              ContentTemplateSelector="{TemplateBinding ContentTemplateSelector}"
+              ContentStringFormat="{TemplateBinding ContentStringFormat}"
+              CanContentScroll="{TemplateBinding CanContentScroll}" />
+            <ScrollBar
+              x:Name="PART_VerticalScrollBar"
+              Grid.Column="1"
+              Orientation="Vertical"
+              Maximum="{TemplateBinding ScrollableHeight}"
+              ViewportSize="{TemplateBinding ViewportHeight}"
+              Value="{Binding VerticalOffset, RelativeSource={RelativeSource TemplatedParent}, Mode=OneWay}"
+              Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}" />
+            <ScrollBar
+              x:Name="PART_HorizontalScrollBar"
+              Grid.Row="1"
+              Orientation="Horizontal"
+              Maximum="{TemplateBinding ScrollableWidth}"
+              ViewportSize="{TemplateBinding ViewportWidth}"
+              Value="{Binding HorizontalOffset, RelativeSource={RelativeSource TemplatedParent}, Mode=OneWay}"
+              Visibility="{TemplateBinding ComputedHorizontalScrollBarVisibility}" />
+            <Border
+              x:Name="TreeScrollCorner"
+              Grid.Row="1"
+              Grid.Column="1"
+              Background="{DynamicResource StudyDesk.LibraryBrush}" />
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <!-- The framework TreeView disabled trigger paints an opaque system control surface; this explicit style keeps the library surface intact. -->
+  <Style
+    x:Key="StudyDesk.LibraryTree"
+    TargetType="TreeView">
+    <Setter
+      Property="Foreground"
+      Value="{DynamicResource StudyDesk.TextBrush}" />
+    <Setter
+      Property="KeyboardNavigation.DirectionalNavigation"
+      Value="Contained" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="TreeView">
+          <Border
+            x:Name="LibraryTreeChrome"
+            Background="{TemplateBinding Background}"
+            BorderBrush="{TemplateBinding BorderBrush}"
+            BorderThickness="{TemplateBinding BorderThickness}"
+            SnapsToDevicePixels="True">
+            <ScrollViewer
+              x:Name="PART_ScrollViewer"
+              Style="{StaticResource StudyDesk.TreeScrollViewer}"
+              Padding="{TemplateBinding Padding}"
+              CanContentScroll="False"
+              HorizontalScrollBarVisibility="{TemplateBinding ScrollViewer.HorizontalScrollBarVisibility}"
+              VerticalScrollBarVisibility="{TemplateBinding ScrollViewer.VerticalScrollBarVisibility}">
+              <ItemsPresenter/>
+            </ScrollViewer>
+          </Border>
+          <ControlTemplate.Triggers>
+            <!-- Match the framework TreeView: logical scrolling is enabled by virtualization, not the unrelated attached value. -->
+            <Trigger Property="VirtualizingPanel.IsVirtualizing" Value="True">
+              <Setter TargetName="PART_ScrollViewer" Property="CanContentScroll" Value="True"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+    <Style.Triggers>
+      <Trigger
+        Property="IsEnabled"
+        Value="False">
+        <Setter
+          Property="Foreground"
+          Value="{DynamicResource StudyDesk.MutedTextBrush}" />
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+  <!-- Combo boxes preserve named popup and editable-text parts, keyboard navigation and text search. -->
+  <Style
+    x:Key="StudyDesk.ComboBoxItem"
+    TargetType="ComboBoxItem">
+    <Setter
+      Property="FontFamily"
+      Value="Segoe UI" />
+    <Setter
+      Property="FontSize"
+      Value="14" />
+    <Setter
+      Property="Padding"
+      Value="10,8" />
+    <Setter
+      Property="Margin"
+      Value="4,2" />
+    <Setter
+      Property="MinHeight"
+      Value="34" />
+    <Setter
+      Property="Foreground"
+      Value="{DynamicResource StudyDesk.TextBrush}" />
+    <Setter
+      Property="HorizontalContentAlignment"
+      Value="Stretch" />
+    <Setter
+      Property="FocusVisualStyle"
+      Value="{StaticResource StudyDesk.FocusVisual}" />
+    <Setter
+      Property="Template">
+      <Setter.Value>
+        <ControlTemplate
+          TargetType="ComboBoxItem">
           <Grid>
-            <Border x:Name="Chrome" Background="Transparent" CornerRadius="4" Padding="{TemplateBinding Padding}">
-              <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                VerticalAlignment="Center" RecognizesAccessKey="True" />
+            <Border
+              x:Name="Chrome"
+              Background="Transparent"
+              CornerRadius="4"
+              Padding="{TemplateBinding Padding}">
+              <ContentPresenter
+                HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                VerticalAlignment="Center"
+                RecognizesAccessKey="True" />
             </Border>
-            <Border x:Name="SelectionMarker" Width="3" Margin="0,7,0,7" HorizontalAlignment="Left"
-                    Background="{StaticResource StudyDesk.AccentBrush}" CornerRadius="1.5" Visibility="Collapsed"
-                    IsHitTestVisible="False" />
+            <Border
+              x:Name="SelectionMarker"
+              Width="3"
+              Margin="0,7,0,7"
+              HorizontalAlignment="Left"
+              Background="{DynamicResource StudyDesk.AccentBrush}"
+              CornerRadius="1.5"
+              Visibility="Collapsed"
+              IsHitTestVisible="False" />
           </Grid>
           <ControlTemplate.Triggers>
-            <Trigger Property="IsHighlighted" Value="True">
-              <Setter TargetName="Chrome" Property="Background" Value="{StaticResource StudyDesk.HoverBrush}" />
+            <Trigger
+              Property="IsHighlighted"
+              Value="True">
+              <Setter
+                TargetName="Chrome"
+                Property="Background"
+                Value="{DynamicResource StudyDesk.HoverBrush}" />
             </Trigger>
-            <Trigger Property="IsSelected" Value="True">
-              <Setter TargetName="SelectionMarker" Property="Visibility" Value="Visible" />
-              <Setter TargetName="Chrome" Property="Background" Value="{StaticResource StudyDesk.SelectionBrush}" />
-              <Setter Property="Foreground" Value="{StaticResource StudyDesk.AccentBrush}" />
+            <Trigger
+              Property="IsSelected"
+              Value="True">
+              <Setter
+                TargetName="SelectionMarker"
+                Property="Visibility"
+                Value="Visible" />
+              <Setter
+                TargetName="Chrome"
+                Property="Background"
+                Value="{DynamicResource StudyDesk.SelectionBrush}" />
+              <Setter
+                Property="Foreground"
+                Value="{DynamicResource StudyDesk.AccentBrush}" />
             </Trigger>
-            <Trigger Property="IsEnabled" Value="False">
-              <Setter Property="Opacity" Value="0.45" />
+            <Trigger
+              Property="IsEnabled"
+              Value="False">
+              <Setter
+                Property="Opacity"
+                Value="0.45" />
             </Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
       </Setter.Value>
     </Setter>
   </Style>
-  <Style x:Key="StudyDesk.ComboBoxEditableTextBox" TargetType="TextBox">
-    <Setter Property="Background" Value="Transparent" />
-    <Setter Property="BorderThickness" Value="0" />
-    <Setter Property="FocusVisualStyle" Value="{x:Null}" />
-    <Setter Property="SelectionBrush" Value="#406E63" />
-    <Setter Property="CaretBrush" Value="{StaticResource StudyDesk.TextBrush}" />
-    <Setter Property="Template">
+  <Style
+    x:Key="StudyDesk.ComboBoxEditableTextBox"
+    TargetType="TextBox">
+    <Setter
+      Property="Background"
+      Value="Transparent" />
+    <Setter
+      Property="BorderThickness"
+      Value="0" />
+    <Setter
+      Property="FocusVisualStyle"
+      Value="{x:Null}" />
+    <Setter
+      Property="SelectionBrush"
+      Value="{DynamicResource StudyDesk.SelectionBrush}" />
+    <Setter
+      Property="CaretBrush"
+      Value="{DynamicResource StudyDesk.TextBrush}" />
+    <Setter
+      Property="Template">
       <Setter.Value>
-        <ControlTemplate TargetType="TextBox">
-          <ScrollViewer x:Name="PART_ContentHost" Focusable="False" />
+        <ControlTemplate
+          TargetType="TextBox">
+          <ScrollViewer
+            x:Name="PART_ContentHost"
+            Focusable="False" />
         </ControlTemplate>
       </Setter.Value>
     </Setter>
   </Style>
-  <Style x:Key="StudyDesk.ComboBox" TargetType="ComboBox">
-    <Setter Property="FontFamily" Value="Segoe UI" />
-    <Setter Property="FontSize" Value="14" />
-    <Setter Property="MinHeight" Value="36" />
-    <Setter Property="Padding" Value="12,8" />
-    <Setter Property="Background" Value="{StaticResource StudyDesk.WindowBrush}" />
-    <Setter Property="Foreground" Value="{StaticResource StudyDesk.TextBrush}" />
-    <Setter Property="BorderBrush" Value="{StaticResource StudyDesk.InteractiveBorderBrush}" />
-    <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="MaxDropDownHeight" Value="320" />
-    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-    <Setter Property="VerticalContentAlignment" Value="Center" />
-    <Setter Property="FocusVisualStyle" Value="{StaticResource StudyDesk.FocusVisual}" />
-    <Setter Property="ItemContainerStyle" Value="{StaticResource StudyDesk.ComboBoxItem}" />
-    <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
-    <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto" />
-    <Setter Property="Template">
+  <Style
+    x:Key="StudyDesk.ComboBox"
+    TargetType="ComboBox">
+    <Setter
+      Property="FontFamily"
+      Value="Segoe UI" />
+    <Setter
+      Property="FontSize"
+      Value="14" />
+    <Setter
+      Property="MinHeight"
+      Value="36" />
+    <Setter
+      Property="Padding"
+      Value="12,8" />
+    <Setter
+      Property="Background"
+      Value="{DynamicResource StudyDesk.WindowBrush}" />
+    <Setter
+      Property="Foreground"
+      Value="{DynamicResource StudyDesk.TextBrush}" />
+    <Setter
+      Property="BorderBrush"
+      Value="{DynamicResource StudyDesk.InteractiveBorderBrush}" />
+    <Setter
+      Property="BorderThickness"
+      Value="1" />
+    <Setter
+      Property="MaxDropDownHeight"
+      Value="320" />
+    <Setter
+      Property="HorizontalContentAlignment"
+      Value="Stretch" />
+    <Setter
+      Property="VerticalContentAlignment"
+      Value="Center" />
+    <Setter
+      Property="FocusVisualStyle"
+      Value="{StaticResource StudyDesk.FocusVisual}" />
+    <Setter
+      Property="ItemContainerStyle"
+      Value="{StaticResource StudyDesk.ComboBoxItem}" />
+    <Setter
+      Property="ScrollViewer.HorizontalScrollBarVisibility"
+      Value="Disabled" />
+    <Setter
+      Property="ScrollViewer.VerticalScrollBarVisibility"
+      Value="Auto" />
+    <Setter
+      Property="Template">
       <Setter.Value>
-        <ControlTemplate TargetType="ComboBox">
+        <ControlTemplate
+          TargetType="ComboBox">
           <Grid>
             <Grid.ColumnDefinitions>
-              <ColumnDefinition Width="*" />
-              <ColumnDefinition Width="36" />
+              <ColumnDefinition
+                Width="*" />
+              <ColumnDefinition
+                Width="36" />
             </Grid.ColumnDefinitions>
-            <Border x:Name="Chrome" Grid.ColumnSpan="2" Background="{TemplateBinding Background}"
-                    BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
-                    CornerRadius="6" />
-            <ToggleButton x:Name="DropDownToggle" Grid.ColumnSpan="2" Focusable="False" ClickMode="Press"
-                          IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
+            <Border
+              x:Name="Chrome"
+              Grid.ColumnSpan="2"
+              Background="{TemplateBinding Background}"
+              BorderBrush="{TemplateBinding BorderBrush}"
+              BorderThickness="{TemplateBinding BorderThickness}"
+              CornerRadius="6" />
+            <ToggleButton
+              x:Name="DropDownToggle"
+              Grid.ColumnSpan="2"
+              Focusable="False"
+              ClickMode="Press"
+              IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
               <ToggleButton.Template>
-                <ControlTemplate TargetType="ToggleButton">
-                  <Border Background="Transparent" />
+                <ControlTemplate
+                  TargetType="ToggleButton">
+                  <Border
+                    Background="Transparent" />
                 </ControlTemplate>
               </ToggleButton.Template>
             </ToggleButton>
-            <ContentPresenter x:Name="SelectedContent" Grid.Column="0" Margin="12,6,0,6"
-                              Content="{TemplateBinding SelectionBoxItem}"
-                              ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
-                              ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}"
-                              ContentStringFormat="{TemplateBinding SelectionBoxItemStringFormat}"
-                              VerticalAlignment="Center" IsHitTestVisible="False" />
-            <TextBox x:Name="PART_EditableTextBox" Grid.Column="0" Margin="12,6,0,6"
-                     Visibility="Hidden" IsReadOnly="{TemplateBinding IsReadOnly}"
-                     VerticalContentAlignment="Center" Foreground="{TemplateBinding Foreground}"
-                     Style="{StaticResource StudyDesk.ComboBoxEditableTextBox}" />
-            <Path Grid.Column="1" Data="M 1,1 L 6,6 L 11,1" StrokeThickness="1.6"
-                  Stroke="{StaticResource StudyDesk.MutedTextBrush}" HorizontalAlignment="Center"
-                  VerticalAlignment="Center" IsHitTestVisible="False" />
-            <Popup x:Name="PART_Popup" Grid.ColumnSpan="2" IsOpen="{TemplateBinding IsDropDownOpen}"
-                   Placement="Bottom" AllowsTransparency="True" Focusable="False" PopupAnimation="Fade">
-              <Border Margin="0,6,0,0" Padding="0,4" CornerRadius="6"
-                      MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}"
-                      MaxHeight="{TemplateBinding MaxDropDownHeight}"
-                      Background="{StaticResource StudyDesk.RaisedBrush}" BorderBrush="{StaticResource StudyDesk.InteractiveBorderBrush}"
-                      BorderThickness="1">
-                <ScrollViewer CanContentScroll="True" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                  <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained" />
+            <ContentPresenter
+              x:Name="SelectedContent"
+              Grid.Column="0"
+              Margin="12,6,0,6"
+              Content="{TemplateBinding SelectionBoxItem}"
+              ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+              ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}"
+              ContentStringFormat="{TemplateBinding SelectionBoxItemStringFormat}"
+              VerticalAlignment="Center"
+              IsHitTestVisible="False" />
+            <TextBox
+              x:Name="PART_EditableTextBox"
+              Grid.Column="0"
+              Margin="12,6,0,6"
+              Visibility="Hidden"
+              IsReadOnly="{TemplateBinding IsReadOnly}"
+              VerticalContentAlignment="Center"
+              Foreground="{TemplateBinding Foreground}"
+              Style="{StaticResource StudyDesk.ComboBoxEditableTextBox}" />
+            <Path
+              Grid.Column="1"
+              Data="M 1,1 L 6,6 L 11,1"
+              StrokeThickness="1.6"
+              Stroke="{DynamicResource StudyDesk.MutedTextBrush}"
+              HorizontalAlignment="Center"
+              VerticalAlignment="Center"
+              IsHitTestVisible="False" />
+            <Popup
+              x:Name="PART_Popup"
+              Grid.ColumnSpan="2"
+              IsOpen="{TemplateBinding IsDropDownOpen}"
+              Placement="Bottom"
+              AllowsTransparency="True"
+              Focusable="False"
+              PopupAnimation="Fade">
+              <Border
+                Margin="0,6,0,0"
+                Padding="0,4"
+                CornerRadius="6"
+                MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}"
+                MaxHeight="{TemplateBinding MaxDropDownHeight}"
+                Background="{DynamicResource StudyDesk.RaisedBrush}"
+                BorderBrush="{DynamicResource StudyDesk.InteractiveBorderBrush}"
+                BorderThickness="1">
+                <ScrollViewer
+                  CanContentScroll="True"
+                  VerticalScrollBarVisibility="Auto"
+                  HorizontalScrollBarVisibility="Disabled">
+                  <ItemsPresenter
+                    KeyboardNavigation.DirectionalNavigation="Contained" />
                 </ScrollViewer>
               </Border>
             </Popup>
           </Grid>
           <ControlTemplate.Triggers>
-            <Trigger Property="IsEditable" Value="True">
-              <Setter TargetName="SelectedContent" Property="Visibility" Value="Hidden" />
-              <Setter TargetName="PART_EditableTextBox" Property="Visibility" Value="Visible" />
-              <Setter TargetName="DropDownToggle" Property="Grid.Column" Value="1" />
-              <Setter TargetName="DropDownToggle" Property="Grid.ColumnSpan" Value="1" />
+            <Trigger
+              Property="IsEditable"
+              Value="True">
+              <Setter
+                TargetName="SelectedContent"
+                Property="Visibility"
+                Value="Hidden" />
+              <Setter
+                TargetName="PART_EditableTextBox"
+                Property="Visibility"
+                Value="Visible" />
+              <Setter
+                TargetName="DropDownToggle"
+                Property="Grid.Column"
+                Value="1" />
+              <Setter
+                TargetName="DropDownToggle"
+                Property="Grid.ColumnSpan"
+                Value="1" />
             </Trigger>
-            <Trigger Property="IsMouseOver" Value="True">
-              <Setter TargetName="Chrome" Property="BorderBrush" Value="{StaticResource StudyDesk.InteractiveHoverBrush}" />
+            <Trigger
+              Property="IsMouseOver"
+              Value="True">
+              <Setter
+                TargetName="Chrome"
+                Property="BorderBrush"
+                Value="{DynamicResource StudyDesk.InteractiveHoverBrush}" />
             </Trigger>
-            <Trigger Property="IsKeyboardFocusWithin" Value="True">
-              <Setter TargetName="Chrome" Property="BorderBrush" Value="{StaticResource StudyDesk.AccentBrush}" />
+            <Trigger
+              Property="IsKeyboardFocusWithin"
+              Value="True">
+              <Setter
+                TargetName="Chrome"
+                Property="BorderBrush"
+                Value="{DynamicResource StudyDesk.AccentBrush}" />
             </Trigger>
-            <Trigger Property="IsDropDownOpen" Value="True">
-              <Setter TargetName="Chrome" Property="BorderBrush" Value="{StaticResource StudyDesk.AccentBrush}" />
+            <Trigger
+              Property="IsDropDownOpen"
+              Value="True">
+              <Setter
+                TargetName="Chrome"
+                Property="BorderBrush"
+                Value="{DynamicResource StudyDesk.AccentBrush}" />
             </Trigger>
-            <Trigger Property="IsEnabled" Value="False">
-              <Setter Property="Opacity" Value="0.45" />
+            <Trigger
+              Property="IsEnabled"
+              Value="False">
+              <Setter
+                Property="Opacity"
+                Value="0.45" />
             </Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
       </Setter.Value>
     </Setter>
   </Style>
-
   <!-- Checkbox hit areas include the label; the check and indeterminate states remain visually distinct. -->
-  <Style x:Key="StudyDesk.CheckBox" TargetType="CheckBox">
-    <Setter Property="FontFamily" Value="Segoe UI" />
-    <Setter Property="FontSize" Value="14" />
-    <Setter Property="MinHeight" Value="28" />
-    <Setter Property="Padding" Value="0,4" />
-    <Setter Property="Foreground" Value="{StaticResource StudyDesk.TextBrush}" />
-    <Setter Property="FocusVisualStyle" Value="{StaticResource StudyDesk.FocusVisual}" />
-    <Setter Property="Template">
+  <Style
+    x:Key="StudyDesk.CheckBox"
+    TargetType="CheckBox">
+    <Setter
+      Property="FontFamily"
+      Value="Segoe UI" />
+    <Setter
+      Property="FontSize"
+      Value="14" />
+    <Setter
+      Property="MinHeight"
+      Value="28" />
+    <Setter
+      Property="Padding"
+      Value="0,4" />
+    <Setter
+      Property="Foreground"
+      Value="{DynamicResource StudyDesk.TextBrush}" />
+    <Setter
+      Property="FocusVisualStyle"
+      Value="{StaticResource StudyDesk.FocusVisual}" />
+    <Setter
+      Property="Template">
       <Setter.Value>
-        <ControlTemplate TargetType="CheckBox">
-          <Grid Background="Transparent" Margin="{TemplateBinding Padding}">
+        <ControlTemplate
+          TargetType="CheckBox">
+          <Grid
+            Background="Transparent"
+            Margin="{TemplateBinding Padding}">
             <Grid.ColumnDefinitions>
-              <ColumnDefinition Width="20" />
-              <ColumnDefinition Width="*" />
+              <ColumnDefinition
+                Width="20" />
+              <ColumnDefinition
+                Width="*" />
             </Grid.ColumnDefinitions>
-            <Border x:Name="CheckChrome" Width="18" Height="18" HorizontalAlignment="Left" VerticalAlignment="Center"
-                    Background="{StaticResource StudyDesk.WindowBrush}" BorderBrush="{StaticResource StudyDesk.InteractiveBorderBrush}"
-                    BorderThickness="1" CornerRadius="4">
+            <Border
+              x:Name="CheckChrome"
+              Width="18"
+              Height="18"
+              HorizontalAlignment="Left"
+              VerticalAlignment="Center"
+              Background="{DynamicResource StudyDesk.WindowBrush}"
+              BorderBrush="{DynamicResource StudyDesk.InteractiveBorderBrush}"
+              BorderThickness="1"
+              CornerRadius="4">
               <Grid>
-                <Path x:Name="CheckMark" Data="M 3,8 L 7,12 L 13,4" Stroke="{StaticResource StudyDesk.AccentTextBrush}"
-                      StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Visibility="Collapsed" />
-                <Border x:Name="IndeterminateMark" Width="8" Height="2" Background="{StaticResource StudyDesk.AccentTextBrush}"
-                        HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" />
+                <Path
+                  x:Name="CheckMark"
+                  Data="M 3,8 L 7,12 L 13,4"
+                  Stroke="{DynamicResource StudyDesk.AccentTextBrush}"
+                  StrokeThickness="2"
+                  StrokeStartLineCap="Round"
+                  StrokeEndLineCap="Round"
+                  Visibility="Collapsed" />
+                <Border
+                  x:Name="IndeterminateMark"
+                  Width="8"
+                  Height="2"
+                  Background="{DynamicResource StudyDesk.AccentTextBrush}"
+                  HorizontalAlignment="Center"
+                  VerticalAlignment="Center"
+                  Visibility="Collapsed" />
               </Grid>
             </Border>
-            <ContentPresenter Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Center" RecognizesAccessKey="True" />
+            <ContentPresenter
+              Grid.Column="1"
+              Margin="8,0,0,0"
+              VerticalAlignment="Center"
+              RecognizesAccessKey="True" />
           </Grid>
           <ControlTemplate.Triggers>
-            <Trigger Property="IsMouseOver" Value="True">
-              <Setter TargetName="CheckChrome" Property="BorderBrush" Value="{StaticResource StudyDesk.AccentBrush}" />
+            <Trigger
+              Property="IsMouseOver"
+              Value="True">
+              <Setter
+                TargetName="CheckChrome"
+                Property="BorderBrush"
+                Value="{DynamicResource StudyDesk.AccentBrush}" />
             </Trigger>
-            <Trigger Property="IsChecked" Value="True">
-              <Setter TargetName="CheckChrome" Property="Background" Value="{StaticResource StudyDesk.AccentBrush}" />
-              <Setter TargetName="CheckChrome" Property="BorderBrush" Value="{StaticResource StudyDesk.AccentBrush}" />
-              <Setter TargetName="CheckMark" Property="Visibility" Value="Visible" />
+            <Trigger
+              Property="IsChecked"
+              Value="True">
+              <Setter
+                TargetName="CheckChrome"
+                Property="Background"
+                Value="{DynamicResource StudyDesk.AccentBrush}" />
+              <Setter
+                TargetName="CheckChrome"
+                Property="BorderBrush"
+                Value="{DynamicResource StudyDesk.AccentBrush}" />
+              <Setter
+                TargetName="CheckMark"
+                Property="Visibility"
+                Value="Visible" />
             </Trigger>
-            <Trigger Property="IsChecked" Value="{x:Null}">
-              <Setter TargetName="CheckChrome" Property="Background" Value="{StaticResource StudyDesk.AccentBrush}" />
-              <Setter TargetName="CheckChrome" Property="BorderBrush" Value="{StaticResource StudyDesk.AccentBrush}" />
-              <Setter TargetName="IndeterminateMark" Property="Visibility" Value="Visible" />
+            <Trigger
+              Property="IsChecked"
+              Value="{x:Null}">
+              <Setter
+                TargetName="CheckChrome"
+                Property="Background"
+                Value="{DynamicResource StudyDesk.AccentBrush}" />
+              <Setter
+                TargetName="CheckChrome"
+                Property="BorderBrush"
+                Value="{DynamicResource StudyDesk.AccentBrush}" />
+              <Setter
+                TargetName="IndeterminateMark"
+                Property="Visibility"
+                Value="Visible" />
             </Trigger>
-            <Trigger Property="IsEnabled" Value="False">
-              <Setter Property="Opacity" Value="0.45" />
+            <Trigger
+              Property="IsEnabled"
+              Value="False">
+              <Setter
+                Property="Opacity"
+                Value="0.45" />
             </Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
       </Setter.Value>
     </Setter>
   </Style>
-
   <!-- Tabs stay in a compact inline bar. A thin mint indicator identifies the active section. -->
-  <Style x:Key="StudyDesk.TabItem" TargetType="TabItem">
-    <Setter Property="FontFamily" Value="Segoe UI" />
-    <Setter Property="FontSize" Value="14" />
-    <Setter Property="Foreground" Value="{StaticResource StudyDesk.TextBrush}" />
-    <Setter Property="Background" Value="Transparent" />
-    <Setter Property="Padding" Value="16,12" />
-    <Setter Property="Margin" Value="0,0,4,0" />
-    <Setter Property="FocusVisualStyle" Value="{StaticResource StudyDesk.FocusVisual}" />
-    <Setter Property="Template">
+  <Style
+    x:Key="StudyDesk.TabItem"
+    TargetType="TabItem">
+    <Setter
+      Property="FontFamily"
+      Value="Segoe UI" />
+    <Setter
+      Property="FontSize"
+      Value="14" />
+    <Setter
+      Property="Foreground"
+      Value="{DynamicResource StudyDesk.TextBrush}" />
+    <Setter
+      Property="Background"
+      Value="Transparent" />
+    <Setter
+      Property="Padding"
+      Value="16,12" />
+    <Setter
+      Property="Margin"
+      Value="0,0,4,0" />
+    <Setter
+      Property="FocusVisualStyle"
+      Value="{StaticResource StudyDesk.FocusVisual}" />
+    <Setter
+      Property="Template">
       <Setter.Value>
-        <ControlTemplate TargetType="TabItem">
+        <ControlTemplate
+          TargetType="TabItem">
           <Grid>
-            <Border x:Name="Chrome" Background="{TemplateBinding Background}" CornerRadius="6,6,0,0"
-                    Padding="{TemplateBinding Padding}">
-              <ContentPresenter x:Name="HeaderContent" ContentSource="Header" RecognizesAccessKey="True"
-                                TextElement.Foreground="{StaticResource StudyDesk.MutedTextBrush}"
-                                HorizontalAlignment="Center" VerticalAlignment="Center" />
+            <Border
+              x:Name="Chrome"
+              Background="{TemplateBinding Background}"
+              CornerRadius="6,6,0,0"
+              Padding="{TemplateBinding Padding}">
+              <ContentPresenter
+                x:Name="HeaderContent"
+                ContentSource="Header"
+                RecognizesAccessKey="True"
+                TextElement.Foreground="{DynamicResource StudyDesk.MutedTextBrush}"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center" />
             </Border>
-            <Border x:Name="SelectionIndicator" Height="2" Margin="12,0,12,0" VerticalAlignment="Bottom"
-                    Background="{StaticResource StudyDesk.AccentBrush}" CornerRadius="1" Visibility="Collapsed" />
+            <Border
+              x:Name="SelectionIndicator"
+              Height="2"
+              Margin="12,0,12,0"
+              VerticalAlignment="Bottom"
+              Background="{DynamicResource StudyDesk.AccentBrush}"
+              CornerRadius="1"
+              Visibility="Collapsed" />
           </Grid>
           <ControlTemplate.Triggers>
-            <Trigger Property="IsMouseOver" Value="True">
-              <Setter TargetName="Chrome" Property="Background" Value="{StaticResource StudyDesk.RaisedBrush}" />
-              <Setter TargetName="HeaderContent" Property="TextElement.Foreground" Value="{StaticResource StudyDesk.TextBrush}" />
+            <Trigger
+              Property="IsMouseOver"
+              Value="True">
+              <Setter
+                TargetName="Chrome"
+                Property="Background"
+                Value="{DynamicResource StudyDesk.RaisedBrush}" />
+              <Setter
+                TargetName="HeaderContent"
+                Property="TextElement.Foreground"
+                Value="{DynamicResource StudyDesk.TextBrush}" />
             </Trigger>
-            <Trigger Property="IsSelected" Value="True">
-              <Setter TargetName="SelectionIndicator" Property="Visibility" Value="Visible" />
-              <Setter TargetName="HeaderContent" Property="TextElement.Foreground" Value="{StaticResource StudyDesk.AccentBrush}" />
-              <Setter TargetName="HeaderContent" Property="TextElement.FontWeight" Value="SemiBold" />
+            <Trigger
+              Property="IsSelected"
+              Value="True">
+              <Setter
+                TargetName="SelectionIndicator"
+                Property="Visibility"
+                Value="Visible" />
+              <Setter
+                TargetName="HeaderContent"
+                Property="TextElement.Foreground"
+                Value="{DynamicResource StudyDesk.AccentBrush}" />
+              <Setter
+                TargetName="HeaderContent"
+                Property="TextElement.FontWeight"
+                Value="SemiBold" />
             </Trigger>
-            <Trigger Property="IsEnabled" Value="False">
-              <Setter Property="Opacity" Value="0.4" />
+            <Trigger
+              Property="IsEnabled"
+              Value="False">
+              <Setter
+                Property="Opacity"
+                Value="0.4" />
             </Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
       </Setter.Value>
     </Setter>
   </Style>
-  <Style x:Key="StudyDesk.TabControl" TargetType="TabControl">
-    <Setter Property="FontFamily" Value="Segoe UI" />
-    <Setter Property="FontSize" Value="14" />
-    <Setter Property="Foreground" Value="{StaticResource StudyDesk.TextBrush}" />
-    <Setter Property="Background" Value="{StaticResource StudyDesk.PanelBrush}" />
-    <Setter Property="BorderBrush" Value="{StaticResource StudyDesk.BorderBrush}" />
-    <Setter Property="BorderThickness" Value="0" />
-    <Setter Property="Padding" Value="0" />
-    <Setter Property="ItemContainerStyle" Value="{StaticResource StudyDesk.TabItem}" />
-    <Setter Property="Template">
+  <Style
+    x:Key="StudyDesk.TabControl"
+    TargetType="TabControl">
+    <Setter
+      Property="FontFamily"
+      Value="Segoe UI" />
+    <Setter
+      Property="FontSize"
+      Value="14" />
+    <Setter
+      Property="Foreground"
+      Value="{DynamicResource StudyDesk.TextBrush}" />
+    <Setter
+      Property="Background"
+      Value="{DynamicResource StudyDesk.PanelBrush}" />
+    <Setter
+      Property="BorderBrush"
+      Value="{DynamicResource StudyDesk.BorderBrush}" />
+    <Setter
+      Property="BorderThickness"
+      Value="0" />
+    <Setter
+      Property="Padding"
+      Value="0" />
+    <Setter
+      Property="ItemContainerStyle"
+      Value="{StaticResource StudyDesk.TabItem}" />
+    <Setter
+      Property="Template">
       <Setter.Value>
-        <ControlTemplate TargetType="TabControl">
-          <Grid KeyboardNavigation.TabNavigation="Local">
+        <ControlTemplate
+          TargetType="TabControl">
+          <Grid
+            KeyboardNavigation.TabNavigation="Local">
             <Grid.RowDefinitions>
-              <RowDefinition Height="Auto" />
-              <RowDefinition Height="*" />
+              <RowDefinition
+                Height="Auto" />
+              <RowDefinition
+                Height="*" />
             </Grid.RowDefinitions>
-            <Border Grid.Row="0" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="0,0,0,1"
-                    Background="{TemplateBinding Background}">
-              <TabPanel x:Name="HeaderPanel" IsItemsHost="True" KeyboardNavigation.TabIndex="1" />
+            <Border
+              Grid.Row="0"
+              BorderBrush="{TemplateBinding BorderBrush}"
+              BorderThickness="0,0,0,1"
+              Background="{TemplateBinding Background}">
+              <TabPanel
+                x:Name="HeaderPanel"
+                IsItemsHost="True"
+                KeyboardNavigation.TabIndex="1" />
             </Border>
-            <Border Grid.Row="1" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}"
-                    BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
-              <ContentPresenter x:Name="PART_SelectedContentHost" ContentSource="SelectedContent"
-                                KeyboardNavigation.DirectionalNavigation="Contained" />
+            <Border
+              Grid.Row="1"
+              Background="{TemplateBinding Background}"
+              Padding="{TemplateBinding Padding}"
+              BorderBrush="{TemplateBinding BorderBrush}"
+              BorderThickness="{TemplateBinding BorderThickness}">
+              <ContentPresenter
+                x:Name="PART_SelectedContentHost"
+                ContentSource="SelectedContent"
+                KeyboardNavigation.DirectionalNavigation="Contained" />
             </Border>
           </Grid>
         </ControlTemplate>
       </Setter.Value>
     </Setter>
   </Style>
-
-  <!-- Note selections use a calm mint tint, with independent hover and keyboard focus cues. -->
-  <Style x:Key="StudyDesk.ListBoxItem" TargetType="ListBoxItem">
-    <Setter Property="FontFamily" Value="Segoe UI" />
-    <Setter Property="FontSize" Value="14" />
-    <Setter Property="Foreground" Value="{StaticResource StudyDesk.TextBrush}" />
-    <Setter Property="Padding" Value="12,10" />
-    <Setter Property="Margin" Value="0,0,0,4" />
-    <Setter Property="MinHeight" Value="38" />
-    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-    <Setter Property="VerticalContentAlignment" Value="Center" />
-    <Setter Property="FocusVisualStyle" Value="{StaticResource StudyDesk.FocusVisual}" />
-    <Setter Property="Template">
+  <!-- Note selections use an indigo tint, with independent hover and keyboard focus cues. -->
+  <Style
+    x:Key="StudyDesk.ListBoxItem"
+    TargetType="ListBoxItem">
+    <Setter
+      Property="FontFamily"
+      Value="Segoe UI" />
+    <Setter
+      Property="FontSize"
+      Value="14" />
+    <Setter
+      Property="Foreground"
+      Value="{DynamicResource StudyDesk.TextBrush}" />
+    <Setter
+      Property="Padding"
+      Value="12,10" />
+    <Setter
+      Property="Margin"
+      Value="0,0,0,4" />
+    <Setter
+      Property="MinHeight"
+      Value="38" />
+    <Setter
+      Property="HorizontalContentAlignment"
+      Value="Stretch" />
+    <Setter
+      Property="VerticalContentAlignment"
+      Value="Center" />
+    <Setter
+      Property="FocusVisualStyle"
+      Value="{StaticResource StudyDesk.FocusVisual}" />
+    <Setter
+      Property="Template">
       <Setter.Value>
-        <ControlTemplate TargetType="ListBoxItem">
+        <ControlTemplate
+          TargetType="ListBoxItem">
           <Grid>
-            <Border x:Name="Chrome" Background="Transparent" BorderBrush="Transparent" BorderThickness="1"
-                    CornerRadius="6" Padding="{TemplateBinding Padding}" ClipToBounds="True">
-              <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+            <Border
+              x:Name="Chrome"
+              Background="Transparent"
+              BorderBrush="Transparent"
+              BorderThickness="1"
+              CornerRadius="6"
+              Padding="{TemplateBinding Padding}"
+              ClipToBounds="True">
+              <ContentPresenter
+                HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
             </Border>
-            <Border x:Name="SelectionMarker" Width="3" Margin="0,8,0,8" HorizontalAlignment="Left"
-                    Background="{StaticResource StudyDesk.AccentBrush}" CornerRadius="1.5" Visibility="Collapsed"
-                    IsHitTestVisible="False" />
+            <Border
+              x:Name="SelectionMarker"
+              Width="3"
+              Margin="0,8,0,8"
+              HorizontalAlignment="Left"
+              Background="{DynamicResource StudyDesk.AccentBrush}"
+              CornerRadius="1.5"
+              Visibility="Collapsed"
+              IsHitTestVisible="False" />
           </Grid>
           <ControlTemplate.Triggers>
-            <Trigger Property="IsMouseOver" Value="True">
-              <Setter TargetName="Chrome" Property="Background" Value="{StaticResource StudyDesk.HoverBrush}" />
+            <Trigger
+              Property="IsMouseOver"
+              Value="True">
+              <Setter
+                TargetName="Chrome"
+                Property="Background"
+                Value="{DynamicResource StudyDesk.HoverBrush}" />
             </Trigger>
-            <Trigger Property="IsSelected" Value="True">
-              <Setter TargetName="SelectionMarker" Property="Visibility" Value="Visible" />
-              <Setter TargetName="Chrome" Property="Background" Value="{StaticResource StudyDesk.SelectionBrush}" />
-              <Setter TargetName="Chrome" Property="BorderBrush" Value="#3F695F" />
-              <Setter Property="Foreground" Value="{StaticResource StudyDesk.AccentBrush}" />
-              <Setter Property="FontWeight" Value="SemiBold" />
+            <Trigger
+              Property="IsSelected"
+              Value="True">
+              <Setter
+                TargetName="SelectionMarker"
+                Property="Visibility"
+                Value="Visible" />
+              <Setter
+                TargetName="Chrome"
+                Property="Background"
+                Value="{DynamicResource StudyDesk.SelectionBrush}" />
+              <Setter
+                TargetName="Chrome"
+                Property="BorderBrush"
+                Value="#8897E8" />
+              <Setter
+                Property="Foreground"
+                Value="{DynamicResource StudyDesk.AccentBrush}" />
+              <Setter
+                Property="FontWeight"
+                Value="SemiBold" />
             </Trigger>
-            <Trigger Property="IsEnabled" Value="False">
-              <Setter Property="Opacity" Value="0.45" />
+            <Trigger
+              Property="IsEnabled"
+              Value="False">
+              <Setter
+                Property="Opacity"
+                Value="0.45" />
             </Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
       </Setter.Value>
     </Setter>
   </Style>
-  <Style x:Key="StudyDesk.ListBox" TargetType="ListBox">
-    <Setter Property="FontFamily" Value="Segoe UI" />
-    <Setter Property="FontSize" Value="14" />
-    <Setter Property="Foreground" Value="{StaticResource StudyDesk.TextBrush}" />
-    <Setter Property="Background" Value="{StaticResource StudyDesk.PanelBrush}" />
-    <Setter Property="BorderBrush" Value="{StaticResource StudyDesk.BorderBrush}" />
-    <Setter Property="BorderThickness" Value="0" />
-    <Setter Property="Padding" Value="4" />
-    <Setter Property="ItemContainerStyle" Value="{StaticResource StudyDesk.ListBoxItem}" />
-    <Setter Property="ScrollViewer.CanContentScroll" Value="True" />
-    <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto" />
-    <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
-    <Setter Property="VirtualizingPanel.IsVirtualizing" Value="True" />
-    <Setter Property="Template">
+  <Style
+    x:Key="StudyDesk.ListBox"
+    TargetType="ListBox">
+    <Setter
+      Property="FontFamily"
+      Value="Segoe UI" />
+    <Setter
+      Property="FontSize"
+      Value="14" />
+    <Setter
+      Property="Foreground"
+      Value="{DynamicResource StudyDesk.TextBrush}" />
+    <Setter
+      Property="Background"
+      Value="{DynamicResource StudyDesk.PanelBrush}" />
+    <Setter
+      Property="BorderBrush"
+      Value="{DynamicResource StudyDesk.BorderBrush}" />
+    <Setter
+      Property="BorderThickness"
+      Value="0" />
+    <Setter
+      Property="Padding"
+      Value="4" />
+    <Setter
+      Property="ItemContainerStyle"
+      Value="{StaticResource StudyDesk.ListBoxItem}" />
+    <Setter
+      Property="ScrollViewer.CanContentScroll"
+      Value="True" />
+    <Setter
+      Property="ScrollViewer.VerticalScrollBarVisibility"
+      Value="Auto" />
+    <Setter
+      Property="ScrollViewer.HorizontalScrollBarVisibility"
+      Value="Disabled" />
+    <Setter
+      Property="VirtualizingPanel.IsVirtualizing"
+      Value="True" />
+    <Setter
+      Property="Template">
       <Setter.Value>
-        <ControlTemplate TargetType="ListBox">
-          <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
-                  BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="6">
-            <ScrollViewer Focusable="False" Padding="{TemplateBinding Padding}"
-                          CanContentScroll="{TemplateBinding ScrollViewer.CanContentScroll}">
+        <ControlTemplate
+          TargetType="ListBox">
+          <Border
+            Background="{TemplateBinding Background}"
+            BorderBrush="{TemplateBinding BorderBrush}"
+            BorderThickness="{TemplateBinding BorderThickness}"
+            CornerRadius="6">
+            <ScrollViewer
+              Focusable="False"
+              Padding="{TemplateBinding Padding}"
+              CanContentScroll="{TemplateBinding ScrollViewer.CanContentScroll}">
               <ItemsPresenter />
             </ScrollViewer>
           </Border>
           <ControlTemplate.Triggers>
-            <Trigger Property="IsEnabled" Value="False">
-              <Setter Property="Opacity" Value="0.45" />
+            <Trigger
+              Property="IsEnabled"
+              Value="False">
+              <Setter
+                Property="Opacity"
+                Value="0.45" />
             </Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
       </Setter.Value>
     </Setter>
   </Style>
-
-  <Style x:Key="StudyDesk.ToolTip" TargetType="ToolTip">
-    <Setter Property="FontFamily" Value="Segoe UI" />
-    <Setter Property="FontSize" Value="12" />
-    <Setter Property="Foreground" Value="{StaticResource StudyDesk.TextBrush}" />
-    <Setter Property="Background" Value="{StaticResource StudyDesk.RaisedBrush}" />
-    <Setter Property="BorderBrush" Value="{StaticResource StudyDesk.BorderBrush}" />
-    <Setter Property="Padding" Value="10,8" />
-    <Setter Property="Template">
+  <Style
+    x:Key="StudyDesk.ToolTip"
+    TargetType="ToolTip">
+    <Setter
+      Property="FontFamily"
+      Value="Segoe UI" />
+    <Setter
+      Property="FontSize"
+      Value="12" />
+    <Setter
+      Property="Foreground"
+      Value="{DynamicResource StudyDesk.TextBrush}" />
+    <Setter
+      Property="Background"
+      Value="{DynamicResource StudyDesk.RaisedBrush}" />
+    <Setter
+      Property="BorderBrush"
+      Value="{DynamicResource StudyDesk.BorderBrush}" />
+    <Setter
+      Property="MaxWidth"
+      Value="360" />
+    <Setter
+      Property="Padding"
+      Value="10,8" />
+    <Setter
+      Property="Template">
       <Setter.Value>
-        <ControlTemplate TargetType="ToolTip">
-          <Border CornerRadius="6" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}"
-                  BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1">
-            <ContentPresenter />
+        <ControlTemplate
+          TargetType="ToolTip">
+          <Border
+            CornerRadius="6"
+            Background="{TemplateBinding Background}"
+            Padding="{TemplateBinding Padding}"
+            BorderBrush="{TemplateBinding BorderBrush}"
+            BorderThickness="1">
+            <ContentPresenter>
+              <ContentPresenter.Resources>
+                <!-- Standard string tips wrap; explicit templates and UIElement content keep their existing presentation. -->
+                <DataTemplate DataType="{x:Type system:String}">
+                  <TextBlock Text="{Binding}" TextWrapping="Wrap"/>
+                </DataTemplate>
+              </ContentPresenter.Resources>
+            </ContentPresenter>
           </Border>
         </ControlTemplate>
       </Setter.Value>
     </Setter>
   </Style>
-  <Style x:Key="StudyDesk.Separator" TargetType="Separator">
-    <Setter Property="Margin" Value="0,12" />
-    <Setter Property="Template">
+  <Style
+    x:Key="StudyDesk.Separator"
+    TargetType="Separator">
+    <Setter
+      Property="Margin"
+      Value="0,12" />
+    <Setter
+      Property="Template">
       <Setter.Value>
-        <ControlTemplate TargetType="Separator">
-          <Border Height="1" Background="{StaticResource StudyDesk.BorderBrush}" />
+        <ControlTemplate
+          TargetType="Separator">
+          <Border
+            Height="1"
+            Background="{DynamicResource StudyDesk.BorderBrush}" />
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <!-- Slider templates retain native range, keyboard and accessibility behavior with visible theme colors. -->
+  <Style
+    x:Key="StudyDesk.SliderTrackButton"
+    TargetType="RepeatButton">
+    <Setter
+      Property="Focusable"
+      Value="False" />
+    <Setter
+      Property="IsTabStop"
+      Value="False" />
+    <Setter
+      Property="Template">
+      <Setter.Value>
+        <ControlTemplate
+          TargetType="RepeatButton">
+          <Grid
+            Background="Transparent">
+            <Border
+              Height="4"
+              VerticalAlignment="Center"
+              CornerRadius="2"
+              Background="{TemplateBinding Background}" />
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style
+    x:Key="StudyDesk.SliderThumb"
+    TargetType="Thumb">
+    <Setter
+      Property="Width"
+      Value="24" />
+    <Setter
+      Property="Height"
+      Value="28" />
+    <Setter
+      Property="Template">
+      <Setter.Value>
+        <ControlTemplate
+          TargetType="Thumb">
+          <Grid
+            Background="Transparent">
+            <Ellipse
+              Width="18"
+              Height="18"
+              StrokeThickness="2"
+              Stroke="{DynamicResource StudyDesk.AccentBrush}"
+              Fill="{DynamicResource StudyDesk.PanelBrush}" />
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style
+    x:Key="StudyDesk.Slider"
+    TargetType="Slider">
+    <Setter
+      Property="MinHeight"
+      Value="36" />
+    <Setter
+      Property="Margin"
+      Value="4,0" />
+    <Setter
+      Property="FocusVisualStyle"
+      Value="{StaticResource StudyDesk.FocusVisual}" />
+    <Setter
+      Property="Template">
+      <Setter.Value>
+        <ControlTemplate
+          TargetType="Slider">
+          <Grid
+            Background="Transparent">
+            <Track
+              x:Name="PART_Track"
+              Orientation="Horizontal"
+              Minimum="{TemplateBinding Minimum}"
+              Maximum="{TemplateBinding Maximum}"
+              Value="{TemplateBinding Value}"
+              IsDirectionReversed="{TemplateBinding IsDirectionReversed}">
+              <Track.DecreaseRepeatButton>
+                <RepeatButton
+                  Style="{StaticResource StudyDesk.SliderTrackButton}"
+                  Background="{DynamicResource StudyDesk.AccentBrush}"
+                  Command="{x:Static Slider.DecreaseLarge}" />
+              </Track.DecreaseRepeatButton>
+              <Track.Thumb>
+                <Thumb
+                  Style="{StaticResource StudyDesk.SliderThumb}" />
+              </Track.Thumb>
+              <Track.IncreaseRepeatButton>
+                <RepeatButton
+                  Style="{StaticResource StudyDesk.SliderTrackButton}"
+                  Background="{DynamicResource StudyDesk.InteractiveBorderBrush}"
+                  Command="{x:Static Slider.IncreaseLarge}" />
+              </Track.IncreaseRepeatButton>
+            </Track>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger
+              Property="IsEnabled"
+              Value="False">
+              <Setter
+                Property="Opacity"
+                Value="0.45" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <!-- Native calendar parts retain WPF date selection; all chrome uses the current application palette. -->
+  <Style
+    x:Key="StudyDesk.CalendarCell"
+    TargetType="Button">
+    <Setter
+      Property="Foreground"
+      Value="{DynamicResource StudyDesk.TextBrush}" />
+    <Setter
+      Property="Background"
+      Value="Transparent" />
+    <Setter
+      Property="BorderBrush"
+      Value="Transparent" />
+    <Setter
+      Property="BorderThickness"
+      Value="1" />
+    <Setter
+      Property="MinHeight"
+      Value="34" />
+    <Setter
+      Property="MinWidth"
+      Value="34" />
+    <Setter
+      Property="Margin"
+      Value="1" />
+    <Setter
+      Property="Padding"
+      Value="4" />
+    <Setter
+      Property="FontSize"
+      Value="14" />
+    <Setter
+      Property="FocusVisualStyle"
+      Value="{StaticResource StudyDesk.FocusVisual}" />
+    <Setter
+      Property="Template">
+      <Setter.Value>
+        <ControlTemplate
+          TargetType="Button">
+          <Border
+            Background="{TemplateBinding Background}"
+            BorderBrush="{TemplateBinding BorderBrush}"
+            BorderThickness="{TemplateBinding BorderThickness}"
+            CornerRadius="5"
+            Padding="{TemplateBinding Padding}"
+            SnapsToDevicePixels="True">
+            <ContentPresenter
+              HorizontalAlignment="Center"
+              VerticalAlignment="Center"
+              RecognizesAccessKey="True" />
+          </Border>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+    <Style.Triggers>
+      <Trigger
+        Property="IsMouseOver"
+        Value="True">
+        <Setter
+          Property="Background"
+          Value="{DynamicResource StudyDesk.HoverBrush}" />
+        <Setter
+          Property="Foreground"
+          Value="{DynamicResource StudyDesk.TextBrush}" />
+      </Trigger>
+      <Trigger
+        Property="IsPressed"
+        Value="True">
+        <Setter
+          Property="Background"
+          Value="{DynamicResource StudyDesk.SelectionBrush}" />
+      </Trigger>
+      <Trigger
+        Property="IsEnabled"
+        Value="False">
+        <Setter
+          Property="Opacity"
+          Value="0.45" />
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+  <Style
+    x:Key="StudyDesk.CalendarDay"
+    TargetType="primitives:CalendarDayButton"
+    BasedOn="{StaticResource StudyDesk.CalendarCell}">
+    <Style.Triggers>
+      <Trigger
+        Property="IsInactive"
+        Value="True">
+        <Setter
+          Property="Foreground"
+          Value="{DynamicResource StudyDesk.MutedTextBrush}" />
+      </Trigger>
+      <MultiDataTrigger>
+        <MultiDataTrigger.Conditions>
+          <Condition
+            Binding="{Binding IsToday, RelativeSource={RelativeSource Self}}"
+            Value="True" />
+          <Condition
+            Binding="{Binding IsTodayHighlighted, RelativeSource={RelativeSource AncestorType=Calendar}}"
+            Value="True" />
+        </MultiDataTrigger.Conditions>
+        <Setter
+          Property="BorderBrush"
+          Value="{DynamicResource StudyDesk.AccentBrush}" />
+        <Setter
+          Property="FontWeight"
+          Value="SemiBold" />
+      </MultiDataTrigger>
+      <Trigger
+        Property="IsHighlighted"
+        Value="True">
+        <Setter
+          Property="Background"
+          Value="{DynamicResource StudyDesk.SelectionBrush}" />
+        <Setter
+          Property="Foreground"
+          Value="{DynamicResource StudyDesk.TextBrush}" />
+      </Trigger>
+      <Trigger
+        Property="IsSelected"
+        Value="True">
+        <Setter
+          Property="Background"
+          Value="{DynamicResource StudyDesk.AccentBrush}" />
+        <Setter
+          Property="Foreground"
+          Value="{DynamicResource StudyDesk.AccentTextBrush}" />
+        <Setter
+          Property="FontWeight"
+          Value="SemiBold" />
+      </Trigger>
+      <Trigger
+        Property="IsBlackedOut"
+        Value="True">
+        <Setter
+          Property="Opacity"
+          Value="0.45" />
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+  <Style
+    x:Key="StudyDesk.CalendarPeriod"
+    TargetType="primitives:CalendarButton"
+    BasedOn="{StaticResource StudyDesk.CalendarCell}">
+    <Setter
+      Property="MinHeight"
+      Value="54" />
+    <Style.Triggers>
+      <Trigger
+        Property="IsInactive"
+        Value="True">
+        <Setter
+          Property="Foreground"
+          Value="{DynamicResource StudyDesk.MutedTextBrush}" />
+      </Trigger>
+      <Trigger
+        Property="HasSelectedDays"
+        Value="True">
+        <Setter
+          Property="Background"
+          Value="{DynamicResource StudyDesk.SelectionBrush}" />
+        <Setter
+          Property="Foreground"
+          Value="{DynamicResource StudyDesk.AccentBrush}" />
+        <Setter
+          Property="FontWeight"
+          Value="SemiBold" />
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+  <Style
+    x:Key="StudyDesk.CalendarItem"
+    TargetType="primitives:CalendarItem">
+    <Setter
+      Property="Foreground"
+      Value="{DynamicResource StudyDesk.TextBrush}" />
+    <Setter
+      Property="Template">
+      <Setter.Value>
+        <ControlTemplate
+          TargetType="primitives:CalendarItem">
+          <ControlTemplate.Resources>
+            <DataTemplate
+              x:Key="{x:Static primitives:CalendarItem.DayTitleTemplateResourceKey}">
+              <TextBlock
+                Text="{Binding}"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Foreground="{DynamicResource StudyDesk.MutedTextBrush}"
+                FontSize="12"
+                Margin="0,5" />
+            </DataTemplate>
+            <DataTemplate
+              x:Key="CalendarPreviousArrow">
+              <Path
+                Data="M 9,2 L 3,8 L 9,14"
+                Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                StrokeThickness="1.8"
+                Width="7"
+                Height="13"
+                Stretch="Uniform" />
+            </DataTemplate>
+            <DataTemplate
+              x:Key="CalendarNextArrow">
+              <Path
+                Data="M 3,2 L 9,8 L 3,14"
+                Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                StrokeThickness="1.8"
+                Width="7"
+                Height="13"
+                Stretch="Uniform" />
+            </DataTemplate>
+          </ControlTemplate.Resources>
+          <Grid
+            x:Name="PART_Root"
+            KeyboardNavigation.DirectionalNavigation="Contained">
+            <Grid.RowDefinitions>
+              <RowDefinition
+                Height="Auto" />
+              <RowDefinition
+                Height="Auto" />
+            </Grid.RowDefinitions>
+            <Grid
+              Margin="0,0,0,10">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition
+                  Width="Auto" />
+                <ColumnDefinition
+                  Width="*" />
+                <ColumnDefinition
+                  Width="Auto" />
+              </Grid.ColumnDefinitions>
+              <Button
+                x:Name="PART_PreviousButton"
+                Style="{StaticResource StudyDesk.CalendarCell}"
+                ContentTemplate="{StaticResource CalendarPreviousArrow}"
+                AutomationProperties.Name="{DynamicResource StudyDesk.CalendarPreviousLabel}" />
+              <Button
+                x:Name="PART_HeaderButton"
+                Grid.Column="1"
+                Style="{StaticResource StudyDesk.CalendarCell}"
+                FontWeight="SemiBold" />
+              <Button
+                x:Name="PART_NextButton"
+                Grid.Column="2"
+                Style="{StaticResource StudyDesk.CalendarCell}"
+                ContentTemplate="{StaticResource CalendarNextArrow}"
+                AutomationProperties.Name="{DynamicResource StudyDesk.CalendarNextLabel}" />
+            </Grid>
+            <Grid
+              x:Name="PART_MonthView"
+              Grid.Row="1"
+              KeyboardNavigation.DirectionalNavigation="Contained">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition />
+                <ColumnDefinition />
+                <ColumnDefinition />
+                <ColumnDefinition />
+                <ColumnDefinition />
+                <ColumnDefinition />
+                <ColumnDefinition />
+              </Grid.ColumnDefinitions>
+              <Grid.RowDefinitions>
+                <RowDefinition
+                  Height="Auto" />
+                <RowDefinition />
+                <RowDefinition />
+                <RowDefinition />
+                <RowDefinition />
+                <RowDefinition />
+                <RowDefinition />
+              </Grid.RowDefinitions>
+            </Grid>
+            <Grid
+              x:Name="PART_YearView"
+              Grid.Row="1"
+              Visibility="Collapsed"
+              KeyboardNavigation.DirectionalNavigation="Contained">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition />
+                <ColumnDefinition />
+                <ColumnDefinition />
+                <ColumnDefinition />
+              </Grid.ColumnDefinitions>
+              <Grid.RowDefinitions>
+                <RowDefinition />
+                <RowDefinition />
+                <RowDefinition />
+              </Grid.RowDefinitions>
+            </Grid>
+            <Border
+              x:Name="PART_DisabledVisual"
+              Grid.RowSpan="2"
+              Background="{DynamicResource StudyDesk.PanelBrush}"
+              Opacity="0.5"
+              Visibility="Collapsed"
+              IsHitTestVisible="False" />
+          </Grid>
+          <ControlTemplate.Triggers>
+            <DataTrigger
+              Binding="{Binding DisplayMode, RelativeSource={RelativeSource AncestorType=Calendar}}"
+              Value="Year">
+              <Setter
+                TargetName="PART_MonthView"
+                Property="Visibility"
+                Value="Collapsed" />
+              <Setter
+                TargetName="PART_YearView"
+                Property="Visibility"
+                Value="Visible" />
+            </DataTrigger>
+            <DataTrigger
+              Binding="{Binding DisplayMode, RelativeSource={RelativeSource AncestorType=Calendar}}"
+              Value="Decade">
+              <Setter
+                TargetName="PART_MonthView"
+                Property="Visibility"
+                Value="Collapsed" />
+              <Setter
+                TargetName="PART_YearView"
+                Property="Visibility"
+                Value="Visible" />
+            </DataTrigger>
+            <Trigger
+              Property="IsEnabled"
+              Value="False">
+              <Setter
+                TargetName="PART_DisabledVisual"
+                Property="Visibility"
+                Value="Visible" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style
+    TargetType="Calendar">
+    <Setter
+      Property="Foreground"
+      Value="{DynamicResource StudyDesk.TextBrush}" />
+    <Setter
+      Property="Background"
+      Value="{DynamicResource StudyDesk.PanelBrush}" />
+    <Setter
+      Property="BorderBrush"
+      Value="{DynamicResource StudyDesk.InteractiveBorderBrush}" />
+    <Setter
+      Property="BorderThickness"
+      Value="1" />
+    <Setter
+      Property="Padding"
+      Value="10" />
+    <Setter
+      Property="MinWidth"
+      Value="280" />
+    <Setter
+      Property="CalendarDayButtonStyle"
+      Value="{StaticResource StudyDesk.CalendarDay}" />
+    <Setter
+      Property="CalendarButtonStyle"
+      Value="{StaticResource StudyDesk.CalendarPeriod}" />
+    <Setter
+      Property="CalendarItemStyle"
+      Value="{StaticResource StudyDesk.CalendarItem}" />
+    <Setter
+      Property="Template">
+      <Setter.Value>
+        <ControlTemplate
+          TargetType="Calendar">
+          <Grid
+            x:Name="PART_Root">
+            <Border
+              Background="{TemplateBinding Background}"
+              BorderBrush="{TemplateBinding BorderBrush}"
+              BorderThickness="{TemplateBinding BorderThickness}"
+              CornerRadius="8"
+              Padding="{TemplateBinding Padding}">
+              <primitives:CalendarItem
+                x:Name="PART_CalendarItem"
+                Style="{TemplateBinding CalendarItemStyle}"
+                Foreground="{TemplateBinding Foreground}" />
+            </Border>
+          </Grid>
         </ControlTemplate>
       </Setter.Value>
     </Setter>

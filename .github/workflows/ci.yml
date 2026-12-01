@@ -108,6 +108,8 @@ jobs:
       - name: Type-check and build the local editor
         working-directory: desktop/editor
         run: npm run build
+      - name: Run editor document and command tests
+        run: node --test desktop/editor/tests/*.test.ts
       - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
         with:
           dotnet-version: '10.0.x'
@@ -127,6 +129,33 @@ jobs:
         run:
           dotnet test desktop/tests/StudyDesk.Desktop.Ui.Tests/StudyDesk.Desktop.Ui.Tests.csproj
           --configuration Release --no-build --logger "trx;LogFilePrefix=desktop-boundary"
+      - name: Run package path and manifest checks
+        run:
+          dotnet test desktop/tests/StudyDesk.Packaging.Tests/StudyDesk.Packaging.Tests.csproj
+          --configuration Release --no-build --logger "trx;LogFilePrefix=packaging"
+      - name: Run maintenance transaction and recovery tests
+        run:
+          dotnet test desktop/tests/StudyDesk.Maintenance.Tests/StudyDesk.Maintenance.Tests.csproj
+          --configuration Release --no-build --logger "trx;LogFilePrefix=maintenance"
+      - name: Run maintenance frontend boundary tests without windows
+        run:
+          dotnet test
+          desktop/tests/StudyDesk.Maintenance.Ui.Tests/StudyDesk.Maintenance.Ui.Tests.csproj
+          --configuration Release --no-build --logger "trx;LogFilePrefix=maintenance-ui"
+      - name: Run signed package producer tests with ephemeral keys
+        run:
+          dotnet test desktop/tests/StudyDesk.PackageTool.Tests/StudyDesk.PackageTool.Tests.csproj
+          --configuration Release --no-build --logger "trx;LogFilePrefix=package-tool"
+      - name: Run offline personal study archive tests
+        run:
+          dotnet test desktop/tests/StudyDesk.Personal.Tests/StudyDesk.Personal.Tests.csproj
+          --configuration Release --no-build --logger "trx;LogFilePrefix=personal"
+      - name: Run private backup and inert recovery tests
+        run:
+          dotnet test desktop/tests/StudyDesk.Backup.Tests/StudyDesk.Backup.Tests.csproj
+          --configuration Release --no-build --logger "trx;LogFilePrefix=backup"
+      - name: Run static package and staging tests
+        run: python -m unittest discover -s desktop/tests/StudyDesk.Packaging.Tests -p "test_*.py"
       - name: Run real packaged editor and autosave smoke test
         run:
           dotnet run --project

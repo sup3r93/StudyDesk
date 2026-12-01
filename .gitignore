@@ -55,3 +55,6 @@ connection.json
 TestResults/
 *.trx
 *.tmp
+
+# WPF markup compilation creates transient projects beside the source project.
+*_wpftmp.csproj
