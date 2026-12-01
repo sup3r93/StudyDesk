@@ -51,6 +51,8 @@ export class EditorRibbon {
   private readonly findPanel: HTMLElement;
   private readonly findButton: HTMLButtonElement;
   private readonly findPopover: RibbonPopover;
+  private pendingFindFrame: number | null = null;
+  private readonly cancelFindPointer = (): void => this.cancelPendingFind();
   private readonly query: HTMLInputElement;
   private readonly replacement: HTMLInputElement;
   private readonly caseSensitive: HTMLInputElement;
@@ -643,6 +645,11 @@ export class EditorRibbon {
       }
     });
     document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !event.isComposing && this.pendingFindFrame !== null) {
+        this.cancelPendingFind();
+        event.preventDefault();
+        return;
+      }
       if (
         !event.defaultPrevented &&
         !event.isComposing &&
@@ -661,6 +668,7 @@ export class EditorRibbon {
 
   /** Clear utility inputs only when native code selects/clears a document, never on a same-note transaction. */
   resetContext(): void {
+    this.cancelPendingFind();
     this.pageLayoutTools.close(false);
     this.textTools.close(false);
     this.insertTools.close(false);
@@ -678,6 +686,7 @@ export class EditorRibbon {
   refresh(): void {
     this.root.hidden = !this.editor.isEditable;
     if (!this.editor.isEditable) {
+      this.cancelPendingFind();
       this.textTools.close(false);
       this.insertTools.close(false);
       this.pageLayoutTools.close(false);
@@ -767,6 +776,7 @@ export class EditorRibbon {
   private selectTab(index: number): void {
     if (!this.tabs[index] || this.tabs[index]!.hidden) index = 0;
     if (index !== this.selectedTab) {
+      this.cancelPendingFind();
       this.textTools.close(false);
       this.insertTools.close(false);
       this.pageLayoutTools.close(false);
@@ -1017,6 +1027,7 @@ export class EditorRibbon {
 
   /** Keep a visual-only format snapshot in memory; no system clipboard or note identity is copied. */
   private openTextTools(last = false): void {
+    this.cancelPendingFind();
     this.findPopover.close(false);
     this.linkPopover.close(false);
     this.insertTools.close(false);
@@ -1026,6 +1037,7 @@ export class EditorRibbon {
 
   /** Open one insertion surface without resetting the retained document selection. */
   private openPageLayout(proposedLayout?: DocumentPageLayout, rejected = false): void {
+    this.cancelPendingFind();
     this.findPopover.close(false);
     this.linkPopover.close(false);
     this.textTools.close(false);
@@ -1038,6 +1050,7 @@ export class EditorRibbon {
     tool: 'table' | 'symbols' | 'date' | 'cover',
     trigger: HTMLButtonElement,
   ): void {
+    this.cancelPendingFind();
     this.findPopover.close(false);
     this.linkPopover.close(false);
     this.textTools.close(false);
@@ -1047,6 +1060,7 @@ export class EditorRibbon {
 
   /** Keep a link form near its command while preserving the document selection and invalid input. */
   private openLink(): void {
+    this.cancelPendingFind();
     if (this.linkPopover.isOpen) {
       this.linkPopover.close(true);
       return;
@@ -1060,17 +1074,31 @@ export class EditorRibbon {
     this.linkPopover.open(this.linkButton, this.link);
   }
 
-  /** Keyboard shortcuts expose a visible anchor before opening the retained search form. */
+  /** Cancel a queued utility opening before a context change, another tool or an outside pointer. */
+  private cancelPendingFind(): void {
+    if (this.pendingFindFrame !== null) window.cancelAnimationFrame(this.pendingFindFrame);
+    this.pendingFindFrame = null;
+    document.removeEventListener('pointerdown', this.cancelFindPointer, true);
+  }
+
+  /** Expose the anchor first; pending toolbar scroll events precede the next animation frame. */
   private openFind(replace = false): void {
+    this.cancelPendingFind();
     this.textTools.close(false);
     this.insertTools.close(false);
     this.pageLayoutTools.close(false);
     this.linkPopover.close(false);
+    this.findPopover.close(false);
     this.selectTab(0);
-    this.findButton.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-    this.updateMatches();
-    const target = replace ? this.replacement : this.query;
-    if (this.findPopover.open(this.findButton, target)) target.select();
+    this.findButton.scrollIntoView({ behavior: 'instant', block: 'nearest', inline: 'nearest' });
+    this.pendingFindFrame = window.requestAnimationFrame(() => {
+      this.cancelPendingFind();
+      if (this.editor.isDestroyed || !this.editor.isEditable || this.selectedTab !== 0) return;
+      this.updateMatches();
+      const target = replace ? this.replacement : this.query;
+      if (this.findPopover.open(this.findButton, target)) target.select();
+    });
+    document.addEventListener('pointerdown', this.cancelFindPointer, true);
   }
   /** Show the bounded literal-match count, never silently implying every match was scanned beyond the cap. */
   private updateMatches(): void {

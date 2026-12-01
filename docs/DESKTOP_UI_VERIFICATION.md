@@ -639,3 +639,18 @@ autosalvataggio reali; la smoke non prova i nuovi controlli popup. Nessuna quali
 accessibilità completa dichiarata. Una sola prova: in un appunto di test apri Inserisci → Tabella,
 controlla che il popup resti vicino al pulsante senza spostare il foglio, poi premi Escape. Basta
 esito testuale; immagine solo in caso di difetto.
+
+### Preview.17 shortcut follow-up / Seguito scorciatoie — 2026-12-02
+
+EN: Static review identified and closed queued toolbar-scroll dismissal and stale Escape reopening
+while Find was being prepared. Open after instant scrolling on the next animation frame; cancel
+pending work on context/tool/read-only/pointer/Escape.129 existing editor cases and strict checks
+pass; no local graphical test is claimed. The single .16 Table-popup observation remains applicable
+because that surface is unchanged; no new screenshot set is requested. Narrow-window Ctrl+F/H is an
+additional remaining live keyboard check.
+
+IT: Review statica chiude la ricerca richiusa dallo scroll in coda e la riapertura residua dopo
+Escape. Apertura al frame dopo scroll istantaneo, cancellabile da contesto/strumenti/sola lettura/
+puntatore/Escape.129 casi esistenti e controlli rigorosi verdi, nessuna prova grafica locale. La
+singola osservazione Tabella .16 resta valida sul modulo invariato; nessuna nuova serie di immagini.
+Ctrl+F/H in finestra stretta resta una prova tastiera da osservare dal vivo.

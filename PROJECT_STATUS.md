@@ -9,19 +9,18 @@ is retained.
 
 ## Latest integrated preview / Ultima anteprima integrata
 
-Preview.16 is the latest local candidate: all active expanding ribbon forms now use bounded,
-nonmodal floating popups. Aa retains its accepted compact menu. The owner confirmed case/Undo in .14
-and the Aa menu in .15; actual .16 popup rendering remains a targeted owner check. Draft PR#6
-contains the consolidated foundation. CI run46770499819 is fully green on commit43284bb, including
-real CEF/autosave and registration-failure isolation; this is the preceding published checkpoint,
-not a remote qualification of the .16 delta. The complete editor feature program remains open.
+Preview.17 follows the immutable .16 popup candidate with a narrow Ctrl+F/H anchor-scroll fix. All
+active expanding forms float; Aa keeps its accepted compact menu. CI46773286468 is fully green
+on6677162, including actual CEF/autosave and registration-failure isolation. The .17 delta is
+checked separately below; actual popup rendering remains a targeted owner observation. Draft PR#6
+and the complete editor feature program remain open. No future document-object prototype is
+activated.
 
-La preview.16 è la candidata locale più recente: tutti i moduli espandibili attivi della barra usano
-popup flottanti non modali e limitati alla finestra. Aa conserva il menu compatto accettato.
-Confermati caso/Annulla .14 e menu .15; la resa reale .16 richiede solo una prova mirata. Base nella
-PR#6 in bozza. CI46770499819 tutta verde su43284bb, incluse CEF/autosalvataggio e isolamento dei
-fallimenti di registrazione: qualifica del checkpoint precedente, non ancora del delta .16. Il
-programma editor completo resta aperto.
+La preview.17 segue la .16 immutabile con il fix mirato Ctrl+F/H durante lo scroll della barra.
+Tutti i moduli espandibili attivi sono flottanti; Aa conserva il menu accettato. CI46773286468 tutta
+verde su6677162, incluse CEF/autosalvataggio e isolamento dei fallimenti di registrazione. Delta .17
+verificato separatamente sotto; resa reale dei popup ancora da osservare con una sola prova mirata.
+PR#6 in bozza e programma editor completo aperti; nessun prototipo oggetti futuro attivato.
 
 ## English
 
@@ -1498,3 +1497,36 @@ Resa popup, DPI, tecnologie assistive e stampa restano da qualificare dal vivo. 
 documenti, archivi e protocollo invariati. Pubblicazione limitata a UI/docs; prototipi formato3
 esclusi dopo il rifiuto automatico del payload ampliato. Review e143 prove private dei prototipi
 restano evidenze distinte, senza attivazione.
+
+## Preview.17 — search anchor scroll ordering, 2026-12-02
+
+### English
+
+Independent static review found that Ctrl+F/H could scroll an overflowing ribbon group, open Find in
+the same task and then dismiss it when the queued toolbar scroll event reached the new popup
+listener. Find now closes its previous instance without clearing fields, uses instant anchor
+scrolling and opens on the next animation frame. A pending opening is canceled by context changes,
+read-only state, tab/tool changes, Escape or an intervening pointer. The callback also rechecks
+editor lifetime/editability and the selected tab. No global scroll exception is added; the paper
+scroll exception remains restricted to search result navigation.
+
+The ordering follows the HTML Standard's
+[update-rendering algorithm](https://html.spec.whatwg.org/multipage/webappapis.html#update-the-rendering):
+scroll steps precede animation-frame callbacks. This source/static review is not an observed browser
+test. TypeScript, formatting and the existing129 active editor tests pass after the change. The316
+native headless results belong to the unchanged native .16 source and are not a second run. The new
+package is produced from active clean source only; .16 and previous candidates remain immutable. No
+document transaction, schema, dependency or synchronization behavior changes.
+
+### Italiano
+
+La review statica indipendente rileva che Ctrl+F/H poteva scorrere i gruppi, aprire Find nello
+stesso task e richiuderlo con l'evento scroll già in coda. Ora chiude la precedente ricerca senza
+cancellare i campi, porta istantaneamente a vista il pulsante e apre al frame successivo. Apertura
+pendente cancellata da contesto, sola lettura, cambio scheda/strumento, Escape o puntatore; callback
+con nuova verifica editor/scheda. Nessuna eccezione scroll globale; quella del foglio resta solo per
+raggiungere risultati. Lo standard HTML sopra colloca scroll prima dei callback RAF: evidenza
+normativa/statica, non prova browser osservata. TypeScript, formato e129 test attivi verdi;316
+nativi si riferiscono al sorgente nativo .16 invariato, senza duplicare i conteggi. Pacchetto nuovo
+da sorgente attivo pulito, candidate precedenti immutabili. Documento, schema, dipendenze e
+protocollo non cambiano.
