@@ -646,7 +646,7 @@ public sealed class SqliteServerWorkspaceStore : IServerWorkspaceStore, IDisposa
             return false;
         }
 
-        try { using var document = JsonDocument.Parse(content); return document.RootElement.ValueKind == JsonValueKind.Object; }
+        try { using var document = JsonDocument.Parse(content, new JsonDocumentOptions { MaxDepth = 128 }); return document.RootElement.ValueKind == JsonValueKind.Object; }
         catch (JsonException) { return false; }
     }
 

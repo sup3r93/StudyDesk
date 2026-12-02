@@ -53,14 +53,16 @@ find/replace and custom physical page settings now use bounded nonmodal floating
 Escape/outside dismissal retains the document selection; validation refusals retain typed values.
 Targeted live popup qualification remains open.
 
-## Rich-document candidate: equations, drawings and text boxes
+## Preview.19: equations, drawings and text boxes
 
-This private candidate is prepared for review and a possible preview.19, not a published or fully
-qualified release. In editing mode, Insert adds **Equation**, **Drawing**, **Text box** and **Edit
-selected object**, with original icons and bounded popups. Previewing/canceling keeps the note
-unchanged. Invalid/stale input remains available for correction; only a retained change closes the
-form as successful. Insert/Update text, title and accessible name follow mode and language; real
-assistive behavior still needs its Runtime check.
+Portable preview.19 is ready at `artifacts/StudyDesk-0.2.0-preview.19-20261202`, qualified by
+isolated Windows CI 21 and valid staging. It is not a release, installation, merge, deployment or
+completed Word feature program. In editing mode, Insert adds **Equation**, **Drawing**, **Text box**
+and **Edit selected object**, with original icons and bounded popups. Previewing/canceling keeps the
+note unchanged. Invalid/stale input remains available for correction; only a retained change closes
+the form as successful. Insert/Update text, title and accessible name follow mode and language;
+actual IT/EN DOM names passed in the actual isolated Runtime check. Screen-reader behavior remains a
+separate manual gate.
 
 Equations use a limited inert grammar: arithmetic/comparisons, grouping, fractions, roots, scripts,
 supported symbols, factorial and one-argument sin/cos/tan/log/ln/exp. There is no evaluation,
@@ -81,11 +83,47 @@ and, only for format 3, 10,000 document nodes plus equation AST occurrences. Eac
 Native library search and the internal-link graph understand supported rich content. Editor
 Find/Replace still addresses ordinary text, not equation/drawing payload attributes. Host/Runtime
 compile passes with zero warnings/errors; earlier 696 selected xUnit and 194 distinct Node results
-are separate evidence, not a new whole-candidate run. Eleven required rich Runtime flags await
-isolated Windows CI in draft PR #6. The green previous .18 CI contains no rich objects. Word,
-print/PDF, high-DPI, screen readers and true process restart remain open. Sections, headers/footers,
-page fields and the remaining Word-reference program are not implemented by this increment. No new
-dependency, server deployment, profile activation or installation occurs.
+are separate historical evidence.
+
+[CI 21 / run 46928382766](https://github.com/sup3r93/StudyDesk/actions/runs/46928382766) passed on
+`6c2c56f6e00ab0acd51ef240fecd74431161b7ba`. All eleven `richFlags`, `richObjectsVerified`,
+`richRowsReopenedVerified`, `richCloseLifecycleVerified`, `autosaveVerified` and `reopenedVerified`
+are true in the ordinary isolated Windows run. The separate `--reject-editor-factory` scenario also
+passed. This covers actual format-3 CEF rendering, IT/EN object names, popup behavior, autosave,
+oversized IPC rejection, native close and a new SQLite connection. CEF keyboard/mouse events are not
+Windows input; `richProcessRestartExecuted=false` remains explicit.
+
+All four mandatory jobs passed. CI 21 used `workflow_dispatch` because PR `synchronize` did not
+start a run, so Dependency review was skipped as expected. That job passed in preceding PR CI 20
+(run `46925100847`); CI 20 overall failed on the drawing Undo comparison. Only two Runtime files
+changed afterwards, with no dependency change. Root verified CI 21 logs: Node 194, Core 747, UI 582
+and the remaining mandatory suites passed. These are separate counts, not a combined total or
+additional cases added to earlier runs.
+
+Staging validates 285 files and 438,223,465 bytes; launcher/updater/uninstaller diagnostics and
+uninstall plan each exit 0. These are static layout/hash and read-only CLI checks, not installation
+or maintenance qualification; hashes do not authenticate a release. Source binding compared 579
+files and ties product Host `79412fd27e74216583d9e8802c74a3d96c6ddbc1` to qualification head
+`6c2c56f6e00ab0acd51ef240fecd74431161b7ba`, with only test/import differences and unchanged lock
+content with different line endings. Preview.18 remains unchanged; its green run
+[46896954760](https://github.com/sup3r93/StudyDesk/actions/runs/46896954760) excludes rich objects.
+
+Visual appearance, high-DPI, physical keyboard, screen readers, Word/LibreOffice, print/PDF and true
+CEF process restart remain manual or separate qualification gates. The complete Word-reference
+program remains open. This portable preview is not a release, installation, merge or deployment; no
+new external dependency or automatic migration is introduced. Sections, headers/footers, page fields
+and the remaining Word-reference program are not implemented by this increment.
+
+The separate server depth correction follows Daybreak audit `01a237a8-ea9f-7e72-9858-a9ce3bbf997f`
+and static closure `01a237bd-85d6-73b0-8ec8-e6269bd81ca3`. The generic syntax reader now explicitly
+permits JSON depth 128, including legacy/generic JSON, while retaining the two-MiB UTF-8 limit,
+object root and exact raw note strings. Before publication, strict builds and 13 SQLite cases plus
+three pure native policy cases passed separately. They cover supported deep documents, lifecycle
+receipts/snapshots, depth/byte refusals without cursor/version changes, the exact byte limit and
+immutable earlier invalid receipts. Reusing an earlier rejected operation still returns that
+rejection; an eligible retry needs a new operation identity. Full repository CI remains a merge
+gate. This server source correction changes no preview.19 Host binary, installed profile or running
+server.
 
 ## Implemented foundation
 

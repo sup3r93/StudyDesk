@@ -55,15 +55,18 @@ Aa è un menu compatto ancorato. Il gruppo Formato separato copia/applica il for
 l’apertura di Aa non ridimensiona il documento. Gli altri moduli espandibili attivi ora usano popup
 flottanti limitati alla finestra; la verifica visiva mirata .16 resta aperta.
 
-## Candidata ricca: equazioni, forme e caselle di testo
+## Preview.19: equazioni, forme e caselle di testo
 
-È una candidata privata da rivedere per una possibile preview.19, non un rilascio pubblicato o già
-qualificato completamente. In modifica, Inserisci offre **Equazione**, **Forma**, **Casella di
-testo** e **Modifica oggetto selezionato**, con icone originali e popup limitati. Anteprima/Annulla
-conservano la nota. Errori o selezioni diventate obsolete mantengono i valori da correggere; il
-modulo conferma il successo soltanto se la modifica resta nel documento. Testo, titolo e nome
-accessibile Inserisci/Aggiorna seguono modalità e lingua; il comportamento assistivo reale resta da
-collaudare.
+La preview portabile .19 è pronta in `artifacts/StudyDesk-0.2.0-preview.19-20261202`, qualificata
+dalla [CI 21 / run 46928382766](https://github.com/sup3r93/StudyDesk/actions/runs/46928382766)
+Windows isolata sul commit `6c2c56f6e00ab0acd51ef240fecd74431161b7ba` e da staging valido. Non è
+rilascio, installazione, merge, distribuzione o completamento del programma Word. In modifica,
+Inserisci offre **Equazione**, **Forma**, **Casella di testo** e **Modifica oggetto selezionato**,
+con icone originali e popup limitati. Anteprima/Annulla conservano la nota. Errori o selezioni
+diventate obsolete mantengono i valori da correggere; il modulo conferma il successo soltanto se la
+modifica resta nel documento. Testo, titolo e nome accessibile Inserisci/Aggiorna seguono modalità e
+lingua; i nomi DOM reali IT/EN sono verificati nel run Runtime isolato con esito positivo. Il
+comportamento con lettore di schermo resta un gate manuale separato.
 
 Le equazioni usano grammatica inerte limitata: operatori/confronti, gruppi, frazioni, radici,
 apici/pedici, simboli previsti, fattoriale e sin/cos/tan/log/ln/exp a un argomento. Nessuna
@@ -84,11 +87,45 @@ nodi AST e profondità 12; testo forma massimo 2.000 scalari Unicode.
 Ricerca nativa e grafo comprendono il contenuto supportato; Trova/Sostituisci nell'editor lavora sul
 testo ordinario, non sugli attributi delle equazioni/forme. Host/Runtime compilano con zero
 avvisi/errori; 696 xUnit selezionati precedenti e 194 Node distinti sono evidenze separate, non un
-nuovo run completo. Undici flag Runtime obbligatori attendono la CI Windows isolata nella PR #6. La
-CI verde .18 non contiene questi oggetti. Restano aperti Word, stampa/PDF, alta densità, lettori di
-schermo e vero riavvio del processo. Sezioni, intestazioni/piè di pagina, campi e il programma Word
-restante non sono completati da questo incremento. Nessuna nuova dipendenza, distribuzione server,
-attivazione profilo o installazione.
+nuovo run completo.
+
+CI 21 sul commit indicato è verde: nel run Windows isolato sono veri tutti gli undici `richFlags`,
+`richObjectsVerified`, `richRowsReopenedVerified`, `richCloseLifecycleVerified`, `autosaveVerified`
+e `reopenedVerified`; anche il caso separato `--reject-editor-factory` è superato. Il perimetro
+comprende CEF formato 3 reale, nomi IT/EN, popup, autosave, rifiuto IPC eccessivo, chiusura nativa e
+nuova connessione SQLite. Gli eventi CEF non sono input Windows; resta
+`richProcessRestartExecuted=false`, senza vero riavvio del processo.
+
+I quattro job obbligatori sono superati. CI 21 usa `workflow_dispatch` perché `synchronize` della PR
+non ha avviato il run; Dependency review saltato è atteso. Quel job era verde nella precedente CI 20
+della PR (run `46925100847`), fallita nel complesso sul confronto Annulla della forma. Dopo sono
+cambiati soltanto due file Runtime, senza dipendenze. Root ha verificato nei log CI 21 Node 194,
+Core 747, UI 582 e le altre suite obbligatorie superate: conteggi separati, senza somma fra suite o
+run.
+
+Staging valido: 285 file e 438.223.465 byte; diagnostiche launcher/updater/uninstaller e piano di
+disinstallazione con uscita 0. Sono controlli statici layout/hash e CLI di sola lettura, non prove
+di installazione o manutenzione; gli hash non autenticano un rilascio. Il confronto di 579 file
+collega il prodotto Host `79412fd` al commit qualificato `6c2c56f`, con sole differenze test/import
+e terminatori di riga del lock, senza variazioni del contenuto dipendenze. La .18 resta intatta.
+
+Restano aperti verifica visiva, alta densità, tastiera fisica, lettori di schermo, Word/LibreOffice,
+stampa/PDF e vero riavvio CEF. Il programma completo ispirato a Word resta aperto. Questa anteprima
+portabile non è rilascio, installazione, merge o distribuzione; nessuna nuova dipendenza esterna o
+migrazione automatica. Sezioni, intestazioni/piè di pagina, campi e il programma Word restante non
+sono completati da questo incremento.
+
+La correzione separata della profondità server segue l'audit Daybreak
+`01a237a8-ea9f-7e72-9858-a9ce3bbf997f` e la chiusura statica `01a237bd-85d6-73b0-8ec8-e6269bd81ca3`.
+Il lettore sintattico generico ammette esplicitamente profondità JSON 128, anche per JSON
+legacy/generico, mantenendo limite UTF-8 di due MiB, radice oggetto e stringhe raw esatte delle
+note. Prima della pubblicazione sono passati build rigorosi, 13 casi SQLite e tre casi puri della
+policy nativa, conteggiati separatamente. Coprono documenti profondi validi, ricevute/snapshot del
+ciclo di vita, rifiuti di profondità/byte senza avanzare cursore/versione, limite di byte esatto e
+ricevute invalid precedenti immutabili. Riutilizzare un'operazione già rifiutata restituisce ancora
+quel rifiuto; un nuovo tentativo ammissibile richiede una nuova identità di operazione. La CI
+completa resta un gate di merge. Il fix sorgente server non modifica il binario Host .19, profili
+installati o server operativi.
 
 ## Base implementata
 

@@ -2,11 +2,12 @@
 
 ## English
 
-### Current rich-document candidate
+### Preview.19 rich-document checkpoint
 
-The private candidate includes equations, five in-flow drawings and expandable text boxes. This is
-one block of the requested program, prepared for review and a possible preview.19, not a published
-release or a complete Word-equivalent editor.
+Portable preview.19 includes opt-in format-3 equations, five in-flow drawings and expandable text
+boxes. It is ready at `artifacts/StudyDesk-0.2.0-preview.19-20261202`, with CI 21 and staging
+qualified as recorded below. This is one block of the requested program, not a release or complete
+Word-equivalent editor.
 
 On 2026-12-01 the owner requested all three groups discussed after the Word references: text,
 insertion and page layout. The ZIP contains 26 images: four Italian/dark StudyDesk .12 ribbon crops
@@ -27,8 +28,8 @@ handling, export/print treatment and real interface qualification. Buttons alone
 | Physical page             | Opt-in document format 2, 18 presets, custom dimensions and four independent margins. Legacy notes remain unchanged on load; different geometry opts into 2, retained rich insertion into 3.                      | Consumer/PDF visual qualification, mirror margins/gutter and dedicated margin galleries.                                                                                                         |
 | Sections and columns      | Contract analysis completed; existing explicit page break retained.                                                                                                                                               | Section model, one/two/three and asymmetric columns, section breaks and line numbering/hyphenation.                                                                                              |
 | Headers and footers       | Version/geometry foundation and preservation qualification prepared.                                                                                                                                              | Editable header/footer content, first/odd/even rules and page fields; faithful screen/PDF/DOCX output.                                                                                           |
-| Shapes and text objects   | Existing guided diagrams plus candidate rectangle/ellipse/triangle/line/arrow, complete captions and expandable text boxes.                                                                                       | Live object qualification, free positioning/wrapping, WordArt/drop caps and richer galleries.                                                                                                    |
-| Equations                 | Candidate closed typed grammar, controlled MathML with readable fallback and structural DOCX OMML; no evaluation.                                                                                                 | Real CEF/Word/print/accessibility qualification, richer syntax and consumer fidelity; no full LaTeX/Word claim.                                                                                  |
+| Shapes and text objects   | Existing guided diagrams plus candidate rectangle/ellipse/triangle/line/arrow, complete captions and expandable text boxes.                                                                                       | Visual/high-DPI/physical-keyboard/assistive qualification; free positioning/wrapping, WordArt/drop caps and richer galleries.                                                                    |
+| Equations                 | Candidate closed typed grammar, controlled MathML with readable fallback and structural DOCX OMML; no evaluation.                                                                                                 | Word/print/visual/physical-keyboard/accessibility qualification, richer syntax and consumer fidelity; no full LaTeX/Word claim.                                                                  |
 | Images and media          | Existing validated local PNG/JPEG insertion.                                                                                                                                                                      | Image sizing/cropping/layout, local icon/illustration galleries, charts and any remote-media integration.                                                                                        |
 | Navigation and references | Existing internal note links, source metadata and heading outline.                                                                                                                                                | In-document bookmarks, cross references, comments, generated contents/index and command search.                                                                                                  |
 | View                      | Existing read/edit modes, fit width, explicit zoom and heading outline.                                                                                                                                           | Rulers/grid, focus/continuous/web views, multiple pages, split/multiple windows and synchronized scroll.                                                                                         |
@@ -77,7 +78,8 @@ geometry/colors, in flow with complete captions. Text boxes keep ordinary struct
 contain equations/drawings and expand with the body; updating dimensions/appearance preserves all
 children. Nested boxes, guided diagrams, question/answer and page breaks inside them are rejected.
 No arbitrary SVG import, floating placement or surrounding text wrap is added. Insert/Update use one
-localized key for text, title and accessible name; the actual DOM check remains a Runtime gate.
+localized key for text, title and accessible name; the actual IT/EN DOM check passed in isolated
+Windows Runtime CI 21.
 
 Strict raw UTF-8 is limited to 1 MiB. Only format 3 adds the aggregate 10,000 bound: document nodes
 plus every equation AST occurrence. Document depth is 48; each equation allows 2,048 UTF-8 source
@@ -101,18 +103,53 @@ output are not qualified by XML/model tests.
 Earlier inputs have 696 selected xUnit and 194 distinct Node cases, reported separately. New
 Host/Runtime compilation succeeds with zero warnings/errors; no local Runtime is run. Daybreak
 composition report `01a23730-befd-7560-bc2d-79b2305f99a9` has no concrete finding in its scope.
-Eleven required rich Runtime flags await isolated Windows CI in draft PR #6. Previous .18 `2141ee0`
-CI `46896954760` is green but contains no rich objects. True process restart, DOM/paste/focus,
-high-DPI and live assistive-technology checks remain open, along with every unimplemented matrix
-item.
+[CI 21 / run 46928382766](https://github.com/sup3r93/StudyDesk/actions/runs/46928382766) passed on
+`6c2c56f6e00ab0acd51ef240fecd74431161b7ba`. All eleven `richFlags`, `richObjectsVerified`,
+`richRowsReopenedVerified`, `richCloseLifecycleVerified`, `autosaveVerified` and `reopenedVerified`
+are true in the ordinary isolated Windows run. The separate `--reject-editor-factory` scenario also
+passed. This covers actual format-3 CEF rendering, IT/EN object names, popup behavior, autosave,
+oversized IPC rejection, native close and a new SQLite connection. CEF keyboard/mouse events are not
+Windows input; `richProcessRestartExecuted=false` remains explicit.
+
+All four mandatory jobs passed. CI 21 used `workflow_dispatch` because PR `synchronize` did not
+start a run, so Dependency review was skipped as expected. That job passed in preceding PR CI 20
+(run `46925100847`); CI 20 overall failed on the drawing Undo comparison. Only two Runtime files
+changed afterwards, with no dependency change. Root verified CI 21 logs: Node 194, Core 747, UI 582
+and the remaining mandatory suites passed. These are separate counts, not a combined total or
+additional cases added to earlier runs.
+
+Staging validates 285 files and 438,223,465 bytes; launcher/updater/uninstaller diagnostics and
+uninstall plan each exit 0. These are static layout/hash and read-only CLI checks, not installation
+or maintenance qualification; hashes do not authenticate a release. Source binding compared 579
+files and ties product Host `79412fd27e74216583d9e8802c74a3d96c6ddbc1` to qualification head
+`6c2c56f6e00ab0acd51ef240fecd74431161b7ba`, with only test/import differences and unchanged lock
+content with different line endings. Preview.18 remains unchanged; its green run
+[46896954760](https://github.com/sup3r93/StudyDesk/actions/runs/46896954760) excludes rich objects.
+
+Visual appearance, high-DPI, physical keyboard, screen readers, Word/LibreOffice, print/PDF and true
+CEF process restart remain manual or separate qualification gates. The complete Word-reference
+program remains open. This portable preview is not a release, installation, merge or deployment; no
+new external dependency or automatic migration is introduced.
+
+The separate server depth correction follows Daybreak audit `01a237a8-ea9f-7e72-9858-a9ce3bbf997f`
+and static closure `01a237bd-85d6-73b0-8ec8-e6269bd81ca3`. The generic syntax reader now explicitly
+permits JSON depth 128, including legacy/generic JSON, while retaining the two-MiB UTF-8 limit,
+object root and exact raw note strings. Before publication, strict builds and 13 SQLite cases plus
+three pure native policy cases passed separately. They cover supported deep documents, lifecycle
+receipts/snapshots, depth/byte refusals without cursor/version changes, the exact byte limit and
+immutable earlier invalid receipts. Reusing an earlier rejected operation still returns that
+rejection; an eligible retry needs a new operation identity. Full repository CI remains a merge
+gate. This server source correction changes no preview.19 Host binary, installed profile or running
+server.
 
 ## Italiano
 
-### Candidata ricca attuale
+### Checkpoint ricco preview.19
 
-La candidata privata comprende equazioni, cinque forme nel flusso e caselle espandibili: è un blocco
-del programma da rivedere per una possibile preview.19, non un rilascio o un equivalente Word
-completo.
+La preview portabile .19 comprende equazioni, cinque forme nel flusso e caselle espandibili con
+formato 3 esplicito. È pronta in `artifacts/StudyDesk-0.2.0-preview.19-20261202`, con CI 21 e
+staging qualificati come indicato sotto. È un blocco del programma richiesto, non un rilascio o
+equivalente Word completo.
 
 Il 01/12/2026 il proprietario ha richiesto tutti e tre i gruppi discussi dopo i riferimenti Word:
 testo, inserimento e impaginazione. Lo ZIP contiene 26 immagini: quattro ritagli della barra
@@ -133,8 +170,8 @@ export/stampa e verifica reale dell'interfaccia; la sola presenza del pulsante n
 | Foglio fisico                | Formato documento 2 attivato esplicitamente, 18 formati, misure custom e quattro margini indipendenti. Nessun cambio al caricamento: geometria diversa attiva 2, inserimento ricco trattenuto attiva 3.                                     | Verifica visiva PDF/consumer, margini speculari/rilegatura e gallerie margini.                                                                    |
 | Sezioni e colonne            | Analisi contratti completata; interruzione pagina esplicita esistente.                                                                                                                                                                      | Modello sezioni, colonne anche asimmetriche, interruzioni sezione, numeri di riga e sillabazione.                                                 |
 | Intestazioni e piè di pagina | Fondazione geometria/versione e qualifica della conservazione preparate.                                                                                                                                                                    | Contenuti editabili, regole prima/pari/dispari e campi pagina, resa schermo/PDF/DOCX.                                                             |
-| Forme e oggetti testo        | Diagrammi guidati esistenti e candidata con rettangolo/ellisse/triangolo/linea/freccia, didascalie complete e caselle espandibili.                                                                                                          | Qualifica reale oggetti, posizionamento/avvolgimento libero, WordArt/capolettera e gallerie più ampie.                                            |
-| Equazioni                    | Candidata con grammatica tipizzata chiusa, MathML controllato e testo di riserva, OMML strutturale DOCX; nessuna esecuzione.                                                                                                                | Qualifica CEF/Word/stampa/accessibilità, sintassi più ampia e fedeltà nel consumer; nessuna promessa LaTeX/Word completa.                         |
+| Forme e oggetti testo        | Diagrammi guidati esistenti e candidata con rettangolo/ellisse/triangolo/linea/freccia, didascalie complete e caselle espandibili.                                                                                                          | Qualifica visiva/alta densità/tastiera fisica/assistiva; posizionamento/avvolgimento libero, WordArt/capolettera e gallerie più ampie.            |
+| Equazioni                    | Candidata con grammatica tipizzata chiusa, MathML controllato e testo di riserva, OMML strutturale DOCX; nessuna esecuzione.                                                                                                                | Qualifica Word/stampa/visiva/tastiera fisica/accessibilità, sintassi più ampia e fedeltà nel consumer; nessuna promessa LaTeX/Word completa.      |
 | Immagini e media             | Inserimento locale PNG/JPEG validato già presente.                                                                                                                                                                                          | Misure/ritaglio/layout immagini, gallerie locali, grafici e integrazioni remote.                                                                  |
 | Navigazione e riferimenti    | Collegamenti tra appunti, metadati fonti e indice titoli esistenti.                                                                                                                                                                         | Segnalibri nel documento, riferimenti incrociati, commenti, sommario/indice generati e ricerca comandi.                                           |
 | Vista                        | Lettura/modifica, adatta larghezza, zoom e indice esistenti.                                                                                                                                                                                | Righelli/griglia, focus/vista continua/web, più pagine, split/più finestre e scroll sincrono.                                                     |
@@ -174,8 +211,8 @@ geometrici/colori validati, nel flusso con didascalia completa. Le caselle conse
 strutturato, anche con equazioni/forme, e crescono; modificarne cornice e misure conserva i figli.
 Vietati caselle annidate, diagrammi guidati, domande/risposte e interruzioni pagina al loro interno.
 Nessun SVG arbitrario importato, posizionamento flottante o testo avvolto attorno alle forme. Testo,
-titolo e nome accessibile Inserisci/Aggiorna usano la stessa chiave localizzata; il DOM reale resta
-da provare.
+titolo e nome accessibile Inserisci/Aggiorna usano la stessa chiave localizzata; il DOM reale IT/EN
+è superato nella CI Runtime Windows isolata 21.
 
 Raw UTF-8 rigoroso massimo 1 MiB; solo il 3 aggiunge il totale 10.000 tra nodi documento e
 occorrenze AST delle equazioni. Profondità documento 48; formula con sorgente 2.048 byte UTF-8, 256
@@ -197,10 +234,44 @@ tecnologie assistive non sono qualificati dalle sole prove XML/modello.
 
 696 xUnit selezionati precedenti e 194 Node distinti restano conteggi separati. Host/Runtime della
 candidata compilano con zero avvisi/errori; nessun Runtime locale eseguito. Review statica Daybreak
-citata sopra senza rilievi nel perimetro letto. Undici flag obbligatori attendono la CI Windows
-isolata della PR #6. La CI verde .18 `2141ee0` non comprende oggetti ricchi. Restano aperti vero
-riavvio di processo, DOM/incolla/focus, alta densità, tecnologie assistive e tutte le altre voci non
-implementate della matrice.
+citata sopra senza rilievi nel perimetro letto.
+
+CI 21 sul commit indicato è verde: nel run Windows isolato sono veri tutti gli undici `richFlags`,
+`richObjectsVerified`, `richRowsReopenedVerified`, `richCloseLifecycleVerified`, `autosaveVerified`
+e `reopenedVerified`; anche il caso separato `--reject-editor-factory` è superato. Il perimetro
+comprende CEF formato 3 reale, nomi IT/EN, popup, autosave, rifiuto IPC eccessivo, chiusura nativa e
+nuova connessione SQLite. Gli eventi CEF non sono input Windows; resta
+`richProcessRestartExecuted=false`, senza vero riavvio del processo.
+
+I quattro job obbligatori sono superati. CI 21 usa `workflow_dispatch` perché `synchronize` della PR
+non ha avviato il run; Dependency review saltato è atteso. Quel job era verde nella precedente CI 20
+della PR (run `46925100847`), fallita nel complesso sul confronto Annulla della forma. Dopo sono
+cambiati soltanto due file Runtime, senza dipendenze. Root ha verificato nei log CI 21 Node 194,
+Core 747, UI 582 e le altre suite obbligatorie superate: conteggi separati, senza somma fra suite o
+run.
+
+Staging valido: 285 file e 438.223.465 byte; diagnostiche launcher/updater/uninstaller e piano di
+disinstallazione con uscita 0. Sono controlli statici layout/hash e CLI di sola lettura, non prove
+di installazione o manutenzione; gli hash non autenticano un rilascio. Il confronto di 579 file
+collega il prodotto Host `79412fd` al commit qualificato `6c2c56f`, con sole differenze test/import
+e terminatori di riga del lock, senza variazioni del contenuto dipendenze. La .18 resta intatta.
+
+Restano aperti verifica visiva, alta densità, tastiera fisica, lettori di schermo, Word/LibreOffice,
+stampa/PDF e vero riavvio CEF. Il programma completo ispirato a Word resta aperto. Questa anteprima
+portabile non è rilascio, installazione, merge o distribuzione; nessuna nuova dipendenza esterna o
+migrazione automatica.
+
+La correzione separata della profondità server segue l'audit Daybreak
+`01a237a8-ea9f-7e72-9858-a9ce3bbf997f` e la chiusura statica `01a237bd-85d6-73b0-8ec8-e6269bd81ca3`.
+Il lettore sintattico generico ammette esplicitamente profondità JSON 128, anche per JSON
+legacy/generico, mantenendo limite UTF-8 di due MiB, radice oggetto e stringhe raw esatte delle
+note. Prima della pubblicazione sono passati build rigorosi, 13 casi SQLite e tre casi puri della
+policy nativa, conteggiati separatamente. Coprono documenti profondi validi, ricevute/snapshot del
+ciclo di vita, rifiuti di profondità/byte senza avanzare cursore/versione, limite di byte esatto e
+ricevute invalid precedenti immutabili. Riutilizzare un'operazione già rifiutata restituisce ancora
+quel rifiuto; un nuovo tentativo ammissibile richiede una nuova identità di operazione. La CI
+completa resta un gate di merge. Il fix sorgente server non modifica il binario Host .19, profili
+installati o server operativi.
 
 ## Historical popup qualification / Qualifica popup precedente — 2026-12-02
 

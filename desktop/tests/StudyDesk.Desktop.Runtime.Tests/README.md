@@ -2,14 +2,56 @@
 
 ## Status / Stato
 
-**Latest CI pending.** This document describes the required checks, not a passing result.
-Compilation, parsing and earlier partial runs do not establish completion of the current runtime
-matrix. Update this status only after both scenarios finish on the current head.
+**Preview.19 Runtime qualification passed.**
 
-**Ultima CI in attesa di esito.** Questo documento descrive i controlli richiesti, non un risultato
-verde. Compilazione, parsing e precedenti esecuzioni parziali non dimostrano il completamento della
-matrice runtime attuale. Aggiornare questo stato soltanto dopo entrambi gli scenari sulla revisione
-corrente.
+[CI 21 / run 46928382766](https://github.com/sup3r93/StudyDesk/actions/runs/46928382766) passed on
+`6c2c56f6e00ab0acd51ef240fecd74431161b7ba`. All eleven `richFlags`, `richObjectsVerified`,
+`richRowsReopenedVerified`, `richCloseLifecycleVerified`, `autosaveVerified` and `reopenedVerified`
+are true in the ordinary isolated Windows run. The separate `--reject-editor-factory` scenario also
+passed. This covers actual format-3 CEF rendering, IT/EN object names, popup behavior, autosave,
+oversized IPC rejection, native close and a new SQLite connection. CEF keyboard/mouse events are not
+Windows input; `richProcessRestartExecuted=false` remains explicit.
+
+All four mandatory jobs passed. CI 21 used `workflow_dispatch` because PR `synchronize` did not
+start a run, so Dependency review was skipped as expected. That job passed in preceding PR CI 20
+(run `46925100847`); CI 20 overall failed on the drawing Undo comparison. Only two Runtime files
+changed afterwards, with no dependency change. Root verified CI 21 logs: Node 194, Core 747, UI 582
+and the remaining mandatory suites passed. These are separate counts, not a combined total or
+additional cases added to earlier runs.
+
+Staging validates 285 files and 438,223,465 bytes; launcher/updater/uninstaller diagnostics and
+uninstall plan each exit 0. These are static layout/hash and read-only CLI checks, not installation
+or maintenance qualification; hashes do not authenticate a release. Source binding compared 579
+files and ties product Host `79412fd27e74216583d9e8802c74a3d96c6ddbc1` to qualification head
+`6c2c56f6e00ab0acd51ef240fecd74431161b7ba`, with only test/import differences and unchanged lock
+content with different line endings. Preview.18 remains unchanged; its green run
+[46896954760](https://github.com/sup3r93/StudyDesk/actions/runs/46896954760) excludes rich objects.
+
+Manual and consumer gates below remain unchanged.
+
+**Qualifica Runtime preview.19 superata.**
+
+CI 21 sul commit indicato è verde: nel run Windows isolato sono veri tutti gli undici `richFlags`,
+`richObjectsVerified`, `richRowsReopenedVerified`, `richCloseLifecycleVerified`, `autosaveVerified`
+e `reopenedVerified`; anche il caso separato `--reject-editor-factory` è superato. Il perimetro
+comprende CEF formato 3 reale, nomi IT/EN, popup, autosave, rifiuto IPC eccessivo, chiusura nativa e
+nuova connessione SQLite. Gli eventi CEF non sono input Windows; resta
+`richProcessRestartExecuted=false`, senza vero riavvio del processo.
+
+I quattro job obbligatori sono superati. CI 21 usa `workflow_dispatch` perché `synchronize` della PR
+non ha avviato il run; Dependency review saltato è atteso. Quel job era verde nella precedente CI 20
+della PR (run `46925100847`), fallita nel complesso sul confronto Annulla della forma. Dopo sono
+cambiati soltanto due file Runtime, senza dipendenze. Root ha verificato nei log CI 21 Node 194,
+Core 747, UI 582 e le altre suite obbligatorie superate: conteggi separati, senza somma fra suite o
+run.
+
+Staging valido: 285 file e 438.223.465 byte; diagnostiche launcher/updater/uninstaller e piano di
+disinstallazione con uscita 0. Sono controlli statici layout/hash e CLI di sola lettura, non prove
+di installazione o manutenzione; gli hash non autenticano un rilascio. Il confronto di 579 file
+collega il prodotto Host `79412fd` al commit qualificato `6c2c56f`, con sole differenze test/import
+e terminatori di riga del lock, senza variazioni del contenuto dipendenze. La .18 resta intatta.
+
+I gate manuali e consumer sotto restano invariati.
 
 ## Commands / Comandi
 

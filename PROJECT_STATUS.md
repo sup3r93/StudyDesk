@@ -1,37 +1,100 @@
 # StudyDesk project status / Stato del progetto
 
 Updated: 2026-12-02. Integration branch: `feat/study-workspace-and-design`; the consolidated
-follow-up belongs to [draft PR #6](https://github.com/sup3r93/StudyDesk/pull/6). This records a
-private rich-document candidate for review, not a published preview.19 or a completed Word feature
-program. No merge, application release, installation, server deployment or Studiario retirement is
-performed by this checkpoint. Earlier sections retain their historical scope and test results.
+follow-up belongs to [draft PR #6](https://github.com/sup3r93/StudyDesk/pull/6). Portable preview.19
+is ready at `artifacts/StudyDesk-0.2.0-preview.19-20261202`, qualified by isolated Windows CI and
+static staging checks. It is not a release, installation, merge, server deployment or completion of
+the Word feature program. Earlier sections retain their historical scope and test results.
 
-## Latest candidate and prior preview / Ultima candidata e anteprima precedente
+## Preview.19 qualified checkpoint / Checkpoint preview.19 qualificato
 
-The candidate integrates opt-in document format 3: typed equations, five in-flow drawings and
+Preview.19 integrates opt-in document format 3: typed equations, five in-flow drawings and
 expandable text boxes with preserved body content. It retains format-2 six-field page geometry.
 Opening, previewing, language/zoom changes and rejected input do not upgrade a note; retained
 insertion and its upgrade are one Undo step. The
 [editor feature program](docs/EDITOR_FEATURE_PROGRAM.md) describes the bounded feature set and the
 unfinished Word-reference program.
 
-The preceding preview.18 at `2141ee0` has a green complete CI run
-[46896954760](https://github.com/sup3r93/StudyDesk/actions/runs/46896954760); that source excludes
-rich objects. It does not prove that format 3 passed CEF. The new Host/Runtime compile succeeds with
-zero warnings/errors, but the eleven required rich Runtime flags still await isolated Windows CI in
-PR #6. Word, print/PDF, high-DPI, assistive technology and true process restart remain open. No new
-external dependency, automatic migration or deployment is introduced.
+[CI 21 / run 46928382766](https://github.com/sup3r93/StudyDesk/actions/runs/46928382766) passed on
+`6c2c56f6e00ab0acd51ef240fecd74431161b7ba`. All eleven `richFlags`, `richObjectsVerified`,
+`richRowsReopenedVerified`, `richCloseLifecycleVerified`, `autosaveVerified` and `reopenedVerified`
+are true in the ordinary isolated Windows run. The separate `--reject-editor-factory` scenario also
+passed. This covers actual format-3 CEF rendering, IT/EN object names, popup behavior, autosave,
+oversized IPC rejection, native close and a new SQLite connection. CEF keyboard/mouse events are not
+Windows input; `richProcessRestartExecuted=false` remains explicit.
 
-La candidata privata integra il formato 3 esplicito: equazioni tipizzate, cinque forme nel flusso e
-caselle espandibili che conservano il corpo, con la geometria a sei campi del 2. Apertura,
-anteprima, lingua/zoom ed errori non promuovono la nota; inserimento trattenuto e promozione hanno
-un solo Annulla. Il programma completo ispirato ai riferimenti Word resta aperto.
+All four mandatory jobs passed. CI 21 used `workflow_dispatch` because PR `synchronize` did not
+start a run, so Dependency review was skipped as expected. That job passed in preceding PR CI 20
+(run `46925100847`); CI 20 overall failed on the drawing Undo comparison. Only two Runtime files
+changed afterwards, with no dependency change. Root verified CI 21 logs: Node 194, Core 747, UI 582
+and the remaining mandatory suites passed. These are separate counts, not a combined total or
+additional cases added to earlier runs.
 
-La precedente .18 `2141ee0` ha CI completa verde nel run sopra, ma non comprende gli oggetti ricchi.
-Host/Runtime della candidata compilano senza avvisi/errori; gli undici nuovi flag Runtime attendono
-la CI Windows isolata della PR #6 e non sono stati eseguiti localmente. Restano aperti Word,
-stampa/PDF, alta densità, tecnologie assistive e vero riavvio del processo. Nessuna nuova
-dipendenza, migrazione automatica, installazione o pubblicazione della candidata è dichiarata.
+Staging validates 285 files and 438,223,465 bytes; launcher/updater/uninstaller diagnostics and
+uninstall plan each exit 0. These are static layout/hash and read-only CLI checks, not installation
+or maintenance qualification; hashes do not authenticate a release. Source binding compared 579
+files and ties product Host `79412fd27e74216583d9e8802c74a3d96c6ddbc1` to qualification head
+`6c2c56f6e00ab0acd51ef240fecd74431161b7ba`, with only test/import differences and unchanged lock
+content with different line endings. Preview.18 remains unchanged; its green run
+[46896954760](https://github.com/sup3r93/StudyDesk/actions/runs/46896954760) excludes rich objects.
+
+La preview portabile .19 è pronta nel percorso sopra. Integra il formato 3 esplicito: equazioni
+tipizzate, cinque forme nel flusso e caselle espandibili che conservano il corpo, con la geometria a
+sei campi del 2. Apertura, anteprima, lingua/zoom ed errori non promuovono la nota; inserimento
+trattenuto e promozione hanno un solo Annulla.
+
+CI 21 sul commit indicato è verde: nel run Windows isolato sono veri tutti gli undici `richFlags`,
+`richObjectsVerified`, `richRowsReopenedVerified`, `richCloseLifecycleVerified`, `autosaveVerified`
+e `reopenedVerified`; anche il caso separato `--reject-editor-factory` è superato. Il perimetro
+comprende CEF formato 3 reale, nomi IT/EN, popup, autosave, rifiuto IPC eccessivo, chiusura nativa e
+nuova connessione SQLite. Gli eventi CEF non sono input Windows; resta
+`richProcessRestartExecuted=false`, senza vero riavvio del processo.
+
+I quattro job obbligatori sono superati. CI 21 usa `workflow_dispatch` perché `synchronize` della PR
+non ha avviato il run; Dependency review saltato è atteso. Quel job era verde nella precedente CI 20
+della PR (run `46925100847`), fallita nel complesso sul confronto Annulla della forma. Dopo sono
+cambiati soltanto due file Runtime, senza dipendenze. Root ha verificato nei log CI 21 Node 194,
+Core 747, UI 582 e le altre suite obbligatorie superate: conteggi separati, senza somma fra suite o
+run.
+
+Staging valido: 285 file e 438.223.465 byte; diagnostiche launcher/updater/uninstaller e piano di
+disinstallazione con uscita 0. Sono controlli statici layout/hash e CLI di sola lettura, non prove
+di installazione o manutenzione; gli hash non autenticano un rilascio. Il confronto di 579 file
+collega il prodotto Host `79412fd` al commit qualificato `6c2c56f`, con sole differenze test/import
+e terminatori di riga del lock, senza variazioni del contenuto dipendenze. La .18 resta intatta.
+
+Visual appearance, high-DPI, physical keyboard, screen readers, Word/LibreOffice, print/PDF and true
+CEF process restart remain manual or separate qualification gates. The complete Word-reference
+program remains open. This portable preview is not a release, installation, merge or deployment; no
+new external dependency or automatic migration is introduced.
+
+Restano aperti verifica visiva, alta densità, tastiera fisica, lettori di schermo, Word/LibreOffice,
+stampa/PDF e vero riavvio CEF. Il programma completo ispirato a Word resta aperto. Questa anteprima
+portabile non è rilascio, installazione, merge o distribuzione; nessuna nuova dipendenza esterna o
+migrazione automatica.
+
+The separate server depth correction follows Daybreak audit `01a237a8-ea9f-7e72-9858-a9ce3bbf997f`
+and static closure `01a237bd-85d6-73b0-8ec8-e6269bd81ca3`. The generic syntax reader now explicitly
+permits JSON depth 128, including legacy/generic JSON, while retaining the two-MiB UTF-8 limit,
+object root and exact raw note strings. Before publication, strict builds and 13 SQLite cases plus
+three pure native policy cases passed separately. They cover supported deep documents, lifecycle
+receipts/snapshots, depth/byte refusals without cursor/version changes, the exact byte limit and
+immutable earlier invalid receipts. Reusing an earlier rejected operation still returns that
+rejection; an eligible retry needs a new operation identity. Full repository CI remains a merge
+gate. This server source correction changes no preview.19 Host binary, installed profile or running
+server.
+
+La correzione separata della profondità server segue l'audit Daybreak
+`01a237a8-ea9f-7e72-9858-a9ce3bbf997f` e la chiusura statica `01a237bd-85d6-73b0-8ec8-e6269bd81ca3`.
+Il lettore sintattico generico ammette esplicitamente profondità JSON 128, anche per JSON
+legacy/generico, mantenendo limite UTF-8 di due MiB, radice oggetto e stringhe raw esatte delle
+note. Prima della pubblicazione sono passati build rigorosi, 13 casi SQLite e tre casi puri della
+policy nativa, conteggiati separatamente. Coprono documenti profondi validi, ricevute/snapshot del
+ciclo di vita, rifiuti di profondità/byte senza avanzare cursore/versione, limite di byte esatto e
+ricevute invalid precedenti immutabili. Riutilizzare un'operazione già rifiutata restituisce ancora
+quel rifiuto; un nuovo tentativo ammissibile richiede una nuova identità di operazione. La CI
+completa resta un gate di merge. Il fix sorgente server non modifica il binario Host .19, profili
+installati o server operativi.
 
 ## English
 
@@ -1637,18 +1700,18 @@ o messaggi eccezione. Solo runner remoto per le prove grafiche; nessuna finestra
 attiva pulita con allowlist esplicita, prototipi futuri esclusi, candidate precedenti immutabili.
 Dipendenze, schema dati e protocollo invariati; preparazione privata futura non sommata a135.
 
-## Rich-document candidate — review checkpoint, 2026-12-02
+## Preview.19 rich-document portable checkpoint, 2026-12-02
 
 ### English
 
-This is the bounded equations/drawings/text-box increment requested from the Word references, not
-completion of the program or a published preview.19. Equations have a closed inert grammar and
-controlled MathML with readable fallback; DOCX writes structural OMML plus text/source. Rectangle,
-ellipse, triangle, line and arrow are generated SVG in flow with complete captions. Text boxes grow
-with their body and preserve all children when the frame is updated. There is no arbitrary SVG
-import, free positioning, surrounding text wrap or full LaTeX/Word compatibility. Insert/Update
-share one localized key for visible text, title and accessible name; the actual DOM check is
-pending.
+This is the bounded equations/drawings/text-box increment requested from the Word references.
+Portable preview.19 is staged and qualified by CI 21; the full Word program remains open. Equations
+have a closed inert grammar and controlled MathML with readable fallback; DOCX writes structural
+OMML plus text/source. Rectangle, ellipse, triangle, line and arrow are generated SVG in flow with
+complete captions. Text boxes grow with their body and preserve all children when the frame is
+updated. There is no arbitrary SVG import, free positioning, surrounding text wrap or full
+LaTeX/Word compatibility. Insert/Update share one localized key for visible text, title and
+accessible name; the actual IT/EN DOM check passed in the isolated Runtime run.
 
 Format 3 requires the exact six-field layout from 2. Retained insertion promotes atomically with one
 Undo; preview, refusal and no-op do not promote. Geometry edits keep version 3. Formats 1/2 reject
@@ -1665,30 +1728,33 @@ Native search/graph understand supported rich content; editor Find/Replace still
 payload attributes. Markdown/HTML/DOCX disclose simplification and fidelity limits; native JSON
 remains the full-fidelity representation, not a Word/print round-trip guarantee.
 
-| Evidence boundary                 | Recorded result                                                                       |
-| --------------------------------- | ------------------------------------------------------------------------------------- |
-| Prior native/server module inputs | 696 selected xUnit cases; not a new whole-candidate run                               |
-| Prior integrated editor inputs    | 194 distinct Node cases in one run, separate from the 696                             |
-| New Host + Runtime strict compile | Zero warnings/errors, 24.33 seconds; compile only, no local GUI/Runtime               |
-| Static composition review         | Daybreak `01a23730-befd-7560-bc2d-79b2305f99a9`: no concrete finding in its scope     |
-| New rich Runtime workflow         | Eleven required result flags prepared; isolated Windows CI execution pending in PR #6 |
-| Earlier preview.18 CI             | `2141ee0`, run `46896954760` green; excludes rich objects                             |
+| Evidence boundary                 | Recorded result                                                                          |
+| --------------------------------- | ---------------------------------------------------------------------------------------- |
+| Prior native/server module inputs | 696 selected xUnit cases; historical input qualification, not an extra CI 21 run         |
+| CI 21 suite logs verified by Root | Node 194, Core 747, UI 582 and remaining mandatory suites passed; separate counts        |
+| Host + Runtime strict compile     | Zero warnings/errors, 24.33 seconds; compile only locally                                |
+| Static composition review         | Daybreak `01a23730-befd-7560-bc2d-79b2305f99a9`: no concrete finding in its scope        |
+| Rich Runtime workflow, CI 21      | All eleven flags and five final verified results true; separate factory rejection passed |
+| Preview.19 staging                | 285 files, 438,223,465 bytes; four read-only CLI checks exit 0                           |
+| Earlier preview.18 CI             | `2141ee0`, run `46896954760` green; excludes rich objects                                |
 
-These are not a single summed test total. No new Runtime/CEF, true process restart,
-Word/LibreOffice, print/PDF, high-DPI or assistive-technology pass is claimed. Sections/columns,
-headers/footers/page fields, paragraph spacing/borders, richer styles/tables, image controls and
-other matrix items remain open. Later additions need their own schema/capability and validation
-contracts.
+These are not a single summed test total. Runtime qualification covers only its explicit CEF/DOM
+scenarios; `richProcessRestartExecuted=false`. Visual appearance, physical keyboard, true process
+restart, Word/LibreOffice, print/PDF, high-DPI and assistive technology remain unqualified.
+Sections/columns, headers/footers/page fields, paragraph spacing/borders, richer styles/tables,
+image controls and other matrix items remain open. Later additions need their own schema/capability
+and validation contracts.
 
 ### Italiano
 
-È l'incremento circoscritto equazioni/forme/caselle richiesto dai riferimenti Word, non l'intero
-programma né una preview.19 pubblicata. Equazioni inerti con grammatica chiusa, MathML controllato e
-testo di riserva; DOCX con OMML strutturale e testo/sorgente. Rettangolo, ellisse, triangolo, linea
-e freccia sono SVG generati nel flusso con didascalia completa. Le caselle crescono e conservano
-tutti i figli quando si aggiorna la cornice. Nessun SVG arbitrario importato, posizionamento libero,
-avvolgimento o Word/LaTeX completo. Inserisci/Aggiorna condividono la chiave per testo, titolo e
-nome accessibile IT/EN; la prova DOM resta da eseguire.
+È l'incremento circoscritto equazioni/forme/caselle richiesto dai riferimenti Word. La preview
+portabile .19 ha staging valido e CI 21 superata; l'intero programma Word resta aperto. Equazioni
+inerti con grammatica chiusa, MathML controllato e testo di riserva; DOCX con OMML strutturale e
+testo/sorgente. Rettangolo, ellisse, triangolo, linea e freccia sono SVG generati nel flusso con
+didascalia completa. Le caselle crescono e conservano tutti i figli quando si aggiorna la cornice.
+Nessun SVG arbitrario importato, posizionamento libero, avvolgimento o Word/LaTeX completo.
+Inserisci/Aggiorna condividono la chiave per testo, titolo e nome accessibile IT/EN; la prova DOM
+reale è superata nel run Runtime isolato.
 
 Formato 3 esplicito con gli stessi sei campi geometrici del 2. Inserimento trattenuto e promozione
 sono atomici con un solo Annulla; anteprima, errore e no-op non promuovono. Cambiare geometria in 3
@@ -1707,8 +1773,11 @@ rappresentazione completa.
 
 Evidenze separate: 696 xUnit selezionati degli input precedenti; 194 Node in un solo run; nuova
 compilazione Host/Runtime riuscita in 24,33 secondi con zero avvisi/errori, senza esecuzione locale.
-Review statica Daybreak sopra senza rilievi concreti nel perimetro letto. Gli undici flag Runtime
-obbligatori attendono la CI isolata nella PR #6; la CI verde .18 non contiene gli oggetti ricchi.
-Nessun conteggio sommato, né qualifica nuova di DOM/CEF, vero riavvio, Word, stampa/PDF, alta
-densità o tecnologie assistive. Sezioni, colonne, intestazioni/piè di pagina, campi, stili e
-programma restante sono ancora aperti.
+Review statica Daybreak sopra senza rilievi concreti nel perimetro letto. CI 21 supera undici flag
+ricchi e cinque risultati finali, entrambi gli scenari Runtime; staging .19 valido con 285 file,
+438.223.465 byte e quattro CLI di sola lettura a uscita 0. Root ha verificato Node 194/Core 747/UI
+582 e le altre suite nei log. La CI verde .18 non contiene oggetti ricchi. Nessuna somma fra run.
+CEF/DOM è limitato agli scenari espliciti; resta `richProcessRestartExecuted=false`. Verifica
+visiva, tastiera fisica, vero riavvio, Word, stampa/PDF, alta densità e tecnologie assistive
+rimangono aperti. Sezioni, colonne, intestazioni/piè di pagina, campi, stili e programma restante
+sono ancora aperti.
