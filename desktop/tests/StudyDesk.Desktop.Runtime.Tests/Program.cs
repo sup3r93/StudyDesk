@@ -96,6 +96,11 @@ public static class Program
                 bool documentScrollVerified = false;
                 bool ribbonPopupsVerified = false;
                 object? ribbonPopupDiagnostics = null;
+                bool richObjectsVerified = false;
+                bool richRowsReopenedVerified = false;
+                bool richCloseLifecycleVerified = false;
+                object? richRuntimeDiagnostics = null;
+                RichRuntimeWorkflow.Result? richRuntime = null;
                 bool studyMetadataVerified = false;
                 bool librarySearchVerified = false;
                 bool navigationSelectionVerified = false;
@@ -106,7 +111,7 @@ public static class Program
                 string? failureType = null;
                 try
                 {
-                    using CancellationTokenSource timeout = new(TimeSpan.FromSeconds(60));
+                    using CancellationTokenSource timeout = new(TimeSpan.FromSeconds(240));
                     Button create = (Button)window.FindName("NewSpaceButton");
                     PackagedEditorBrowser packagedBrowser = (PackagedEditorBrowser)window.FindName("EditorBrowser");
                     if (rejectRegistration)
@@ -234,6 +239,10 @@ public static class Program
                     navigationSelectionVerified = await VerifyDirtyNavigationAsync(window, browser, storage, open, pageId, timeout.Token);
                     stage = "home-and-library-navigation";
                     homeNavigationVerified = await VerifyHomeNavigationAsync(window, storage, open, pageId, timeout.Token);
+                    stage = "future-rich-runtime-workflow";
+                    richRuntime = await RichRuntimeWorkflow.VerifyAsync(window, browser, storage, page,
+                        value => stage = value, value => richRuntimeDiagnostics = value, timeout.Token);
+                    richObjectsVerified = richRuntime.Complete;
                     const string image = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=";
                     JavascriptResponse edit = await browser.EvaluateScriptAsync("window.studyDesk.insertImage(" + JsonSerializer.Serialize(image) + ")").WaitAsync(TimeSpan.FromSeconds(5), timeout.Token);
                     if (!edit.Success)
@@ -253,20 +262,35 @@ public static class Program
                         }
                     }
 
-                    stage = "close-and-reopen";
+                    stage = "rich-popup-close-lifetime";
+                    ((System.Windows.Threading.DispatcherTimer)typeof(MainWindow).GetField("autosave", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(window)!).Stop();
                     ((Slider)window.FindName("ProgressSlider")).Value = 68;
+                    bool richCloseArmed = await RichRuntimeWorkflow.ArmCloseProbeAsync(browser, timeout.Token);
+                    FieldInfo changedEvents = typeof(MainWindow).GetField("documentChangeEvents", BindingFlags.NonPublic | BindingFlags.Instance)!;
+                    int changesBeforeClose = (int)changedEvents.GetValue(window)!;
+                    stage = "close-and-reopen";
                     TaskCompletionSource closed = new(TaskCreationOptions.RunContinuationsAsynchronously);
                     window.Closed += OnClosed;
                     window.Close();
                     await closed.Task.WaitAsync(TimeSpan.FromSeconds(5), timeout.Token);
                     using SqliteLocalWorkspaceStore reopened = new(settings.DataDirectory);
+                    richRowsReopenedVerified = await RichRuntimeWorkflow.VerifyClosedArchiveAsync(reopened, richRuntime, timeout.Token);
+                    using (CancellationTokenSource disposeDeadline = CancellationTokenSource.CreateLinkedTokenSource(timeout.Token))
+                    {
+                        disposeDeadline.CancelAfter(TimeSpan.FromSeconds(5));
+                        while (!browser.IsDisposed)
+                        {
+                            await Task.Delay(25, disposeDeadline.Token);
+                        }
+                    }
+                    richCloseLifecycleVerified = richCloseArmed && browser.IsDisposed && (int)changedEvents.GetValue(window)! == changesBeforeClose;
                     PageDto? reopenedPage = await reopened.GetPageAsync(pageId, timeout.Token);
                     PageStudyDataDto? reopenedStudy = reopenedPage is null ? null : StudyDataCodec.Deserialize(reopenedPage.StudyDataJson);
                     reopenedVerified = reopenedPage?.ContentJson.Contains("data:image/png;base64,", StringComparison.Ordinal) == true
                         && reopenedStudy?.Progress.Percent == 68 && reopenedStudy.Progress.NextReviewDate == new DateOnly(2030, 12, 31)
                         && reopenedStudy.Progress.LastReviewedAt.HasValue && reopenedStudy.Sources.Count == 1
                         && reopenedStudy.Sources[0].Title == "Synthetic revised source";
-                    result = reopenedVerified && emptyStatesVerified && itemNamesVerified && oversizedRejectedBeforeSubscriber && existingNotesPromptVerified && documentScrollVerified && ribbonPopupsVerified && studyMetadataVerified && librarySearchVerified && navigationSelectionVerified && homeNavigationVerified ? 0 : 1;
+                    result = reopenedVerified && emptyStatesVerified && itemNamesVerified && oversizedRejectedBeforeSubscriber && existingNotesPromptVerified && documentScrollVerified && ribbonPopupsVerified && studyMetadataVerified && librarySearchVerified && navigationSelectionVerified && homeNavigationVerified && richObjectsVerified && richRowsReopenedVerified && richCloseLifecycleVerified ? 0 : 1;
 
                     // Observes the real native close pipeline after its final durable save.
                     void OnClosed(object? eventSender, EventArgs eventArgs)
@@ -288,7 +312,7 @@ public static class Program
                         diagnostics = JsonSerializer.Deserialize<JsonElement>(await File.ReadAllTextAsync(path));
                     }
 
-                    Console.WriteLine(JsonSerializer.Serialize(new { appLocalFxcAbsent = true, expectedRegistrationFailure = rejectRegistration, injectedRegistrarCalls = Volatile.Read(ref injectedRegistrarCalls), injectedRegistrarReturnedFalse = Volatile.Read(ref injectedRegistrarReturnedFalse) == 1, registrationRejectionVerified, firstLaunchReady, oversizedRejectedBeforeSubscriber, existingNotesPromptVerified, emptyStatesVerified, itemNamesVerified, documentScrollVerified, ribbonPopupsVerified, ribbonPopupDiagnostics, studyMetadataVerified, librarySearchVerified, navigationSelectionVerified, homeNavigationVerified, autosaveVerified, reopenedVerified, stage, failureType, diagnostics }));
+                    Console.WriteLine(JsonSerializer.Serialize(new { appLocalFxcAbsent = true, expectedRegistrationFailure = rejectRegistration, injectedRegistrarCalls = Volatile.Read(ref injectedRegistrarCalls), injectedRegistrarReturnedFalse = Volatile.Read(ref injectedRegistrarReturnedFalse) == 1, registrationRejectionVerified, firstLaunchReady, oversizedRejectedBeforeSubscriber, existingNotesPromptVerified, emptyStatesVerified, itemNamesVerified, documentScrollVerified, ribbonPopupsVerified, ribbonPopupDiagnostics, richObjectsVerified, richRowsReopenedVerified, richCloseLifecycleVerified, richProcessRestartExecuted = false, richFlags = richRuntime?.Flags, richRuntimeDiagnostics, studyMetadataVerified, librarySearchVerified, navigationSelectionVerified, homeNavigationVerified, autosaveVerified, reopenedVerified, stage, failureType, diagnostics }));
                     if (window.IsVisible)
                     {
                         TaskCompletionSource cleanupClosed = new(TaskCreationOptions.RunContinuationsAsynchronously);

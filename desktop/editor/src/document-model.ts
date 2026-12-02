@@ -11,6 +11,14 @@ import { refreshStudyNodeViews } from './study-node-views';
 import type { StudyTranslate } from './study-node-views';
 import { NoteLink, validateNoteLink } from './note-links';
 import { getDocumentPageLayout } from './document-page-layout';
+import {
+  createRichObjectExtensions,
+  validateRichObjectAttributes,
+  richNodeText,
+  richAggregateCost,
+  richDocumentNodeNames,
+  textBoxNodeNames,
+} from './rich-object-extensions';
 
 /** Keep renderer edits within the same bound as the native DocumentPolicy. */
 export const maximumDocumentBytes = 1_048_576;
@@ -112,13 +120,25 @@ function validStyle(name: string, value: unknown): boolean {
 
 /** Reject unsafe/oversized drafts before replacing a note or committing a renderer transaction. */
 export function validateRichDocument(content: JSONContent): void {
+  const version3 = content.attrs?.documentFormatVersion === 3;
   if (
     content.type !== 'doc' ||
-    new TextEncoder().encode(JSON.stringify(content)).length > maximumDocumentBytes
+    (!version3 && new TextEncoder().encode(JSON.stringify(content)).length > maximumDocumentBytes)
   ) {
     throw new Error('The document is invalid or exceeds its native size limit.');
   }
-  function visit(node: JSONContent, depth: number): void {
+  let total = 0;
+  function visit(node: JSONContent, depth: number, inTextBox = false): void {
+    const rich = node.type === 'equation' || node.type === 'drawing' || node.type === 'textBox';
+    if (rich && !version3) throw new Error('Rich objects require document format 3.');
+    if (version3 && (total += 1 + richAggregateCost(node)) > 10_000)
+      throw new Error('The document has too many aggregate nodes.');
+    if (version3 && !richDocumentNodeNames.includes(node.type ?? ''))
+      throw new Error('Unsupported document node.');
+    if (inTextBox && !textBoxNodeNames.includes(node.type ?? ''))
+      throw new Error('Unsupported content inside a text box.');
+    if (rich) validateRichObjectAttributes(node);
+
     if (depth > 48) throw new Error('The document is nested too deeply.');
     if (node.type === 'guidedDiagram') validateDiagram(node.attrs);
     if (node.type === 'questionAnswer') validateQuestionAnswer(node.attrs);
@@ -161,9 +181,12 @@ export function validateRichDocument(content: JSONContent): void {
         throw new Error('The document contains an unsupported link.');
       }
     }
-    for (const child of node.content ?? []) visit(child, depth + 1);
+    for (const child of node.content ?? [])
+      visit(child, depth + 1, inTextBox || node.type === 'textBox');
   }
   visit(content, 0);
+  if (version3 && new TextEncoder().encode(JSON.stringify(content)).length > maximumDocumentBytes)
+    throw new Error('The document exceeds its native size limit.');
 }
 
 /** Reject unknown schema fields instead of silently deleting them during a load/save round trip. */
@@ -362,7 +385,14 @@ const PageBreak = Node.create({
     return [{ tag: 'div[data-page-break]' }];
   },
   renderHTML() {
-    return ['div', { 'data-page-break': 'true', class: 'page-break', contenteditable: 'false' }];
+    return [
+      'div',
+      {
+        'data-page-break': 'true',
+        class: 'page-break',
+        contenteditable: 'false',
+      },
+    ];
   },
 });
 
@@ -425,7 +455,9 @@ const TaskItem = Node.create<{ label: () => string }>({
         default: false,
         keepOnSplit: false,
         parseHTML: (element) => element.getAttribute('data-checked') === 'true',
-        renderHTML: (attributes) => ({ 'data-checked': String(attributes.checked === true) }),
+        renderHTML: (attributes) => ({
+          'data-checked': String(attributes.checked === true),
+        }),
       },
     };
   },
@@ -542,6 +574,7 @@ export function createDocumentExtensions(
     GuidedDiagram.configure({ translate }),
     QuestionAnswer.configure({ translate }),
     NoteLink,
+    ...createRichObjectExtensions(translate, rejected),
     DocumentGuard.configure({ rejected }),
   ];
 }
@@ -564,7 +597,7 @@ export function getPrintLayout(attributes: Record<string, unknown>): PrintLayout
   const widthMm = layout.widthUm / 1000,
     heightMm = layout.heightUm / 1000,
     marginMm = layout.marginTopUm / 1000;
-  if (attributes.documentFormatVersion === 2)
+  if (attributes.documentFormatVersion === 2 || attributes.documentFormatVersion === 3)
     return {
       widthMm,
       heightMm,
@@ -630,6 +663,8 @@ export function countWords(doc: DocumentNode): number {
   doc.descendants((node) => {
     if (node.type.name === 'guidedDiagram') structured.push(diagramText(node.toJSON()));
     if (node.type.name === 'questionAnswer') structured.push(questionAnswerText(node.toJSON()));
+    if (node.type.name === 'equation' || node.type.name === 'drawing')
+      structured.push(richNodeText(node.toJSON()));
   });
   return (
     [doc.textBetween(0, doc.content.size, ' '), ...structured]

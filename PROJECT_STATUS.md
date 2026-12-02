@@ -1,29 +1,37 @@
 # StudyDesk project status / Stato del progetto
 
-Updated: 2026-12-02. Integration branch: `feat/study-workspace-and-design`, based on `dev` through
-[PR #4](https://github.com/sup3r93/StudyDesk/pull/4). The owner explicitly authorized consolidated
-commit/push publication on 2026-12-01; future unregistered prototypes stay outside that checkpoint.
-No merge, application release, installation, VPS change or Studiario retirement. `AI_RULES.md`
-remains ignored. Private build/test evidence uses `C:\Users\Danie\.codex`, whose configured junction
-is retained.
+Updated: 2026-12-02. Integration branch: `feat/study-workspace-and-design`; the consolidated
+follow-up belongs to [draft PR #6](https://github.com/sup3r93/StudyDesk/pull/6). This records a
+private rich-document candidate for review, not a published preview.19 or a completed Word feature
+program. No merge, application release, installation, server deployment or Studiario retirement is
+performed by this checkpoint. Earlier sections retain their historical scope and test results.
 
-## Latest integrated preview / Ultima anteprima integrata
+## Latest candidate and prior preview / Ultima candidata e anteprima precedente
 
-Preview.18 adds a focused search-result scrolling correction to the immutable .17 candidate. The new
-real CEF popup regression first failed on d80da2c at popup-find-result-scroll-it; the previous basic
-.17 smoke did not cover that interaction. ProseMirror's focused-DOM-selection fence explains why an
-input-focused search can update model selection without scrolling. A dedicated paper-only scroll
-helper now reveals the selected position without moving focus or changing history/content. The
-identical CEF regression remains mandatory; current execution results are tracked in draft PR#6. The
-complete editor program and future document format3 remain separate, unactivated work.
+The candidate integrates opt-in document format 3: typed equations, five in-flow drawings and
+expandable text boxes with preserved body content. It retains format-2 six-field page geometry.
+Opening, previewing, language/zoom changes and rejected input do not upgrade a note; retained
+insertion and its upgrade are one Undo step. The
+[editor feature program](docs/EDITOR_FEATURE_PROGRAM.md) describes the bounded feature set and the
+unfinished Word-reference program.
 
-La preview.18 aggiunge alla .17 immutabile il fix dello scorrimento dei risultati di ricerca. Il
-nuovo collaudo CEF è fallito su d80da2c in popup-find-result-scroll-it: la vecchia smoke .17 non
-provava quel gesto. La guardia della selezione DOM focalizzata di ProseMirror spiega la selezione
-aggiornata senza scroll quando il campo Trova mantiene il focus. Ora uno helper del solo foglio
-porta a vista la posizione senza spostare focus o cambiare documento/cronologia. La stessa prova CEF
-resta obbligatoria; esiti correnti nella PR#6 in bozza. Programma editor completo e formato3 futuro
-restano lavoro distinto, non attivato.
+The preceding preview.18 at `2141ee0` has a green complete CI run
+[46896954760](https://github.com/sup3r93/StudyDesk/actions/runs/46896954760); that source excludes
+rich objects. It does not prove that format 3 passed CEF. The new Host/Runtime compile succeeds with
+zero warnings/errors, but the eleven required rich Runtime flags still await isolated Windows CI in
+PR #6. Word, print/PDF, high-DPI, assistive technology and true process restart remain open. No new
+external dependency, automatic migration or deployment is introduced.
+
+La candidata privata integra il formato 3 esplicito: equazioni tipizzate, cinque forme nel flusso e
+caselle espandibili che conservano il corpo, con la geometria a sei campi del 2. Apertura,
+anteprima, lingua/zoom ed errori non promuovono la nota; inserimento trattenuto e promozione hanno
+un solo Annulla. Il programma completo ispirato ai riferimenti Word resta aperto.
+
+La precedente .18 `2141ee0` ha CI completa verde nel run sopra, ma non comprende gli oggetti ricchi.
+Host/Runtime della candidata compilano senza avvisi/errori; gli undici nuovi flag Runtime attendono
+la CI Windows isolata della PR #6 e non sono stati eseguiti localmente. Restano aperti Word,
+stampa/PDF, alta densità, tecnologie assistive e vero riavvio del processo. Nessuna nuova
+dipendenza, migrazione automatica, installazione o pubblicazione della candidata è dichiarata.
 
 ## English
 
@@ -1628,3 +1636,79 @@ distingue le fasi; osserva Invio CEF trusted e raccoglie soltanto flag/numeri in
 o messaggi eccezione. Solo runner remoto per le prove grafiche; nessuna finestra/CEF locale. Copia
 attiva pulita con allowlist esplicita, prototipi futuri esclusi, candidate precedenti immutabili.
 Dipendenze, schema dati e protocollo invariati; preparazione privata futura non sommata a135.
+
+## Rich-document candidate — review checkpoint, 2026-12-02
+
+### English
+
+This is the bounded equations/drawings/text-box increment requested from the Word references, not
+completion of the program or a published preview.19. Equations have a closed inert grammar and
+controlled MathML with readable fallback; DOCX writes structural OMML plus text/source. Rectangle,
+ellipse, triangle, line and arrow are generated SVG in flow with complete captions. Text boxes grow
+with their body and preserve all children when the frame is updated. There is no arbitrary SVG
+import, free positioning, surrounding text wrap or full LaTeX/Word compatibility. Insert/Update
+share one localized key for visible text, title and accessible name; the actual DOM check is
+pending.
+
+Format 3 requires the exact six-field layout from 2. Retained insertion promotes atomically with one
+Undo; preview, refusal and no-op do not promote. Geometry edits keep version 3. Formats 1/2 reject
+rich nodes without dropping unsupported raw content. Strict UTF-8 raw is at most 1 MiB; format 3
+allows 10,000 document nodes plus equation AST occurrences and document depth 48. A formula allows
+2,048 UTF-8 source bytes, 256 AST nodes and depth 12; drawing text allows 2,000 Unicode scalars. The
+new aggregate count does not retroactively reject otherwise supported legacy format-1/2 notes.
+
+Synchronization requires both `rich-document-layout-v2` and `rich-document-objects-v3`. Bounded raw
+witnesses cover lifecycle writes/receipts and snapshots before atomic import/ack. Only the current
+saved page is checked before pending work freezes; other queued intents are checked before their
+POST and remain intact/unacknowledged on refusal. No server, profile or installation is changed.
+Native search/graph understand supported rich content; editor Find/Replace still does not select
+payload attributes. Markdown/HTML/DOCX disclose simplification and fidelity limits; native JSON
+remains the full-fidelity representation, not a Word/print round-trip guarantee.
+
+| Evidence boundary                 | Recorded result                                                                       |
+| --------------------------------- | ------------------------------------------------------------------------------------- |
+| Prior native/server module inputs | 696 selected xUnit cases; not a new whole-candidate run                               |
+| Prior integrated editor inputs    | 194 distinct Node cases in one run, separate from the 696                             |
+| New Host + Runtime strict compile | Zero warnings/errors, 24.33 seconds; compile only, no local GUI/Runtime               |
+| Static composition review         | Daybreak `01a23730-befd-7560-bc2d-79b2305f99a9`: no concrete finding in its scope     |
+| New rich Runtime workflow         | Eleven required result flags prepared; isolated Windows CI execution pending in PR #6 |
+| Earlier preview.18 CI             | `2141ee0`, run `46896954760` green; excludes rich objects                             |
+
+These are not a single summed test total. No new Runtime/CEF, true process restart,
+Word/LibreOffice, print/PDF, high-DPI or assistive-technology pass is claimed. Sections/columns,
+headers/footers/page fields, paragraph spacing/borders, richer styles/tables, image controls and
+other matrix items remain open. Later additions need their own schema/capability and validation
+contracts.
+
+### Italiano
+
+È l'incremento circoscritto equazioni/forme/caselle richiesto dai riferimenti Word, non l'intero
+programma né una preview.19 pubblicata. Equazioni inerti con grammatica chiusa, MathML controllato e
+testo di riserva; DOCX con OMML strutturale e testo/sorgente. Rettangolo, ellisse, triangolo, linea
+e freccia sono SVG generati nel flusso con didascalia completa. Le caselle crescono e conservano
+tutti i figli quando si aggiorna la cornice. Nessun SVG arbitrario importato, posizionamento libero,
+avvolgimento o Word/LaTeX completo. Inserisci/Aggiorna condividono la chiave per testo, titolo e
+nome accessibile IT/EN; la prova DOM resta da eseguire.
+
+Formato 3 esplicito con gli stessi sei campi geometrici del 2. Inserimento trattenuto e promozione
+sono atomici con un solo Annulla; anteprima, errore e no-op non promuovono. Cambiare geometria in 3
+non retrocede a 2; 1/2 rifiutano i nodi nuovi senza eliminare raw non supportato. Limiti UTF-8: raw
+1 MiB, totale 10.000 nodi documento più occorrenze AST, profondità documento 48. Formula: 2.048
+byte, 256 nodi AST, profondità 12; testo forma 2.000 scalari Unicode. Nessun nuovo limite aggregato
+retroattivo sulle note 1/2 valide.
+
+Server con entrambe le capability 2 e 3, prove raw limitate su operazioni/ricevute/snapshot prima di
+import/conferme atomici. Solo la pagina corrente salvata è controllata prima di congelare la coda;
+gli altri intenti sono controllati prima del proprio POST e restano integri/non confermati in caso
+di rifiuto. Nessuna migrazione automatica, distribuzione server, attivazione profilo o
+installazione. Ricerca nativa e grafo usano proiezioni semantiche; Trova/Sostituisci non raggiunge
+gli attributi delle equazioni/forme. Export leggibili con avvisi; JSON nativo resta la
+rappresentazione completa.
+
+Evidenze separate: 696 xUnit selezionati degli input precedenti; 194 Node in un solo run; nuova
+compilazione Host/Runtime riuscita in 24,33 secondi con zero avvisi/errori, senza esecuzione locale.
+Review statica Daybreak sopra senza rilievi concreti nel perimetro letto. Gli undici flag Runtime
+obbligatori attendono la CI isolata nella PR #6; la CI verde .18 non contiene gli oggetti ricchi.
+Nessun conteggio sommato, né qualifica nuova di DOM/CEF, vero riavvio, Word, stampa/PDF, alta
+densità o tecnologie assistive. Sezioni, colonne, intestazioni/piè di pagina, campi, stili e
+programma restante sono ancora aperti.

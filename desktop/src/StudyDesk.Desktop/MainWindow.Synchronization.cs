@@ -72,6 +72,8 @@ public partial class MainWindow
 
             await client.EnsureStudyDataCompatibilityAsync(await store.HasStudyDataAsync(cancellationToken), cancellationToken);
             await client.EnsureItemKindCompatibilityAsync(await store.HasStructuredItemsAsync(cancellationToken), cancellationToken);
+            // The current saved page can be checked before GetPendingOperationsAsync freezes anything. Other queued operations are checked individually before every POST.
+            if (current is PageDto active) { await client.EnsureDocumentCompatibilityAsync(active.ContentJson, cancellationToken); }
             int sent = 0;
             bool conflict = false;
             while (true)
@@ -148,6 +150,10 @@ public partial class MainWindow
             var remaining = await store.GetPendingOperationsAsync(cancellationToken);
             ConnectionStatus.Text = conflict ? LocalizationService.Instance["status.syncConflict"]
                 : remaining.Count > 0 ? LocalizationService.Instance["status.syncPending"] : LocalizationService.Instance["status.syncComplete"];
+        }
+        catch (DocumentObjectsCompatibilityException)
+        {
+            ConnectionStatus.Text = LocalizationService.Instance["status.documentObjectsServerUpgrade"];
         }
         catch (DocumentLayoutCompatibilityException)
         {

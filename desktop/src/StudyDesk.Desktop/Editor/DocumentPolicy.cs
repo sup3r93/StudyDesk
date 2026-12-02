@@ -7,24 +7,32 @@ namespace StudyDesk.Desktop.Editor;
 /// <summary>Bounds native document payloads and permits only inert, bounded embedded raster images.</summary>
 public static class DocumentPolicy
 {
+    private static readonly UTF8Encoding StrictUtf8 = new(false, true);
     /// <summary>Rejects oversized documents and unsupported image sources without changing saved content.</summary>
     public static void Validate(string contentJson)
     {
         ArgumentNullException.ThrowIfNull(contentJson);
-        if (Encoding.UTF8.GetByteCount(contentJson) > 1024 * 1024)
+        try
         {
-            throw new InvalidOperationException("Split this note into smaller documents before saving.");
+            if (contentJson.Length > 1024 * 1024 || StrictUtf8.GetByteCount(contentJson) > 1024 * 1024)
+            { throw new InvalidOperationException("Split this note into smaller documents before saving."); }
         }
-
-        using JsonDocument document = JsonDocument.Parse(contentJson, new JsonDocumentOptions { MaxDepth = 64 });
+        catch (EncoderFallbackException) { throw new InvalidOperationException("The document text is invalid. Its saved content is preserved."); }
+        using JsonDocument document = Parse(contentJson);
         JsonElement root = document.RootElement;
         if (root.ValueKind != JsonValueKind.Object || !root.TryGetProperty("type", out JsonElement type) || type.GetString() != "doc")
         {
             throw new InvalidOperationException("The document format is not supported by this editor.");
         }
 
-        _ = DocumentLayoutContract.ReadLayout(root);
+        DocumentObjectContract.Validate(root);
         ValidateNode(root);
+    }
+
+    private static JsonDocument Parse(string content)
+    {
+        try { return JsonDocument.Parse(content, new JsonDocumentOptions { MaxDepth = 128 }); }
+        catch (JsonException) { throw new InvalidOperationException("The document format is invalid or unsupported by this editor."); }
     }
 
     /// <summary>Validates a PNG or JPEG data URL before the renderer can load it as a subresource.</summary>

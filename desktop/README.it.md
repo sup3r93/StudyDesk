@@ -44,7 +44,9 @@ Inserisci offre griglia tabella da tastiera/misure scelte, simboli, data testual
 originali modificabili. Layout comprende18 formati, misure custom e quattro margini indipendenti.
 Applicare una geometria diversa attiva il formato documento2: la sincronizzazione richiede un centro
 aggiornato con capability `rich-document-layout-v2`; altrimenti le modifiche locali restano
-disponibili. Il [programma completo](../docs/EDITOR_FEATURE_PROGRAM.md) elenca il lavoro aperto.
+disponibili. La candidata ricca sotto aggiunge il formato 3 esplicito, senza aggiornare
+automaticamente le note. Il [programma completo](../docs/EDITOR_FEATURE_PROGRAM.md) elenca il lavoro
+aperto.
 
 Il pannello Aa modifica maiuscole/minuscole della selezione e copia/applica il formato visivo,
 compresi allineamento/interlinea del paragrafo, conservando i link senza usare la clipboard OS.
@@ -52,6 +54,41 @@ compresi allineamento/interlinea del paragrafo, conservando i link senza usare l
 Aa è un menu compatto ancorato. Il gruppo Formato separato copia/applica il formato visivo;
 l’apertura di Aa non ridimensiona il documento. Gli altri moduli espandibili attivi ora usano popup
 flottanti limitati alla finestra; la verifica visiva mirata .16 resta aperta.
+
+## Candidata ricca: equazioni, forme e caselle di testo
+
+È una candidata privata da rivedere per una possibile preview.19, non un rilascio pubblicato o già
+qualificato completamente. In modifica, Inserisci offre **Equazione**, **Forma**, **Casella di
+testo** e **Modifica oggetto selezionato**, con icone originali e popup limitati. Anteprima/Annulla
+conservano la nota. Errori o selezioni diventate obsolete mantengono i valori da correggere; il
+modulo conferma il successo soltanto se la modifica resta nel documento. Testo, titolo e nome
+accessibile Inserisci/Aggiorna seguono modalità e lingua; il comportamento assistivo reale resta da
+collaudare.
+
+Le equazioni usano grammatica inerte limitata: operatori/confronti, gruppi, frazioni, radici,
+apici/pedici, simboli previsti, fattoriale e sin/cos/tan/log/ln/exp a un argomento. Nessuna
+esecuzione, moltiplicazione implicita, comando arbitrario o compatibilità LaTeX/Word completa. La
+vista genera MathML controllato con testo di riserva. Le forme sono rettangolo, ellisse, triangolo,
+linea e freccia nel flusso, con testo completo nella didascalia: non SVG importati o forme flottanti
+con avvolgimento. La casella cresce con il corpo; modificarne misure/aspetto conserva i figli. Per
+una nuova casella usa il cursore senza selezionare testo. Equazione/forma possono sostituire testo
+ordinario selezionato; con un oggetto selezionato il nuovo viene aggiunto dopo.
+
+Il primo inserimento ricco trattenuto attiva il formato 3 con sei campi geometrici e un solo
+Annulla. Anteprima, errori, apertura, lingua e zoom non migrano note. Cambiare geometria in 3
+conserva 3. I client vecchi conservano il raw non supportato senza semplificarlo silenziosamente;
+per modificarlo serve un client compatibile. Limiti: documento raw 1 MiB e profondità 48; solo il 3
+aggiunge il totale 10.000 tra nodi documento e occorrenze AST. Per formula: 2.048 byte UTF-8, 256
+nodi AST e profondità 12; testo forma massimo 2.000 scalari Unicode.
+
+Ricerca nativa e grafo comprendono il contenuto supportato; Trova/Sostituisci nell'editor lavora sul
+testo ordinario, non sugli attributi delle equazioni/forme. Host/Runtime compilano con zero
+avvisi/errori; 696 xUnit selezionati precedenti e 194 Node distinti sono evidenze separate, non un
+nuovo run completo. Undici flag Runtime obbligatori attendono la CI Windows isolata nella PR #6. La
+CI verde .18 non contiene questi oggetti. Restano aperti Word, stampa/PDF, alta densità, lettori di
+schermo e vero riavvio del processo. Sezioni, intestazioni/piè di pagina, campi e il programma Word
+restante non sono completati da questo incremento. Nessuna nuova dipendenza, distribuzione server,
+attivazione profilo o installazione.
 
 ## Base implementata
 
@@ -215,23 +252,30 @@ congelare operazioni o applicare uno snapshot; appunti e informazioni locali res
 L’interfaccia chiede di aggiornare il server invece di perdere metadata. Le fonti sono riferimenti
 inseriti dall’utilizzatore, non verifiche cliniche automatiche; l’app non ne scarica il contenuto.
 
+Il formato 2 richiede `rich-document-layout-v2`; il 3 richiede entrambe questa capability e
+`rich-document-objects-v3`. La pagina corrente salvata è controllata prima di congelare la coda;
+ogni altro intento viene controllato prima del proprio POST e, se rifiutato, resta integro e non
+confermato. Prove raw limitate verificano ricevute e snapshot completi prima di import/conferme
+atomici. Nessun aggiornamento automatico del centro o migrazione di note/profili.
+
 ## Limiti attuali
 
 L'editor nativo accetta documenti fino a 1 MiB e immagini PNG/JPEG incorporate fino a 256 KiB
 ciascuna; gli stessi controlli precedono il caricamento dei documenti salvati o sincronizzati. In
-questa base non sono accettate immagini remote, SVG o incorporamenti attivi. Le risorse dell'editor
+questa base non sono accettate immagini remote, SVG forniti dall’utente o incorporamenti attivi. Le
+forme della candidata generano SVG controllati da dati inerti validati. Le risorse dell'editor
 provengono esclusivamente dal pacchetto installato e non accedono alla rete esterna. La
 registrazione nativa deve riuscire prima del caricamento dell'indirizzo locale; ogni richiesta
 locale disabilita inoltre il caricatore di rete ordinario e riceve sempre una risposta file/errore.
 Il messaggio del bridge è limitato a 2 MiB UTF-8 prima della creazione dell'evento e ricontrollato
 dal subscriber; resta più restrittivo il limite dei singoli documenti.
 
-Sono implementate esportazioni PDF, JSON strutturato, Markdown e HTML autonomo.
-Importazione/esportazione DOCX, schede allegati e media, impostazioni di stampa personalizzate,
-disegni/grafici liberi, formule, ulteriori blocchi di studio, scale cliniche, spazi condivisi,
-Windows Hello, installer firmato e migrazione dei dati Studiario restano attività distinte. Questa
-milestone non elimina né modifica il servizio Studiario esistente. Il livello di archiviazione
-conserva revisioni SQLite; non è ancora presente un'interfaccia per esplorarle e recuperarle. Copie
+Sono implementate esportazioni PDF, JSON strutturato, Markdown, HTML autonomo e DOCX. La candidata
+aggiunge equazioni/forme/caselle limitate come sopra, non disegno libero/grafici, sezioni,
+intestazioni/piè di pagina o Word completo. Import DOCX, allegati/media, controlli stampa più
+ricchi, ulteriori blocchi di studio, scale cliniche, spazi condivisi, Windows Hello, installer
+firmato e migrazione Studiario restano attività distinte. Studiario non viene eliminato o
+modificato. La cronologia locale sotto è consultabile ma non offre ripristino/applicazione. Copie
 locali e sincronizzazione non sostituiscono backup indipendenti verificati.
 
 ## Componenti open source
@@ -361,6 +405,12 @@ incorporarle. I collegamenti restano testo inerte. XML complessivo e ZIP hanno c
 MiB. La revisione degli avvisi indica queste differenze; resa, paginazione e tecnologie assistive in
 Word/LibreOffice restano da qualificare. Vedi il
 [contratto del componente export](src/StudyDesk.Desktop.Core/Export/README.md).
+
+Per le equazioni 3, Markdown conserva testo leggibile, HTML genera MathML controllato con testo di
+riserva e DOCX scrive OMML strutturale più testo/sorgente. Le forme DOCX conservano testo completo
+etichettato, non una forma Word modificabile; le caselle conservano il corpo con avviso di
+semplificazione di cornice/layout. Verifica tutti gli avvisi prima del nuovo file: niente geometria
+identica, round-trip Word o fedeltà di stampa garantiti.
 
 ## Modifiche concorrenti e copie delle bozze
 

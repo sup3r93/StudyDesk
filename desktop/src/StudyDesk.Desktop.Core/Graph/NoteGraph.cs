@@ -1,4 +1,3 @@
-using System.Text;
 using System.Text.Json;
 using StudyDesk.Contracts;
 
@@ -78,40 +77,78 @@ public static class NoteGraph
     /// <summary>Reads only canonical note-link marks from bounded rich-text JSON, never URLs or arbitrary attribute strings.</summary>
     private static HashSet<Guid>? ReadLinks(string json, CancellationToken cancellationToken)
     {
-        if (string.IsNullOrEmpty(json) || Encoding.UTF8.GetByteCount(json) > 2 * 1024 * 1024) { return null; }
+        if (string.IsNullOrEmpty(json)) { return null; }
         try
         {
-            using JsonDocument document = JsonDocument.Parse(json, new JsonDocumentOptions { MaxDepth = 64 });
+            using JsonDocument document = DocumentProjectionReader.Open(json, cancellationToken, out bool objects);
             if (document.RootElement.ValueKind != JsonValueKind.Object
                 || !document.RootElement.TryGetProperty("type", out JsonElement rootType)
                 || rootType.ValueKind != JsonValueKind.String || rootType.GetString() != "doc") { return null; }
             HashSet<Guid> result = [];
-            Stack<JsonElement> pending = new();
-            pending.Push(document.RootElement);
+            Stack<(JsonElement Node, string? Parent, bool Code)> pending = new();
+            pending.Push((document.RootElement, null, false));
             int traversed = 0;
-            while (pending.TryPop(out JsonElement node))
+            while (pending.TryPop(out var entry))
             {
+                JsonElement node = entry.Node;
                 cancellationToken.ThrowIfCancellationRequested();
                 if (++traversed > 50000 || node.ValueKind != JsonValueKind.Object) { return null; }
+                string? nodeKind = node.TryGetProperty("type", out JsonElement nodeType) && nodeType.ValueKind == JsonValueKind.String ? nodeType.GetString() : null;
+                if (objects && node.TryGetProperty("marks", out JsonElement objectMarks) && objectMarks.ValueKind != JsonValueKind.Array) { return null; }
+                bool objectLinkSeen = false;
                 if (node.TryGetProperty("marks", out JsonElement marks) && marks.ValueKind == JsonValueKind.Array)
                 {
                     foreach (JsonElement mark in marks.EnumerateArray())
                     {
                         if (mark.ValueKind != JsonValueKind.Object || !mark.TryGetProperty("type", out JsonElement type)
-                            || type.ValueKind != JsonValueKind.String || type.GetString() != "noteLink"
-                            || !mark.TryGetProperty("attrs", out JsonElement attributes) || attributes.ValueKind != JsonValueKind.Object
-                            || !attributes.TryGetProperty("pageId", out JsonElement target) || target.ValueKind != JsonValueKind.String)
-                        { continue; }
+                            || type.ValueKind != JsonValueKind.String || type.GetString() != "noteLink") { continue; }
+                        if (objects)
+                        {
+                            if (objectLinkSeen || entry.Code || entry.Parent is not ("paragraph" or "heading")
+                                || nodeKind != "text" || !node.TryGetProperty("text", out JsonElement literal)
+                                || literal.ValueKind != JsonValueKind.String || string.IsNullOrEmpty(literal.GetString())
+                                || node.TryGetProperty("content", out _) || !ExactFields(mark, "type", "attrs")
+                                || !mark.TryGetProperty("attrs", out JsonElement objectAttributes)
+                                || !ExactFields(objectAttributes, "pageId")
+                                || !objectAttributes.TryGetProperty("pageId", out JsonElement objectTarget)
+                                || objectTarget.ValueKind != JsonValueKind.String) { return null; }
+                            string? objectRaw = objectTarget.GetString();
+                            if (!Guid.TryParseExact(objectRaw, "D", out Guid objectId) || objectId == Guid.Empty
+                                || objectId.ToString("D") != objectRaw) { return null; }
+                            objectLinkSeen = true;
+                            result.Add(objectId);
+                            continue;
+                        }
+                        if (!mark.TryGetProperty("attrs", out JsonElement attributes) || attributes.ValueKind != JsonValueKind.Object
+                            || !attributes.TryGetProperty("pageId", out JsonElement target) || target.ValueKind != JsonValueKind.String) { continue; }
                         string? raw = target.GetString();
                         if (Guid.TryParseExact(raw, "D", out Guid id) && id != Guid.Empty && id.ToString("D") == raw) { result.Add(id); }
                     }
                 }
                 if (node.TryGetProperty("content", out JsonElement children) && children.ValueKind == JsonValueKind.Array)
-                { foreach (JsonElement child in children.EnumerateArray()) { pending.Push(child); } }
+                {
+                    if (objects && nodeKind is "image" or "equation" or "drawing" or "guidedDiagram" or "questionAnswer" or "horizontalRule" or "hardBreak" or "pageBreak" or "text") { return null; }
+                    foreach (JsonElement child in children.EnumerateArray()) { pending.Push((child, nodeKind, entry.Code || nodeKind == "codeBlock")); }
+                }
             }
             return result;
         }
         catch (JsonException) { return null; }
+        catch (System.IO.InvalidDataException) { return null; }
+        catch (InvalidOperationException) { return null; }
+    }
+
+    private static bool ExactFields(JsonElement value, string first, string? second = null)
+    {
+        if (value.ValueKind != JsonValueKind.Object) { return false; }
+        int found = 0;
+        foreach (JsonProperty property in value.EnumerateObject())
+        {
+            int bit = property.NameEquals(first) ? 1 : second is not null && property.NameEquals(second) ? 2 : 0;
+            if (bit == 0 || (found & bit) != 0) { return false; }
+            found |= bit;
+        }
+        return found == (second is null ? 1 : 3);
     }
 }
 

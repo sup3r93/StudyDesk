@@ -1,0 +1,117 @@
+{
+  "status": "Future synthetic test data only; never loaded during preparation",
+  "equationFraction": {
+    "payload": {
+      "formatVersion": 1,
+      "source": "\\frac{a}{b}",
+      "expression": {
+        "kind": "fraction",
+        "numerator": { "kind": "identifier", "value": "a" },
+        "denominator": { "kind": "identifier", "value": "b" }
+      }
+    },
+    "plain": "(a)/(b)"
+  },
+  "equationUpdate": {
+    "payload": {
+      "formatVersion": 1,
+      "source": "\\sqrt{x}",
+      "expression": {
+        "kind": "root",
+        "radicand": { "kind": "identifier", "value": "x" }
+      }
+    },
+    "plain": "sqrt(x)"
+  },
+  "drawing": {
+    "kind": "rectangle",
+    "alignment": "center",
+    "widthUm": 100000,
+    "heightUm": 60000,
+    "strokeWidthUm": 250,
+    "strokeColor": "#223344",
+    "fillColor": null,
+    "text": "R26 <literal>&\nSecond line 🧪"
+  },
+  "drawingKinds": ["rectangle", "ellipse", "triangle", "line", "arrow"],
+  "textBoxLayout": {
+    "alignment": "left",
+    "widthUm": 100000,
+    "minHeightUm": 30000,
+    "strokeWidthUm": 250,
+    "strokeColor": "#223344",
+    "fillColor": null,
+    "paddingUm": 3000
+  },
+  "pageGeometry": {
+    "widthUm": 210000,
+    "heightUm": 297000,
+    "marginTopUm": 20000,
+    "marginRightUm": 20000,
+    "marginBottomUm": 20000,
+    "marginLeftUm": 20000
+  },
+  "ordinaryBodyLiterals": [
+    "R26 body one",
+    "R26 body two",
+    "R26 body three",
+    "R26 body four",
+    "R26 body five",
+    "R26 body six",
+    "R26 body seven",
+    "R26 body eight",
+    "R26 body nine"
+  ],
+  "invalidRawInputs": [
+    {
+      "tool": "equation",
+      "fields": { "source": "\\frac{a}{" },
+      "reason": "Incomplete grammar"
+    },
+    {
+      "tool": "drawing",
+      "fields": { "widthUm": " 100" },
+      "reason": "No trimming"
+    },
+    {
+      "tool": "drawing",
+      "fields": { "widthUm": "10.0000" },
+      "reason": "More than three decimal places"
+    },
+    {
+      "tool": "drawing",
+      "fields": { "widthUm": "10,5" },
+      "reason": "This rich-object form deliberately accepts a decimal point only"
+    },
+    {
+      "tool": "drawing",
+      "fields": { "widthUm": "9.999" },
+      "reason": "Below physical minimum"
+    },
+    {
+      "tool": "drawing",
+      "fields": { "widthUm": "300.001" },
+      "reason": "Above physical maximum"
+    },
+    {
+      "tool": "drawing",
+      "fields": { "strokeWidthUm": "5.001" },
+      "reason": "Stroke above maximum"
+    },
+    {
+      "tool": "drawing",
+      "fields": { "strokeColor": "url(https://example.invalid/r26)" },
+      "reason": "Literal color field must refuse a URL"
+    },
+    {
+      "tool": "drawing",
+      "fields": { "kind": "line", "strokeWidthUm": "0" },
+      "reason": "Invisible line is forbidden"
+    },
+    {
+      "tool": "textBox",
+      "fields": { "widthUm": "10", "minHeightUm": "10", "paddingUm": "10" },
+      "reason": "Residual ordinary-content area is too small"
+    }
+  ]
+}

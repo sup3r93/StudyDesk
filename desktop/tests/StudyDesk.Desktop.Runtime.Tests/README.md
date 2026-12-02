@@ -253,3 +253,68 @@ percorsi. Un listener passivo della sola fixture osserva il tasto CEF e viene po
 attiva comandi alternativi né cambia focus. La raccolta dura al massimo due secondi soltanto dopo un
 errore e non sostituisce eccezione o stadio originali. Restano obbligatorie tutte le assertion di
 navigazione e scroll.
+
+## Rich-object runtime qualification
+
+This workflow adds mandatory rich-object CEF qualification to the existing popup regression. It
+requires the format-3 renderer and consistent localized Insert/Update names. It is not suitable for
+a format-2-only bundle. All previous positive-path assertions and the separate expected
+registration-failure path remain present. Local preparation permits compilation and parsing only; no
+local Host, Window, CEF, browser, simulated DOM or desktop input is authorized.
+
+`RichRuntimeWorkflow.cs` orchestrates the embedded `rich-runtime-fixture.js`,
+`rich-runtime-actions.js` and `fixtures.json`. Synthetic notes use the normal navigation save
+barrier, explicit native edit loading, `SaveCurrentAsync` with CAS, durable SQLite reads and fresh
+native editor sessions. CEF keyboard and mouse events are future runner input only. Mouse
+coordinates are checked against the actual view rectangle, CSS viewport and DPI before dispatch;
+successful object selection must be observed before Edit. There is no product debug API or fallback
+click/focus path.
+
+The eleven required flags cover popup geometry/focus, localized names, invalid raw values,
+nonmutating preview, equations, five drawing kinds, expanding text-box bodies, selection semantics,
+readonly/context cancellation, native save/fresh-session reload, and detached node-view lifetime.
+The main workflow additionally requires all three rich records to survive a new SQLite connection
+after native close, and requires disposal with an open rich-object preview. An unavailable scenario
+fails its stage instead of being skipped. Insert/update names compare visible text, title and
+accessible name in Italian and English, including new → edit → new. Invalid values, preview, locale,
+Escape and context-only actions require unchanged snapshots and IPC/save counters. Successful
+insert/update requires one retained change and one real Undo restoring the prior document.
+
+The complete workflow has a 240-second deadline, with a separate 120-second rich workflow bound,
+five-second observations/native operations and a two-second failure-only diagnostic sample. Cleanup
+restores locale, native mode/context, viewport and the previous autosave state independently; the
+first scenario exception takes precedence over cleanup failure. Diagnostics contain booleans,
+numbers and fixed stages only, never document text, identifiers, paths or query values.
+
+`richProcessRestartExecuted` remains explicitly `false`. Native fresh-session reload and post-close
+SQLite reopening do not prove a complete CEF process restart. A separate remote restart gate is
+still required. Rendering, input, IPC, Undo and persistence assertions are pending real CI
+execution; parsing or compilation is not a passing runtime qualification, accessibility
+certification or proof of Word/print equivalence. The new project resources use checkout-relative
+paths and inherit the checkout's central package/build properties and real editor configuration.
+
+### Italiano
+
+Il collaudo aggiunge la qualifica CEF obbligatoria degli oggetti ricchi alle regressioni popup.
+Richiede il renderer del formato 3 e nomi Inserisci/Aggiorna coerenti; non è destinato a un bundle
+limitato al formato 2. Le assertion precedenti e il caso separato di registrazione rifiutata restano
+presenti. Qui sono consentiti soltanto compilazione e parsing, senza avviare Host, Window, CEF,
+browser, DOM simulato o input desktop.
+
+Le note sintetiche attraversano barriera di navigazione, apertura nativa in modifica, salvataggio
+CAS, lettura SQLite persistente e nuova sessione editor. I futuri eventi CEF controllano coordinate,
+viewport e DPI, e osservano la selezione effettiva prima di Modifica. Gli undici flag richiedono
+popup/focus, nomi IT/EN nuovi → modifica → nuovi, valori invalidi conservati, anteprima inerte,
+equazioni, cinque forme, corpo espandibile delle caselle, semantica della selezione, readonly/cambio
+contesto, salvataggio/ricaricamento e ciclo di vita delle viste. Sono inoltre obbligatori riapertura
+SQLite dopo la chiusura e disposal con anteprima aperta. Nessuno scenario viene saltato. Le azioni
+inerti mantengono snapshot e contatori IPC/salvataggi; inserimento e modifica richiedono una sola
+modifica ricevuta e un Undo reale.
+
+Il limite complessivo è 240 secondi, di cui al massimo 120 per il flusso ricco, cinque per singola
+osservazione/operazione e due per diagnostica d'errore. Il ripristino tenta separatamente lingua,
+contesto/modalità, dimensioni e stato precedente dell'autosalvataggio; conserva la prima eccezione.
+La diagnostica contiene solo booleani, numeri e stadi fissi. `richProcessRestartExecuted=false`
+dichiara il gate esterno ancora aperto: ricaricamento nativo e riapertura SQLite non equivalgono a
+riavvio completo del processo CEF. Tutte le prove runtime attendono il runner remoto; parsing e
+compilazione non qualificano resa grafica, accessibilità o equivalenza Word/stampa.

@@ -7,6 +7,18 @@ internal sealed class ExportLabels(string language)
 {
     private static readonly FrozenDictionary<string, string> Italian = new Dictionary<string, string>(StringComparer.Ordinal)
     {
+        ["equation"] = "Equazione",
+        ["equationSource"] = "Sorgente originale",
+        ["equationText"] = "Testo completo",
+        ["textBox"] = "Casella di testo",
+        ["rectangle"] = "Rettangolo",
+        ["ellipse"] = "Ellisse",
+        ["triangle"] = "Triangolo",
+        ["line"] = "Linea",
+        ["arrow"] = "Freccia",
+        ["equationSimplified"] = "La resa dell’equazione può differire. Il sorgente e il testo completi sono riportati di seguito.",
+        ["drawingSimplified"] = "La disposizione della forma è semplificata; il testo completo è conservato.",
+        ["textBoxSimplified"] = "La cornice della casella è semplificata; tutto il contenuto è conservato nel flusso.",
         ["sources"] = "Fonti",
         ["progress"] = "Progresso di studio",
         ["status"] = "Stato",
@@ -65,6 +77,18 @@ internal sealed class ExportLabels(string language)
     }.ToFrozenDictionary(StringComparer.Ordinal);
     private static readonly FrozenDictionary<string, string> English = new Dictionary<string, string>(StringComparer.Ordinal)
     {
+        ["equation"] = "Equation",
+        ["equationSource"] = "Original source",
+        ["equationText"] = "Complete text",
+        ["textBox"] = "Text box",
+        ["rectangle"] = "Rectangle",
+        ["ellipse"] = "Ellipse",
+        ["triangle"] = "Triangle",
+        ["line"] = "Line",
+        ["arrow"] = "Arrow",
+        ["equationSimplified"] = "Equation appearance may differ. The complete source and text follow below.",
+        ["drawingSimplified"] = "The shape layout is simplified; its complete text is retained.",
+        ["textBoxSimplified"] = "The text-box frame is simplified; all content is retained in the flow.",
         ["sources"] = "Sources",
         ["progress"] = "Study progress",
         ["status"] = "Status",

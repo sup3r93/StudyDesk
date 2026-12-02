@@ -23,7 +23,9 @@ Insert offers a keyboard table grid/custom dimensions, literal symbols, date tex
 editable covers. Layout offers18 paper presets, custom sizes and four independent margins. Applying
 a different physical geometry opts the note into document format2; synchronization requires an
 updated data server advertising `rich-document-layout-v2`. Local changes remain available if it is
-missing. See the [complete feature program](../docs/EDITOR_FEATURE_PROGRAM.md) for unfinished work.
+missing. The rich-document candidate below adds explicit format 3, without automatically upgrading
+existing notes. See the [complete feature program](../docs/EDITOR_FEATURE_PROGRAM.md) for unfinished
+work.
 
 The default appearance is slate dark with mint accents. Choose **Dark**, **Light** or **System** in
 the top bar; the preference is local and does not modify note contents. The language selector
@@ -50,6 +52,40 @@ opening the case menu does not resize the paper viewport. Table, cover, symbols,
 find/replace and custom physical page settings now use bounded nonmodal floating forms.
 Escape/outside dismissal retains the document selection; validation refusals retain typed values.
 Targeted live popup qualification remains open.
+
+## Rich-document candidate: equations, drawings and text boxes
+
+This private candidate is prepared for review and a possible preview.19, not a published or fully
+qualified release. In editing mode, Insert adds **Equation**, **Drawing**, **Text box** and **Edit
+selected object**, with original icons and bounded popups. Previewing/canceling keeps the note
+unchanged. Invalid/stale input remains available for correction; only a retained change closes the
+form as successful. Insert/Update text, title and accessible name follow mode and language; real
+assistive behavior still needs its Runtime check.
+
+Equations use a limited inert grammar: arithmetic/comparisons, grouping, fractions, roots, scripts,
+supported symbols, factorial and one-argument sin/cos/tan/log/ln/exp. There is no evaluation,
+implicit multiplication, arbitrary command or full LaTeX/Word compatibility. The view generates
+controlled MathML with readable text fallback. Drawings offer rectangle, ellipse, triangle, line and
+arrow in flow; their complete text stays in a caption. They are not imported SVG, floating shapes or
+text-wrapping layout. A text box grows with its body; editing dimensions/appearance preserves that
+body. For a new box, place the caret without selecting text. Equation/drawing insert can replace
+ordinary selected text; inserting beside a selected object adds after it.
+
+The first retained rich insertion explicitly upgrades to format 3 with all six page-layout fields
+and one Undo step. Preview, invalid input, opening, language and zoom never migrate notes. Changing
+geometry keeps a format-3 note in version 3. Older clients preserve unsupported raw data rather than
+silently simplifying it; use a compatible client to edit it. Limits: raw 1 MiB, document depth 48
+and, only for format 3, 10,000 document nodes plus equation AST occurrences. Each formula allows
+2,048 UTF-8 source bytes, 256 AST nodes and depth 12; drawing text allows 2,000 Unicode scalars.
+
+Native library search and the internal-link graph understand supported rich content. Editor
+Find/Replace still addresses ordinary text, not equation/drawing payload attributes. Host/Runtime
+compile passes with zero warnings/errors; earlier 696 selected xUnit and 194 distinct Node results
+are separate evidence, not a new whole-candidate run. Eleven required rich Runtime flags await
+isolated Windows CI in draft PR #6. The green previous .18 CI contains no rich objects. Word,
+print/PDF, high-DPI, screen readers and true process restart remain open. Sections, headers/footers,
+page fields and the remaining Word-reference program are not implemented by this increment. No new
+dependency, server deployment, profile activation or installation occurs.
 
 ## Implemented foundation
 
@@ -209,26 +245,32 @@ disabled for the native synchronization transport. Development HTTP additionally
 `STUDYDESK_DESKTOP_ALLOW_INSECURE_LOOPBACK=true` and a literal loopback origin such as
 `http://127.0.0.1:5091`; DNS names including `localhost` are not accepted for that exception.
 
+Format 2 requires `rich-document-layout-v2`; format 3 requires both that capability and
+`rich-document-objects-v3`. The current saved page is checked before pending work is frozen; every
+other queued intent is checked before its own POST and remains intact/unacknowledged on refusal.
+Bounded raw witnesses validate lifecycle receipts and complete snapshots before atomic import/ack.
+This does not upgrade an existing data server or automatically migrate notes/profiles.
+
 ## Current boundaries
 
 The native editor accepts documents up to 1 MiB and embedded PNG/JPEG images up to 256 KiB each; the
 same checks cover saved or synchronized documents before loading. Native image selection reads at
 most 256 KiB plus one sentinel byte and validates the PNG/JPEG signature before passing only a data
 URL to the renderer; image requests are restricted to the current editing page/session. Remote
-images, SVG and active document embeds are not accepted in this foundation. Editor resources come
-exclusively from the installed bundle and cannot fetch external network resources. Native factory
-registration must succeed before the packaged address is loaded; local requests also disable the
-ordinary network loader and always receive a file/error response. Bridge envelopes are limited to 2
-MiB of UTF-8 before event creation and checked again by the subscriber; document limits remain
-stricter.
+images, user-supplied SVG and active document embeds are not accepted. The candidate drawings
+generate their own controlled SVG from validated inert data. Editor resources come exclusively from
+the installed bundle and cannot fetch external network resources. Native factory registration must
+succeed before the packaged address is loaded; local requests also disable the ordinary network
+loader and always receive a file/error response. Bridge envelopes are limited to 2 MiB of UTF-8
+before event creation and checked again by the subscriber; document limits remain stricter.
 
-PDF, structured JSON, Markdown and standalone HTML exports are implemented. DOCX import/export,
-attachments/media tabs, custom print settings, free drawings/charts, formulas, further study blocks,
-clinical scales, shared spaces, Windows Hello, a signed installer and the migration of existing
-Studiario data remain separate work. This milestone does not retire or alter the existing Studiario
-deployment. SQLite revision history exists in the storage layer; a user-facing recovery browser is
-not yet included. A local replica and synchronization are not substitutes for independently verified
-backups.
+PDF, structured JSON, Markdown, standalone HTML and DOCX exports are implemented. The candidate adds
+the bounded equations/drawings/text boxes above, not free drawing/charting, sections,
+headers/footers or a complete Word feature set. DOCX import, attachments/media tabs, richer print
+controls, further study blocks, clinical scales, shared spaces, Windows Hello, a signed installer
+and Studiario migration remain separate work. Studiario is not retired or altered. The local
+revision browser below is read-only and has no restore/apply command. A local replica and
+synchronization are not substitutes for independently verified backups.
 
 ## Open-source components
 
@@ -350,6 +392,12 @@ Links remain readable inert text. The combined XML and ZIP each have an 8 MiB li
 review discloses these differences; rendering, pagination and assistive technologies in
 Word/LibreOffice remain unqualified. See the
 [export component contract](src/StudyDesk.Desktop.Core/Export/README.md).
+
+For format-3 equations, Markdown retains readable text, HTML generates controlled MathML with text
+fallback, and DOCX writes structural OMML plus readable text/source. DOCX drawings retain labelled
+full text rather than an editable Word shape; text boxes preserve their body with a frame/layout
+simplification warning. Review every warning before creating the new file. These outputs do not
+promise identical geometry, round-trip Word editing or print fidelity.
 
 ## Concurrent text edits and draft copies
 

@@ -20,3 +20,17 @@ desktop/src/StudyDesk.Desktop/ThirdParty/
 
 # WPF markup compilation creates transient projects beside the source project.
 *_wpftmp.csproj
+
+# Preserve byte-identical shared raw validation inputs; exclude only these exact files.
+/desktop/editor/tests/fixtures/aggregate-exact.json
+/desktop/editor/tests/fixtures/aggregate-over.json
+/desktop/editor/tests/fixtures/legacy-many.json
+/desktop/tests/StudyDesk.Desktop.Core.Tests/Export/Fixtures/ObjectAggregate/aggregate-exact.json
+/desktop/tests/StudyDesk.Desktop.Core.Tests/Export/Fixtures/ObjectAggregate/aggregate-over.json
+/desktop/tests/StudyDesk.Desktop.Core.Tests/Export/Fixtures/ObjectAggregate/legacy-many.json
+/desktop/tests/StudyDesk.Desktop.Core.Tests/Graph/Fixtures/GraphProjection/aggregate-exact.json
+/desktop/tests/StudyDesk.Desktop.Core.Tests/Graph/Fixtures/GraphProjection/aggregate-over.json
+/desktop/tests/StudyDesk.Desktop.Core.Tests/Graph/Fixtures/GraphProjection/legacy-many.json
+/desktop/tests/StudyDesk.Desktop.Ui.Tests/FormatThree/Fixtures/DocumentAggregate/aggregate-exact.json
+/desktop/tests/StudyDesk.Desktop.Ui.Tests/FormatThree/Fixtures/DocumentAggregate/aggregate-over.json
+/desktop/tests/StudyDesk.Desktop.Ui.Tests/FormatThree/Fixtures/DocumentAggregate/legacy-many.json

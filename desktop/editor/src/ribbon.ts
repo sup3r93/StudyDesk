@@ -5,6 +5,14 @@ import { PageLayoutTools } from './ribbon-page-layout';
 import { RibbonTextTools } from './ribbon-text-panel';
 import { RibbonPopover } from './ribbon-popover';
 import { scrollFindSelection } from './ribbon-search-scroll';
+import { RichObjectTools } from './ribbon-rich-objects';
+import type { RichObjectTool } from './ribbon-rich-objects';
+import {
+  insertRichEquation,
+  insertRichDrawing,
+  insertRichTextBox,
+  selectedRichObject,
+} from './rich-object-commands';
 import { applyPageLayout, getDocumentPageLayout, pageLayoutPresets } from './document-page-layout';
 import type { DocumentPageLayout } from './document-page-layout';
 import { resizeRibbonFont } from './ribbon-command-tools';
@@ -69,6 +77,7 @@ export class EditorRibbon {
   private readonly insertTools: RibbonInsertTools;
   private readonly pageLayoutTools: PageLayoutTools;
   private readonly pageLayoutButton: HTMLButtonElement;
+  private readonly richTools: RichObjectTools;
   private readonly textTools: RibbonTextTools;
   private readonly textToolsButton: HTMLButtonElement;
 
@@ -396,6 +405,31 @@ export class EditorRibbon {
     );
     dateButton.setAttribute('aria-expanded', 'false');
     dateButton.setAttribute('aria-controls', 'ribbon-insert-date');
+    const equationButton = this.button(symbols, 'editor.equation.label', undefined, () =>
+      this.openRichTool('equation', equationButton),
+    );
+    const drawingButton = this.button(media, 'editor.richObject.drawing', undefined, () =>
+      this.openRichTool('drawing', drawingButton),
+    );
+    const textBoxButton = this.button(blocks, 'editor.textBox.label', undefined, () =>
+      this.openRichTool('textBox', textBoxButton),
+    );
+    const editObjectButton = this.button(
+      blocks,
+      'editor.richObject.editSelected',
+      undefined,
+      () => {
+        const selected = selectedRichObject(editor);
+        if (selected) this.openRichTool(selected.type, editObjectButton, selected.payload);
+      },
+      undefined,
+      () => selectedRichObject(editor) !== null,
+    );
+    for (const button of [equationButton, drawingButton, textBoxButton, editObjectButton]) {
+      button.setAttribute('aria-expanded', 'false');
+      button.setAttribute('aria-controls', 'ribbon-rich-objects');
+      button.setAttribute('aria-haspopup', 'dialog');
+    }
     const tableRows = this.group(tablePanel, 'editor.group.tableRows', 'table-rows');
     const tableColumns = this.group(tablePanel, 'editor.group.tableColumns', 'table-columns');
     const tableStructure = this.group(tablePanel, 'editor.group.tableStructure', 'table-structure');
@@ -621,8 +655,18 @@ export class EditorRibbon {
     this.insertTools = new RibbonInsertTools(root, editor, translate);
     this.pageLayoutTools = new PageLayoutTools(root, editor, translate);
     this.textTools = new RibbonTextTools(root, editor, translate);
+    this.richTools = new RichObjectTools(root, editor, translate, {
+      equation: (payload, replaceSelected) => insertRichEquation(editor, payload, replaceSelected),
+      drawing: (payload, replaceSelected) => insertRichDrawing(editor, payload, replaceSelected),
+      textBox: (payload, replaceSelected) => insertRichTextBox(editor, payload, replaceSelected),
+    });
     root.addEventListener('keydown', (event) => {
       if (event.key === 'Escape' && !event.isComposing) {
+        if (this.richTools.isOpen) {
+          this.richTools.close(true);
+          event.preventDefault();
+          return;
+        }
         if (this.textTools.isOpen) {
           this.textTools.close(true);
           event.preventDefault();
@@ -671,6 +715,7 @@ export class EditorRibbon {
   resetContext(): void {
     this.cancelPendingFind();
     this.pageLayoutTools.close(false);
+    this.richTools.close(false);
     this.textTools.close(false);
     this.insertTools.close(false);
     this.findPopover.close(false);
@@ -688,6 +733,7 @@ export class EditorRibbon {
     this.root.hidden = !this.editor.isEditable;
     if (!this.editor.isEditable) {
       this.cancelPendingFind();
+      this.richTools.close(false);
       this.textTools.close(false);
       this.insertTools.close(false);
       this.pageLayoutTools.close(false);
@@ -750,6 +796,7 @@ export class EditorRibbon {
     if (this.findPopover.isOpen) this.updateMatches();
     this.findPopover.refresh();
     this.linkPopover.refresh();
+    this.richTools.refresh();
   }
 
   /** Translate control labels without resetting typed searches, selections or document content. */
@@ -770,6 +817,7 @@ export class EditorRibbon {
     this.insertTools.refreshLanguage();
     this.pageLayoutTools.refreshLanguage();
     this.textTools.refreshLanguage();
+    this.richTools.refreshLanguage();
     this.refresh();
   }
 
@@ -778,6 +826,7 @@ export class EditorRibbon {
     if (!this.tabs[index] || this.tabs[index]!.hidden) index = 0;
     if (index !== this.selectedTab) {
       this.cancelPendingFind();
+      this.richTools.close(false);
       this.textTools.close(false);
       this.insertTools.close(false);
       this.pageLayoutTools.close(false);
@@ -979,7 +1028,10 @@ export class EditorRibbon {
   }
   /** Persist a validated physical print setting in the same undoable transaction as other document edits. */
   private setDocument(key: string, value: string | number): void {
-    if (this.editor.state.doc.attrs.documentFormatVersion === 2) {
+    if (
+      this.editor.state.doc.attrs.documentFormatVersion === 2 ||
+      this.editor.state.doc.attrs.documentFormatVersion === 3
+    ) {
       const current = getDocumentPageLayout(this.editor.state.doc.attrs);
       let next = { ...current };
       if (key === 'pageFormat') {
@@ -1026,8 +1078,20 @@ export class EditorRibbon {
     if (resizeRibbonFont(this.editor, direction)) this.editor.commands.focus();
   }
 
+  /** Open a validated new object or the actual selected compatible target, without an editor focus command. */
+  private openRichTool(tool: RichObjectTool, trigger: HTMLButtonElement, initial?: unknown): void {
+    this.cancelPendingFind();
+    this.findPopover.close(false);
+    this.linkPopover.close(false);
+    this.textTools.close(false);
+    this.insertTools.close(false);
+    this.pageLayoutTools.close(false);
+    this.richTools.open(tool, trigger, initial);
+  }
+
   /** Keep a visual-only format snapshot in memory; no system clipboard or note identity is copied. */
   private openTextTools(last = false): void {
+    this.richTools.close(false);
     this.cancelPendingFind();
     this.findPopover.close(false);
     this.linkPopover.close(false);
@@ -1041,6 +1105,7 @@ export class EditorRibbon {
     this.cancelPendingFind();
     this.findPopover.close(false);
     this.linkPopover.close(false);
+    this.richTools.close(false);
     this.textTools.close(false);
     this.insertTools.close(false);
     this.pageLayoutTools.open(this.pageLayoutButton, proposedLayout, rejected);
@@ -1054,6 +1119,7 @@ export class EditorRibbon {
     this.cancelPendingFind();
     this.findPopover.close(false);
     this.linkPopover.close(false);
+    this.richTools.close(false);
     this.textTools.close(false);
     this.pageLayoutTools.close(false);
     this.insertTools.open(tool, trigger);
@@ -1066,6 +1132,7 @@ export class EditorRibbon {
       this.linkPopover.close(true);
       return;
     }
+    this.richTools.close(false);
     this.textTools.close(false);
     this.insertTools.close(false);
     this.pageLayoutTools.close(false);
@@ -1085,6 +1152,7 @@ export class EditorRibbon {
   /** Expose the anchor first; pending toolbar scroll events precede the next animation frame. */
   private openFind(replace = false): void {
     this.cancelPendingFind();
+    this.richTools.close(false);
     this.textTools.close(false);
     this.insertTools.close(false);
     this.pageLayoutTools.close(false);

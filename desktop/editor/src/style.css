@@ -1336,3 +1336,132 @@ input[type='color'] {
     display: none !important;
   }
 }
+
+/* Private format-3 integration: controlled objects remain ordinary flow content on white paper. */
+.tiptap .rich-object-view {
+  color: #223340;
+  color-scheme: light;
+  margin-block: 12px;
+  min-width: 0;
+  max-width: 100%;
+}
+.tiptap .rich-equation,
+.tiptap .rich-drawing {
+  break-inside: avoid;
+}
+.tiptap .rich-object-caption {
+  margin-block: 8px 0;
+  overflow-wrap: anywhere;
+}
+.tiptap .rich-object-label {
+  font-size: 10pt;
+  font-weight: 600;
+}
+.tiptap .rich-equation-plain {
+  margin-top: 6px;
+  font-size: 10pt;
+}
+.tiptap .rich-drawing-text {
+  margin-block: 6px 0;
+}
+.tiptap .rich-text-box {
+  break-inside: auto;
+}
+.tiptap .rich-text-box-content {
+  min-width: 0;
+}
+.tiptap .ProseMirror-selectednode > .rich-object-view,
+.tiptap .rich-object-view.ProseMirror-selectednode {
+  outline: 2px solid #3446bd;
+  outline-offset: 3px;
+}
+.ribbon-rich-objects form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.ribbon-rich-group {
+  min-width: 0;
+  margin: 0;
+  padding: 10px;
+  border: 1px solid var(--chrome-border);
+  border-radius: 6px;
+}
+.ribbon-rich-group legend {
+  padding-inline: 5px;
+}
+.ribbon-rich-field {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  margin-block: 8px;
+  min-width: 0;
+}
+.ribbon-rich-field input,
+.ribbon-rich-field textarea,
+.ribbon-rich-field select {
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+  padding: 7px;
+  color: var(--chrome-text);
+  background: var(--chrome-surface);
+  border: 1px solid var(--chrome-border);
+  border-radius: 4px;
+}
+.ribbon-rich-field input[type='checkbox'] {
+  width: auto;
+  align-self: flex-start;
+}
+.ribbon-rich-field textarea {
+  resize: vertical;
+  max-height: 240px;
+}
+.ribbon-rich-field-error {
+  color: var(--chrome-text);
+  overflow-wrap: anywhere;
+  font-size: 12px;
+}
+.ribbon-rich-field-error:empty {
+  display: none;
+}
+.ribbon-rich-preview {
+  background: white;
+  color: #223340;
+  color-scheme: light;
+  padding: 10px;
+  max-height: 340px;
+  overflow: auto;
+}
+.ribbon-rich-preview-group h3 {
+  margin-block: 12px 6px;
+  font-size: 13px;
+}
+.ribbon-rich-preview .rich-object-label {
+  display: block;
+  font-size: 12px;
+}
+.ribbon-rich-preview .rich-object-caption {
+  margin-top: 6px;
+}
+.ribbon-rich-mode {
+  color: var(--chrome-muted);
+}
+@media (max-width: 520px) {
+  .ribbon-rich-objects form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media print {
+  .tiptap .ProseMirror-selectednode > .rich-object-view,
+  .tiptap .rich-object-view.ProseMirror-selectednode {
+    outline: none;
+  }
+  .tiptap .rich-object-view,
+  .tiptap .rich-object-caption,
+  .tiptap .rich-text-box-content {
+    max-height: none;
+    overflow: visible;
+  }
+}

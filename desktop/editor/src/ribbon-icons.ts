@@ -1,5 +1,16 @@
 /** Original code-native ribbon artwork. Each icon is decorative; its control supplies the localized name. */
 const iconPaths: Readonly<Record<string, readonly string[]>> = {
+  'editor.equation.label': ['M3 12h18', 'm6 3 5 5m0-5-5 5', 'm8 16 3 5 3-5m-3 5-2 2'],
+  'editor.richObject.drawing': [
+    'M3 3h8v8H3z',
+    'M21 10a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z',
+    'm10 14 6 8H4z',
+  ],
+  'editor.textBox.label': ['M3 4h18v16H3z', 'M7 8h10m-10 4h10m-10 4h6'],
+  'editor.richObject.editSelected': [
+    'M3 8V3h5m8 0h5v5M3 16v5h5m8 0h5v-5',
+    'm8 16 1-4 8-8 3 3-8 8zM15 6l3 3',
+  ],
   'editor.undo': ['M8 5 3 10l5 5', 'M3 10h10a7 7 0 0 1 7 7v2'],
   'editor.redo': ['m16 5 5 5-5 5', 'M21 10H11a7 7 0 0 0-7 7v2'],
   'editor.style': ['m5 18 5-13 5 13', 'M7 13h6', 'M17 7h4m-4 5h3m-3 5h4'],

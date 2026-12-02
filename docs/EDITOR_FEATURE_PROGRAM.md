@@ -2,6 +2,12 @@
 
 ## English
 
+### Current rich-document candidate
+
+The private candidate includes equations, five in-flow drawings and expandable text boxes. This is
+one block of the requested program, prepared for review and a possible preview.19, not a published
+release or a complete Word-equivalent editor.
+
 On 2026-12-01 the owner requested all three groups discussed after the Word references: text,
 insertion and page layout. The ZIP contains 26 images: four Italian/dark StudyDesk .12 ribbon crops
 and 22 Word references. The four application crops confirm readable icons and separate named groups;
@@ -18,11 +24,11 @@ handling, export/print treatment and real interface qualification. Buttons alone
 | Tables                    | Existing editing/merge/split; new keyboard-operable 8×6 quick grid, explicit 1–20 rows/columns and optional header.                                                                                               | Resizing and richer table styles, text conversion and drawing; spreadsheet objects are a separate integration.                                                                                   |
 | Symbols and date          | 41 whitelisted literal Unicode symbols; shared IT/EN date formatter and ordinary editable date/date-time text.                                                                                                    | Rich symbol search and automatic updating date fields.                                                                                                                                           |
 | Cover pages               | Two original editable simple/academic covers, prepended without replacing the body.                                                                                                                               | User template catalog, removal/update identity and section-specific first-page settings.                                                                                                         |
-| Physical page             | Opt-in document format 2, 18 presets, custom dimensions and four independent margins. Legacy notes remain format 1 until a genuinely different geometry is explicitly applied.                                    | Consumer/PDF visual qualification, mirror margins/gutter and dedicated margin galleries.                                                                                                         |
+| Physical page             | Opt-in document format 2, 18 presets, custom dimensions and four independent margins. Legacy notes remain unchanged on load; different geometry opts into 2, retained rich insertion into 3.                      | Consumer/PDF visual qualification, mirror margins/gutter and dedicated margin galleries.                                                                                                         |
 | Sections and columns      | Contract analysis completed; existing explicit page break retained.                                                                                                                                               | Section model, one/two/three and asymmetric columns, section breaks and line numbering/hyphenation.                                                                                              |
 | Headers and footers       | Version/geometry foundation and preservation qualification prepared.                                                                                                                                              | Editable header/footer content, first/odd/even rules and page fields; faithful screen/PDF/DOCX output.                                                                                           |
-| Shapes and text objects   | Existing guided process/cycle/hierarchy/list diagrams.                                                                                                                                                            | Primitive shapes, arrows, text boxes, WordArt/drop caps, positioning and wrapping.                                                                                                               |
-| Equations                 | Unicode symbols, subscript and superscript are available.                                                                                                                                                         | Inert typed equation model/editor, fractions/roots/scripts, rendering and export. Symbols alone are not an equation editor.                                                                      |
+| Shapes and text objects   | Existing guided diagrams plus candidate rectangle/ellipse/triangle/line/arrow, complete captions and expandable text boxes.                                                                                       | Live object qualification, free positioning/wrapping, WordArt/drop caps and richer galleries.                                                                                                    |
+| Equations                 | Candidate closed typed grammar, controlled MathML with readable fallback and structural DOCX OMML; no evaluation.                                                                                                 | Real CEF/Word/print/accessibility qualification, richer syntax and consumer fidelity; no full LaTeX/Word claim.                                                                                  |
 | Images and media          | Existing validated local PNG/JPEG insertion.                                                                                                                                                                      | Image sizing/cropping/layout, local icon/illustration galleries, charts and any remote-media integration.                                                                                        |
 | Navigation and references | Existing internal note links, source metadata and heading outline.                                                                                                                                                | In-document bookmarks, cross references, comments, generated contents/index and command search.                                                                                                  |
 | View                      | Existing read/edit modes, fit width, explicit zoom and heading outline.                                                                                                                                           | Rulers/grid, focus/continuous/web views, multiple pages, split/multiple windows and synchronized scroll.                                                                                         |
@@ -53,7 +59,60 @@ separate from structural tests. Native Chromium print-margin support is document
 [Chrome for Developers](https://developer.chrome.com/blog/print-margins); that documentation does
 not substitute for testing the packaged application.
 
+### Explicit rich-object format 3
+
+Format 3 requires the same closed six-field layout as format 2. A retained rich insertion promotes
+content and version atomically in one Undo step; opening, locale/zoom, previews, rejected input and
+no-op do not promote. Geometry edits retain version 3. Formats 1/2 reject rich nodes without
+dropping unsupported raw content or silently normalizing it.
+
+The inert grammar includes letters/numbers, arithmetic/comparisons, grouping, fractions, roots,
+scripts, selected Greek/sum/integral symbols, postfix factorial and one-argument
+sin/cos/tan/log/ln/exp. It has no implicit multiplication, evaluation, arbitrary calls, HTML, URL,
+MathML or SVG stored from the user. Source and typed AST are validated together; the view generates
+controlled MathML and plain-text fallback. This is not a complete LaTeX or Word equation language.
+
+Rectangle, ellipse, triangle, line and arrow are original controlled SVG generated from validated
+geometry/colors, in flow with complete captions. Text boxes keep ordinary structured content, may
+contain equations/drawings and expand with the body; updating dimensions/appearance preserves all
+children. Nested boxes, guided diagrams, question/answer and page breaks inside them are rejected.
+No arbitrary SVG import, floating placement or surrounding text wrap is added. Insert/Update use one
+localized key for text, title and accessible name; the actual DOM check remains a Runtime gate.
+
+Strict raw UTF-8 is limited to 1 MiB. Only format 3 adds the aggregate 10,000 bound: document nodes
+plus every equation AST occurrence. Document depth is 48; each equation allows 2,048 UTF-8 source
+bytes, 256 AST nodes and depth 12. Drawing text allows 2,000 Unicode scalars. No new aggregate
+rejection is imposed on supported format-1/2 legacy documents.
+
+Format-3 synchronization requires both `rich-document-layout-v2` and `rich-document-objects-v3`.
+Bounded raw witnesses cover lifecycle writes/receipts and snapshots before atomic import/ack. Only
+the current saved page is checked before pending operations freeze; other queued intents are checked
+before their POST and remain intact/unacknowledged if refused. No server is deployed, profile
+activated or existing note automatically migrated. Native library search and the internal-link graph
+interpret supported rich content; editor Find/Replace still does not select or replace
+equation/drawing payload attributes.
+
+Markdown retains textual meaning, HTML generates controlled MathML with readable fallback and
+shapes, and DOCX writes structured OMML plus text/source for equations. DOCX drawings become
+labelled full text, while text boxes keep their body with frame/layout warnings. Native JSON remains
+the full-fidelity representation. Word/LibreOffice, pagination, print/PDF and assistive-technology
+output are not qualified by XML/model tests.
+
+Earlier inputs have 696 selected xUnit and 194 distinct Node cases, reported separately. New
+Host/Runtime compilation succeeds with zero warnings/errors; no local Runtime is run. Daybreak
+composition report `01a23730-befd-7560-bc2d-79b2305f99a9` has no concrete finding in its scope.
+Eleven required rich Runtime flags await isolated Windows CI in draft PR #6. Previous .18 `2141ee0`
+CI `46896954760` is green but contains no rich objects. True process restart, DOM/paste/focus,
+high-DPI and live assistive-technology checks remain open, along with every unimplemented matrix
+item.
+
 ## Italiano
+
+### Candidata ricca attuale
+
+La candidata privata comprende equazioni, cinque forme nel flusso e caselle espandibili: è un blocco
+del programma da rivedere per una possibile preview.19, non un rilascio o un equivalente Word
+completo.
 
 Il 01/12/2026 il proprietario ha richiesto tutti e tre i gruppi discussi dopo i riferimenti Word:
 testo, inserimento e impaginazione. Lo ZIP contiene 26 immagini: quattro ritagli della barra
@@ -71,11 +130,11 @@ export/stampa e verifica reale dell'interfaccia; la sola presenza del pulsante n
 | Tabelle                      | Modifica/unisci/dividi esistenti; nuova griglia rapida 8×6 da tastiera, 1–20 righe/colonne e intestazione facoltativa.                                                                                                                      | Ridimensionamento, stili, conversione testo e disegno; oggetti foglio di calcolo come integrazione separata.                                      |
 | Simboli e data               | 41 simboli Unicode letterali; formatter IT/EN condiviso e data/data-ora come testo modificabile.                                                                                                                                            | Ricerca simboli e campi data automatici.                                                                                                          |
 | Frontespizi                  | Due modelli originali modificabili, essenziale/universitario, inseriti senza sostituire il corpo.                                                                                                                                           | Catalogo personale, identità per rimozione/aggiornamento e impostazioni prima pagina per sezione.                                                 |
-| Foglio fisico                | Formato documento 2 attivato esplicitamente, 18 formati, misure custom e quattro margini indipendenti. Le note 1 restano tali finché non viene applicata una geometria diversa.                                                             | Verifica visiva PDF/consumer, margini speculari/rilegatura e gallerie margini.                                                                    |
+| Foglio fisico                | Formato documento 2 attivato esplicitamente, 18 formati, misure custom e quattro margini indipendenti. Nessun cambio al caricamento: geometria diversa attiva 2, inserimento ricco trattenuto attiva 3.                                     | Verifica visiva PDF/consumer, margini speculari/rilegatura e gallerie margini.                                                                    |
 | Sezioni e colonne            | Analisi contratti completata; interruzione pagina esplicita esistente.                                                                                                                                                                      | Modello sezioni, colonne anche asimmetriche, interruzioni sezione, numeri di riga e sillabazione.                                                 |
 | Intestazioni e piè di pagina | Fondazione geometria/versione e qualifica della conservazione preparate.                                                                                                                                                                    | Contenuti editabili, regole prima/pari/dispari e campi pagina, resa schermo/PDF/DOCX.                                                             |
-| Forme e oggetti testo        | Diagrammi guidati processo/ciclo/gerarchia/elenco esistenti.                                                                                                                                                                                | Primitive, frecce, caselle di testo, WordArt/capolettera, posizionamento e avvolgimento.                                                          |
-| Equazioni                    | Simboli, apice e pedice disponibili.                                                                                                                                                                                                        | Modello/editor equazioni inerte, frazioni/radici/script, rendering ed export. I simboli non sostituiscono un editor di equazioni.                 |
+| Forme e oggetti testo        | Diagrammi guidati esistenti e candidata con rettangolo/ellisse/triangolo/linea/freccia, didascalie complete e caselle espandibili.                                                                                                          | Qualifica reale oggetti, posizionamento/avvolgimento libero, WordArt/capolettera e gallerie più ampie.                                            |
+| Equazioni                    | Candidata con grammatica tipizzata chiusa, MathML controllato e testo di riserva, OMML strutturale DOCX; nessuna esecuzione.                                                                                                                | Qualifica CEF/Word/stampa/accessibilità, sintassi più ampia e fedeltà nel consumer; nessuna promessa LaTeX/Word completa.                         |
 | Immagini e media             | Inserimento locale PNG/JPEG validato già presente.                                                                                                                                                                                          | Misure/ritaglio/layout immagini, gallerie locali, grafici e integrazioni remote.                                                                  |
 | Navigazione e riferimenti    | Collegamenti tra appunti, metadati fonti e indice titoli esistenti.                                                                                                                                                                         | Segnalibri nel documento, riferimenti incrociati, commenti, sommario/indice generati e ricerca comandi.                                           |
 | Vista                        | Lettura/modifica, adatta larghezza, zoom e indice esistenti.                                                                                                                                                                                | Righelli/griglia, focus/vista continua/web, più pagine, split/più finestre e scroll sincrono.                                                     |
@@ -98,7 +157,52 @@ di paginazione, PDF e DOCX nel consumer. La
 [documentazione Chromium](https://developer.chrome.com/blog/print-margins) descrive i margini di
 stampa, ma non sostituisce le prove dell'applicazione inclusa nel pacchetto.
 
-## Popup qualification checkpoint / Checkpoint popup — 2026-12-02
+## Formato 3 esplicito e limiti della candidata
+
+Richiede gli stessi sei campi geometrici chiusi del 2. Inserimento trattenuto e promozione sono
+atomici in un solo Annulla; apertura, lingua/zoom, anteprime, errori e no-op non promuovono la nota.
+Una modifica geometrica in 3 conserva 3. I formati 1/2 rifiutano i nodi nuovi senza eliminare o
+normalizzare raw non supportato.
+
+Grammatica inerte per numeri/lettere, operatori/confronti, gruppi, frazioni, radici, apici/pedici,
+simboli previsti, fattoriale postfix e sin/cos/tan/log/ln/exp a un argomento. Niente moltiplicazione
+implicita, valutazione, chiamate arbitrarie o markup/URL salvato. Sorgente e AST vengono validati
+insieme; la vista genera MathML controllato e testo di riserva. Non è LaTeX o Word completo.
+
+Rettangolo, ellisse, triangolo, linea e freccia sono SVG originali generati da dati
+geometrici/colori validati, nel flusso con didascalia completa. Le caselle conservano il corpo
+strutturato, anche con equazioni/forme, e crescono; modificarne cornice e misure conserva i figli.
+Vietati caselle annidate, diagrammi guidati, domande/risposte e interruzioni pagina al loro interno.
+Nessun SVG arbitrario importato, posizionamento flottante o testo avvolto attorno alle forme. Testo,
+titolo e nome accessibile Inserisci/Aggiorna usano la stessa chiave localizzata; il DOM reale resta
+da provare.
+
+Raw UTF-8 rigoroso massimo 1 MiB; solo il 3 aggiunge il totale 10.000 tra nodi documento e
+occorrenze AST delle equazioni. Profondità documento 48; formula con sorgente 2.048 byte UTF-8, 256
+nodi AST e profondità 12. Testo forma massimo 2.000 scalari Unicode. Il limite aggregato nuovo non
+viene applicato retroattivamente alle note 1/2 supportate.
+
+Sincronizzare il 3 richiede entrambe `rich-document-layout-v2` e `rich-document-objects-v3`. Prove
+raw limitate coprono operazioni/ricevute e snapshot prima di import/conferme atomici. Solo la pagina
+corrente salvata è controllata prima di congelare la coda; gli altri intenti sono controllati prima
+del proprio POST e restano integri/non confermati in caso di rifiuto. Nessuna distribuzione server,
+attivazione profilo o migrazione automatica. Ricerca nativa e grafo interpretano il contenuto
+supportato; Trova/Sostituisci nell'editor non seleziona gli attributi delle equazioni/forme.
+
+Markdown conserva significato testuale; HTML genera MathML con testo di riserva e forme controllate;
+DOCX usa OMML strutturale più testo/sorgente per le equazioni. In DOCX le forme diventano testo
+completo etichettato e le caselle conservano il corpo con avvisi di semplificazione della cornice.
+JSON nativo resta la rappresentazione completa. Word/LibreOffice, paginazione, stampa/PDF e
+tecnologie assistive non sono qualificati dalle sole prove XML/modello.
+
+696 xUnit selezionati precedenti e 194 Node distinti restano conteggi separati. Host/Runtime della
+candidata compilano con zero avvisi/errori; nessun Runtime locale eseguito. Review statica Daybreak
+citata sopra senza rilievi nel perimetro letto. Undici flag obbligatori attendono la CI Windows
+isolata della PR #6. La CI verde .18 `2141ee0` non comprende oggetti ricchi. Restano aperti vero
+riavvio di processo, DOM/incolla/focus, alta densità, tecnologie assistive e tutte le altre voci non
+implementate della matrice.
+
+## Historical popup qualification / Qualifica popup precedente — 2026-12-02
 
 EN: Preview.16 converts every currently active expanding ribbon form into a nonmodal bounded
 floating popup. Aa keeps its accepted compact menu. Future rich-object controllers remain

@@ -15,7 +15,6 @@ public static class PageSearch
 {
     private const int MaximumQueryLength = 200;
     private const int MaximumSnippetLength = 160;
-    private const int MaximumEditorBytes = 2 * 1024 * 1024;
 
     /// <summary>Finds one case- and accent-insensitive phrase in titles, editor text and supported source fields.</summary>
     /// <remarks>
@@ -119,13 +118,13 @@ public static class PageSearch
     /// <summary>Extracts actual editor text and supported study text while skipping malformed documents and technical attributes.</summary>
     private static string ReadEditorText(string json, CancellationToken cancellationToken)
     {
-        if (string.IsNullOrEmpty(json) || Encoding.UTF8.GetByteCount(json) > MaximumEditorBytes)
+        if (string.IsNullOrEmpty(json))
         {
             return string.Empty;
         }
         try
         {
-            using JsonDocument document = JsonDocument.Parse(json, new JsonDocumentOptions { MaxDepth = 64 });
+            using JsonDocument document = DocumentProjectionReader.Open(json, cancellationToken, out bool objects);
             JsonElement root = document.RootElement;
             if (root.ValueKind != JsonValueKind.Object || !root.TryGetProperty("type", out JsonElement type)
                 || type.ValueKind != JsonValueKind.String || type.GetString() != "doc")
@@ -133,8 +132,12 @@ public static class PageSearch
                 return string.Empty;
             }
             StringBuilder text = new();
-            AppendEditorNode(root, text, cancellationToken);
+            AppendEditorNode(root, text, objects, cancellationToken);
             return MakeReadable(text.ToString(), cancellationToken);
+        }
+        catch (System.IO.InvalidDataException)
+        {
+            return string.Empty;
         }
         catch (JsonException)
         {
@@ -148,7 +151,7 @@ public static class PageSearch
     }
 
     /// <summary>Visits the editor content tree while retaining inline runs and separating visible block boundaries.</summary>
-    private static void AppendEditorNode(JsonElement node, StringBuilder text, CancellationToken cancellationToken)
+    private static void AppendEditorNode(JsonElement node, StringBuilder text, bool objects, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         if (node.ValueKind != JsonValueKind.Object || !node.TryGetProperty("type", out JsonElement nodeType)
@@ -168,7 +171,19 @@ public static class PageSearch
         }
         if (node.TryGetProperty("attrs", out JsonElement attributes) && attributes.ValueKind == JsonValueKind.Object)
         {
-            if (type == "questionAnswer")
+            if (objects && type == "equation")
+            {
+                EquationData equation = EquationDataContract.Read(attributes.GetProperty("equation"));
+                text.Append(' ').Append(equation.Source).Append(' ').Append(EquationDataContract.ToText(equation)).Append(' ');
+                cancellationToken.ThrowIfCancellationRequested();
+            }
+            else if (objects && type == "drawing")
+            {
+                DrawingData drawing = DrawingDataContract.Read(attributes.GetProperty("drawing"));
+                text.Append(' ').Append(drawing.Text).Append(' ');
+                cancellationToken.ThrowIfCancellationRequested();
+            }
+            else if (type == "questionAnswer")
             {
                 AppendStudyText(attributes, "question", 2000, text);
                 AppendStudyText(attributes, "answer", 16000, text);
@@ -191,7 +206,7 @@ public static class PageSearch
             }
             foreach (JsonElement child in children.EnumerateArray())
             {
-                AppendEditorNode(child, text, cancellationToken);
+                AppendEditorNode(child, text, objects, cancellationToken);
             }
         }
         if (type is "paragraph" or "heading" or "codeBlock" or "hardBreak" or "horizontalRule"

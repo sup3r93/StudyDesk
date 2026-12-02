@@ -60,7 +60,7 @@ public static partial class ServerApplication
             if (personalOptions.Enabled) { await personal.InitializeAsync(initial.ServerId, cancellationToken).ConfigureAwait(false); }
             ServerInfoResponse serverInfo = new(initial.ServerId, initial.Generation, 1)
             {
-                Capabilities = [StudyDataCodec.Capability, PageItemKinds.Capability, DocumentLayoutContract.Capability],
+                Capabilities = [StudyDataCodec.Capability, PageItemKinds.Capability, DocumentLayoutContract.Capability, DocumentObjectContract.Capability],
             };
             app.Use((context, next) => HandleBoundaryAsync(context, next, settings));
             MapRoutes(app, serverInfo, devices, workspace);

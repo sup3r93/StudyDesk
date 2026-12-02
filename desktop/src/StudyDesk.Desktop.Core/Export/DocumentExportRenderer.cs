@@ -51,7 +51,7 @@ internal sealed class DocumentExportRenderer(bool html, ExportLabels labels, Has
     {
         cancellationToken.ThrowIfCancellationRequested();
         JsonElement a = node.Attributes;
-        string children = node.Type is "doc" or "paragraph" or "heading" or "blockquote" or "listItem" or "taskItem" or "tableRow" or "tableCell" or "tableHeader" or "studyCallout"
+        string children = node.Type is "doc" or "paragraph" or "heading" or "blockquote" or "listItem" or "taskItem" or "tableRow" or "tableCell" or "tableHeader" or "studyCallout" or "textBox"
             ? Children(node) : string.Empty;
         switch (node.Type)
         {
@@ -104,6 +104,9 @@ internal sealed class DocumentExportRenderer(bool html, ExportLabels labels, Has
                 return html ? "<section><h2>" + E(labels["question"]) + "</h2><p class=\"plain\">" + E(question) + "</p><h2>" + E(labels["answer"])
                     + "</h2><p class=\"plain\">" + E(answer) + "</p></section>\n" : "**" + M(labels["question"]) + "**\n\n" + M(question) + "\n\n**" + M(labels["answer"]) + "**\n\n" + M(answer) + "\n\n";
             case "guidedDiagram": return Diagram(a);
+            case "equation": return Equation(node.Equation!);
+            case "drawing": return Drawing(node.Drawing!);
+            case "textBox": return TextBox(node.TextBox!, children);
             default: throw new DocumentExportException("unsupported_schema");
         }
     }
@@ -250,6 +253,86 @@ internal sealed class DocumentExportRenderer(bool html, ExportLabels labels, Has
         foreach (string edge in edges) { result.Append(html ? "<li>" + E(edge) + "</li>" : "- " + M(edge) + "\n"); }
         result.Append(html ? "</ul></section>\n" : "\n");
         return result.ToString();
+    }
+
+
+    private string Equation(EquationData value)
+    {
+        warnings.Add("equation_layout_simplified");
+        string source = EquationDataContract.ToSource(value), text = EquationDataContract.ToText(value);
+        if (!html) { return "**" + M(labels["equation"]) + "**\n\n" + M(labels["equationSimplified"]) + "\n\n" + LiteralBlock(source) + M(labels["equationText"]) + "\n\n" + LiteralBlock(text); }
+        return "<figure><p>" + E(labels["equationSimplified"]) + "</p><math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><semantics>" + MathMarkup(value.Expression)
+            + "<annotation encoding=\"text/plain\">" + LiteralHtml(source) + "</annotation></semantics></math><figcaption class=\"plain\">" + E(labels["equation"] + ": " + text)
+            + "</figcaption><p>" + E(labels["equationSource"]) + "</p><pre><code>" + LiteralHtml(source) + "</code></pre></figure>\n";
+    }
+
+    private static string MathMarkup(EquationExpression value)
+    {
+        static string Tag(string name, string body) => "<" + name + ">" + body + "</" + name + ">";
+        static string Operator(string text) => Tag("mo", E(text));
+        static string Symbol(string name) => EquationDataContract.ToText(EquationDataContract.Parse("\\" + name));
+        return value switch
+        {
+            EquationNumber n => Tag("mn", E(n.Value)),
+            EquationIdentifier n => Tag("mi", E(n.Value)),
+            EquationSymbol n => Tag("mi", E(Symbol(n.Name))),
+            EquationUnary n => Tag("mrow", Operator(n.Operator) + MathMarkup(n.Operand)),
+            EquationBinary n => Tag("mrow", MathMarkup(n.Left) + Operator(n.Operator) + MathMarkup(n.Right)),
+            EquationGroup n => Tag("mrow", Operator(n.Delimiter == "parentheses" ? "(" : "{") + MathMarkup(n.Expression) + Operator(n.Delimiter == "parentheses" ? ")" : "}")),
+            EquationFraction n => Tag("mfrac", MathMarkup(n.Numerator) + MathMarkup(n.Denominator)),
+            EquationRoot n => Tag("msqrt", MathMarkup(n.Radicand)),
+            EquationScript n when n.Subscript is not null && n.Superscript is not null => Tag("msubsup", MathMarkup(n.Base) + MathMarkup(n.Subscript) + MathMarkup(n.Superscript)),
+            EquationScript n when n.Subscript is not null => Tag("msub", MathMarkup(n.Base) + MathMarkup(n.Subscript)),
+            EquationScript n => Tag("msup", MathMarkup(n.Base) + MathMarkup(n.Superscript!)),
+            EquationFactorial n => Tag("mrow", MathMarkup(n.Operand) + Operator("!")),
+            EquationCall n => Tag("mrow", Tag("mi", E(n.Name)) + Operator("(") + MathMarkup(n.Argument) + Operator(")")),
+            _ => throw new DocumentExportException("unsupported_schema"),
+        };
+    }
+
+    private string Drawing(DrawingData value)
+    {
+        warnings.Add("drawing_layout_simplified");
+        string kind = labels[value.Kind.ToString().ToLowerInvariant()];
+        if (!html) { return "**" + M(kind) + "**\n\n" + M(labels["drawingSimplified"]) + "\n\n" + LiteralBlock(value.Text); }
+        int inset = (value.Paint.StrokeWidthUm + 1) / 2;
+        int width = value.WidthUm, height = value.HeightUm, endX = width - inset, endY = height - inset, middleX = width / 2, middleY = height / 2;
+        string paint = Paint(value.Paint);
+        string primitives = value.Kind switch
+        {
+            DrawingKind.Rectangle => "<rect x=\"" + I(inset) + "\" y=\"" + I(inset) + "\" width=\"" + I(width - 2 * inset) + "\" height=\"" + I(height - 2 * inset) + "\"" + paint + "/>",
+            DrawingKind.Ellipse => "<ellipse cx=\"" + I(inset + (width - 2 * inset) / 2) + "\" cy=\"" + I(inset + (height - 2 * inset) / 2) + "\" rx=\"" + I((width - 2 * inset) / 2) + "\" ry=\"" + I((height - 2 * inset) / 2) + "\"" + paint + "/>",
+            DrawingKind.Triangle => "<polygon points=\"" + I(middleX) + "," + I(inset) + " " + I(endX) + "," + I(endY) + " " + I(inset) + "," + I(endY) + "\"" + paint + "/>",
+            _ => Line(),
+        };
+        string css = "max-width:100%;width:" + Mm(width) + ";margin-left:" + (value.Alignment == DrawingAlignment.Left ? "0" : "auto") + ";margin-right:" + (value.Alignment == DrawingAlignment.Right ? "0" : "auto") + ";";
+        return "<figure" + Style(css) + "><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 " + I(width) + " " + I(height) + "\" width=\"" + Mm(width)
+            + "\" height=\"" + Mm(height) + "\" role=\"img\" aria-label=\"" + E(kind) + "\"" + Style("max-width:100%;height:auto;") + ">" + primitives + "</svg><figcaption class=\"plain\">" + LiteralHtml(kind + ": " + value.Text) + "</figcaption><p>" + E(labels["drawingSimplified"]) + "</p></figure>\n";
+        string Line()
+        {
+            bool arrow = value.Kind == DrawingKind.Arrow;
+            int head = System.Math.Min(15000, (width - 2 * inset) / 3), half = System.Math.Min(10000, (height - 2 * inset) / 3), shaftEnd = arrow ? endX - head : endX;
+            string line = "<line x1=\"" + I(inset) + "\" y1=\"" + I(middleY) + "\" x2=\"" + I(shaftEnd) + "\" y2=\"" + I(middleY) + "\"" + Paint(value.Paint, arrow ? "butt" : "round") + "/>";
+            return !arrow ? line : line + "<polygon points=\"" + I(endX) + "," + I(middleY) + " " + I(shaftEnd) + "," + I(middleY - half) + " " + I(shaftEnd) + "," + I(middleY + half) + "\"" + Paint(new DrawingPaint(0, value.Paint.StrokeColor, value.Paint.StrokeColor)) + "/>";
+        }
+    }
+
+    private string TextBox(TextBoxLayout value, string children)
+    {
+        warnings.Add("text_box_layout_simplified");
+        if (!html) { return "**" + M(labels["textBox"]) + "**\n\n" + M(labels["textBoxSimplified"]) + "\n\n" + children + "\n"; }
+        int padding = value.PaddingUm + value.Paint.StrokeWidthUm % 2;
+        string css = "box-sizing:border-box;max-width:100%;width:" + Mm(value.WidthUm) + ";min-height:" + Mm(value.MinHeightUm) + ";border:" + Mm(value.Paint.StrokeWidthUm) + " solid " + value.Paint.StrokeColor
+            + ";background:" + (value.Paint.FillColor ?? "transparent") + ";padding:" + Mm(padding) + ";margin-left:" + (value.Alignment == DrawingAlignment.Left ? "0" : "auto") + ";margin-right:" + (value.Alignment == DrawingAlignment.Right ? "0" : "auto") + ";";
+        return "<section" + Style(css) + "><p>" + E(labels["textBoxSimplified"]) + "</p>" + children + "</section>\n";
+    }
+    private static string LiteralHtml(string value) => E(value).Replace("\r", "&#13;", StringComparison.Ordinal);
+    private static string Mm(int value) => (value / 1000m).ToString("0.###", CultureInfo.InvariantCulture) + "mm";
+    private static string Paint(DrawingPaint value, string cap = "round") => " stroke-width=\"" + I(value.StrokeWidthUm) + "\" stroke=\"" + E(value.StrokeColor) + "\" fill=\"" + E(value.FillColor ?? "none") + "\" stroke-linecap=\"" + cap + "\" stroke-linejoin=\"round\"";
+    private static string LiteralBlock(string value)
+    {
+        string fence = new('`', System.Math.Max(3, LongestRun(value, '`') + 1));
+        return fence + "\n" + value + (value.EndsWith('\n') ? "" : "\n") + fence + "\n\n";
     }
 
     private void Metadata(ExportBuffer output, PageStudyDataDto study, DocumentExportOptions options)

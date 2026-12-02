@@ -85,9 +85,15 @@ jobs:
       - name: Build with warnings treated as errors
         run: dotnet build server/StudyDesk.Server.slnx --configuration Release --no-restore
       - name: Run server and offline synchronization tests
-        run:
-          dotnet test server/StudyDesk.Server.slnx --configuration Release --no-build --logger
-          "trx;LogFilePrefix=server"
+        run: |
+          server_test_content_root="$(mktemp -d /tmp/studydesk-server-content.XXXXXX)"
+          trap 'rmdir -- "$server_test_content_root"' EXIT
+          TMPDIR=/tmp \
+          DOTNET_ENVIRONMENT=Production \
+          ASPNETCORE_ENVIRONMENT=Production \
+          DOTNET_CONTENTROOT="$server_test_content_root" \
+          ASPNETCORE_CONTENTROOT="$server_test_content_root" \
+          dotnet test server/StudyDesk.Server.slnx --configuration Release --no-build --logger "trx;LogFilePrefix=server"
 
   desktop:
     name: Windows desktop build and tests

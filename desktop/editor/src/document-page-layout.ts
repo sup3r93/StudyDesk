@@ -98,7 +98,8 @@ export function getDocumentPageLayout(attributes: Record<string, unknown>): Docu
       marginLeftUm: marginUm,
     });
   }
-  if (attributes.documentFormatVersion !== 2) throw new Error('Unsupported document format.');
+  if (attributes.documentFormatVersion !== 2 && attributes.documentFormatVersion !== 3)
+    throw new Error('Unsupported document format.');
   return readLayout(attributes.layout);
 }
 
@@ -122,7 +123,10 @@ export function applyPageLayout(editor: Editor, layout: DocumentPageLayout): boo
   if (sameLayout(current, next)) return false;
   const before = editor.state.doc;
   const transaction = editor.state.tr
-    .setDocAttribute('documentFormatVersion', 2)
+    .setDocAttribute(
+      'documentFormatVersion',
+      editor.state.doc.attrs.documentFormatVersion === 3 ? 3 : 2,
+    )
     .setDocAttribute('layout', next)
     .setStoredMarks(editor.state.storedMarks);
   editor.view.dispatch(closeHistory(transaction).scrollIntoView());

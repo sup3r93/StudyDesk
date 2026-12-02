@@ -85,6 +85,20 @@ public sealed class DataServerClient : IDisposable
         { throw new ItemKindCompatibilityException(); }
     }
 
+    /// <summary>Validates a known raw document and checks its required capabilities without freezing or acknowledging any local operation.</summary>
+    public async Task EnsureDocumentCompatibilityAsync(string contentJson, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(contentJson);
+        cancellationToken.ThrowIfCancellationRequested();
+        int version = ReadDocumentVersion(contentJson);
+        if (version == 1) { return; }
+        ServerInfoResponse info = serverInfo ?? await GetInfoAsync(cancellationToken).ConfigureAwait(false);
+        bool layout = info.Capabilities?.Contains(DocumentLayoutContract.Capability, StringComparer.Ordinal) == true;
+        if (version == 3 && (!layout || info.Capabilities?.Contains(DocumentObjectContract.Capability, StringComparer.Ordinal) != true))
+        { throw new DocumentObjectsCompatibilityException(); }
+        if (!layout) { throw new DocumentLayoutCompatibilityException(); }
+    }
+
     /// <summary>Uploads a bounded operation batch and awaits a durable server receipt.</summary>
     public async Task<SyncPushResponse> PushAsync(SyncPushRequest body, CancellationToken cancellationToken = default)
     {
@@ -97,13 +111,10 @@ public sealed class DataServerClient : IDisposable
             hasStructuredItems |= kind != PageItemKinds.Note;
         }
         await EnsureItemKindCompatibilityAsync(hasStructuredItems, cancellationToken).ConfigureAwait(false);
-        bool hasVersionTwoLayout = body.Operations.Where(operation => IsPageOperation(operation.Kind))
-            .Any(operation => TryGetVersionTwoDocument(operation.Payload, out _));
-        if (hasVersionTwoLayout)
+        foreach (SyncOperationDto operation in body.Operations.Where(operation => IsPageOperation(operation.Kind)))
         {
-            ServerInfoResponse info = serverInfo ?? await GetInfoAsync(cancellationToken).ConfigureAwait(false);
-            if (info.Capabilities is null || !info.Capabilities.Contains(DocumentLayoutContract.Capability, StringComparer.Ordinal))
-            { throw new DocumentLayoutCompatibilityException(); }
+            string? content = ReadDocumentContent(operation.Payload);
+            if (content is not null) { await EnsureDocumentCompatibilityAsync(content, cancellationToken).ConfigureAwait(false); }
         }
         bool hasExplicitStudyData = body.Operations.Any(operation => TryGetStudyData(operation.Payload, out _));
         if (hasExplicitStudyData && serverInfo is null)
@@ -282,13 +293,13 @@ public sealed class DataServerClient : IDisposable
         }
     }
 
-    /// <summary>Requires every positive page-lifecycle receipt to retain its exact proposed version-two body, then records bounded evidence for the following snapshot.</summary>
+    /// <summary>Requires every positive page-lifecycle receipt to retain its exact proposed version-two/three body, then records bounded evidence for the following snapshot.</summary>
     private void ValidateDocumentLayoutReceipts(SyncPushRequest request, SyncPushResponse response)
     {
         List<(Guid PageId, DocumentLayoutWitness Witness)> verified = [];
         foreach (SyncOperationDto operation in request.Operations.Where(operation => IsPageOperation(operation.Kind)))
         {
-            if (!TryGetVersionTwoDocument(operation.Payload, out string? proposed)) { continue; }
+            if (!TryGetVersionedDocument(operation.Payload, out string? proposed)) { continue; }
             OperationReceiptDto? receipt = response.Receipts?.SingleOrDefault(item => item.OperationId == operation.OperationId);
             if (receipt?.Status is not ("accepted" or "duplicate")) { continue; }
             if (receipt.CurrentEntity is not JsonElement entity || !string.Equals(proposed, ReadDocumentContent(entity), StringComparison.Ordinal))
@@ -353,19 +364,90 @@ public sealed class DataServerClient : IDisposable
     private static HttpRequestException InconsistentLayout() => new("The server did not retain the confirmed page layout. Local work is preserved.");
     private static HttpRequestException WitnessLimit() => new("The confirmed layout evidence exceeds this client's bounded synchronization limits. Local work is preserved.");
 
-    /// <summary>Interprets only opt-in layout documents; unversioned content stays opaque to this compatibility gate.</summary>
-    private static bool TryGetVersionTwoDocument(JsonElement entity, out string? json)
+    /// <summary>Interprets known opt-in versions only; unversioned node/attribute payloads remain opaque.</summary>
+    private static bool TryGetVersionedDocument(JsonElement entity, out string? json)
     {
         json = ReadDocumentContent(entity);
-        if (json is null) { return false; }
-        using JsonDocument document = JsonDocument.Parse(json, new JsonDocumentOptions { MaxDepth = 64 });
-        JsonElement attributes = GetUniqueProperty(document.RootElement, "attrs");
-        if (attributes.ValueKind != JsonValueKind.Object) { return false; }
-        JsonElement version = GetUniqueProperty(attributes, "documentFormatVersion");
-        JsonElement layout = GetUniqueProperty(attributes, "layout");
-        if (version.ValueKind == JsonValueKind.Undefined && layout.ValueKind == JsonValueKind.Undefined) { return false; }
-        return DocumentLayoutContract.ReadLayout(document.RootElement) is not null;
+        return json is not null && ReadDocumentVersion(json) >= 2;
     }
+
+    private static int ReadDocumentVersion(string json)
+    {
+        if (json.Length > 2 * 1024 * 1024 || Encoding.UTF8.GetByteCount(json) > 2 * 1024 * 1024) { throw InvalidDocument(); }
+        try
+        {
+            int version = ReadDocumentHeader(json);
+            if (version == 3 && (json.Length > DocumentObjectContract.MaximumDocumentBytes || StrictUtf8.GetByteCount(json) > DocumentObjectContract.MaximumDocumentBytes)) { throw InvalidDocument(); }
+            using JsonDocument document = JsonDocument.Parse(json, new JsonDocumentOptions { MaxDepth = version == 3 ? 128 : 64 });
+            if (version == 3) { DocumentObjectContract.Validate(document.RootElement); }
+            else
+            {
+                if (version == 2) { _ = DocumentLayoutContract.ReadLayout(document.RootElement); }
+                RejectReservedLegacyNodes(document.RootElement);
+            }
+            return version;
+        }
+        catch (EncoderFallbackException) { throw InvalidDocument(); }
+        catch (JsonException) { throw InvalidDocument(); }
+        catch (System.IO.InvalidDataException) { throw InvalidDocument(); }
+    }
+
+    // BCL token traversal classifies only the reserved root header. It is bounded to the legacy 2 MiB limit and creates no DOM or rewritten body.
+    private static int ReadDocumentHeader(string json)
+    {
+        byte[] bytes = Encoding.UTF8.GetBytes(json);
+        Utf8JsonReader reader = new(bytes, new JsonReaderOptions { MaxDepth = 128 });
+        if (!reader.Read() || reader.TokenType != JsonTokenType.StartObject) { throw InvalidDocument(); }
+        bool attrsFound = false, versionFound = false, layoutFound = false;
+        int version = 1;
+        while (reader.Read() && reader.TokenType != JsonTokenType.EndObject)
+        {
+            if (reader.TokenType != JsonTokenType.PropertyName) { throw InvalidDocument(); }
+            string name = reader.GetString()!;
+            if (!reader.Read()) { throw InvalidDocument(); }
+            if (string.Equals(name, "attrs", StringComparison.OrdinalIgnoreCase))
+            {
+                if (attrsFound) { throw InvalidDocument(); }
+                attrsFound = true;
+                if (reader.TokenType == JsonTokenType.StartObject)
+                {
+                    while (reader.Read() && reader.TokenType != JsonTokenType.EndObject)
+                    {
+                        if (reader.TokenType != JsonTokenType.PropertyName) { throw InvalidDocument(); }
+                        string attribute = reader.GetString()!;
+                        if (!reader.Read()) { throw InvalidDocument(); }
+                        if (string.Equals(attribute, "documentFormatVersion", StringComparison.OrdinalIgnoreCase))
+                        {
+                            if (versionFound || reader.TokenType != JsonTokenType.Number || !reader.TryGetDouble(out double number) || number is not (2 or 3)) { throw InvalidDocument(); }
+                            versionFound = true; version = (int)number;
+                        }
+                        else if (string.Equals(attribute, "layout", StringComparison.OrdinalIgnoreCase))
+                        {
+                            if (layoutFound) { throw InvalidDocument(); }
+                            layoutFound = true;
+                        }
+                        reader.Skip();
+                    }
+                }
+                else { reader.Skip(); }
+            }
+            else { reader.Skip(); }
+        }
+        if (reader.TokenType != JsonTokenType.EndObject || reader.CurrentDepth != 0 || reader.Read() || (layoutFound && !versionFound)) { throw InvalidDocument(); }
+        return version;
+    }
+    // This is a version-name ban only. Unknown legacy fields, node kinds and non-array payload fields stay opaque, as before.
+    private static void RejectReservedLegacyNodes(JsonElement node)
+    {
+        if (node.ValueKind != JsonValueKind.Object) { return; }
+        if (node.TryGetProperty("type", out JsonElement type) && type.ValueKind == JsonValueKind.String
+            && (type.ValueEquals("equation") || type.ValueEquals("drawing") || type.ValueEquals("textBox"))) { throw InvalidDocument(); }
+        if (node.TryGetProperty("content", out JsonElement content) && content.ValueKind == JsonValueKind.Array)
+        {
+            foreach (JsonElement child in content.EnumerateArray()) { RejectReservedLegacyNodes(child); }
+        }
+    }
+    private static JsonException InvalidDocument() => new("The operation document is malformed or unsupported. Local work is preserved.");
 
     private static string? ReadDocumentContent(JsonElement entity)
     {
@@ -479,6 +561,16 @@ public sealed class DocumentLayoutCompatibilityException : InvalidOperationExcep
     /// <summary>Requires a server upgrade before uploading opt-in custom page geometry.</summary>
     public DocumentLayoutCompatibilityException()
         : base("Update the data server before synchronizing custom page layout. Local work is preserved.")
+    {
+    }
+}
+
+/// <summary>Reports a recoverable server capability mismatch without changing object documents or their pending intents.</summary>
+public sealed class DocumentObjectsCompatibilityException : InvalidOperationException
+{
+    /// <summary>Requires both page-layout and rich-object support before an opt-in version-three upload.</summary>
+    public DocumentObjectsCompatibilityException()
+        : base("Update the data server before synchronizing rich document objects. Local work is preserved.")
     {
     }
 }

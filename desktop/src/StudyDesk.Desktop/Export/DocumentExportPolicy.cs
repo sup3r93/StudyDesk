@@ -18,6 +18,7 @@ internal static class DocumentExportPolicy
         "print_layout_simplified", "text_style_simplified", "line_break_marks_simplified", "markdown_whitespace_simplified",
         "markdown_code_whitespace_normalized", "internal_links_inert", "link_presentation_simplified", "list_style_simplified",
         "image_dimensions_simplified", "markdown_data_images", "table_layout_simplified", "table_column_widths_simplified", "diagram_layout_simplified",
+        "equation_layout_simplified", "drawing_layout_simplified", "text_box_layout_simplified",
         "docx_layout_simplified", "docx_links_inert", "docx_images_omitted", "question_answer_layout_simplified", "source_notes_omitted",
     };
 

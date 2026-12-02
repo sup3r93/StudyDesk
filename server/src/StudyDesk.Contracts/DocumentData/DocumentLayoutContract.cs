@@ -12,8 +12,8 @@ public static class DocumentLayoutContract
     /// <summary>Identifies servers that retain version-two rich-document page layout.</summary>
     public const string Capability = "rich-document-layout-v2";
 
-    /// <summary>Returns null for an unversioned legacy document, or validated version-two geometry without changing its raw JSON.</summary>
-    /// <remarks>Legacy pageFormat/pageOrientation/pageMarginMm remain validated in version two but do not determine its geometry. Numbers follow parsed IEEE754 integer-value semantics, matching the renderer.</remarks>
+    /// <summary>Returns null for an unversioned legacy document, or validated version-two/three geometry without changing its raw JSON.</summary>
+    /// <remarks>Legacy pageFormat/pageOrientation/pageMarginMm remain validated in versions two and three but do not determine their geometry. Numbers follow parsed IEEE754 integer-value semantics, matching the renderer.</remarks>
     /// <exception cref="InvalidDataException">The document contains an unsupported version or malformed layout fields.</exception>
     public static DocumentPageLayout? ReadLayout(JsonElement document)
     {
@@ -28,7 +28,7 @@ public static class DocumentLayoutContract
             if (hasLayout) { throw Invalid(); }
             return null;
         }
-        if (Integer(version, 2, 2) != 2 || !hasLayout) { throw Invalid(); }
+        if (Integer(version, 2, 3) is not (2 or 3) || !hasLayout) { throw Invalid(); }
         RequireFields(layout, "|widthUm|heightUm|marginTopUm|marginRightUm|marginBottomUm|marginLeftUm|", 6);
         int width = RequiredInteger(layout, "widthUm", 50000, 600000);
         int height = RequiredInteger(layout, "heightUm", 50000, 600000);

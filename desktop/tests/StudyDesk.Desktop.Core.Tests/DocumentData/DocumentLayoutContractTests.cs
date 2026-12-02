@@ -61,7 +61,7 @@ public sealed class DocumentLayoutContractTests
         foreach (string attrs in new[]
         {
             "null", "[]", "{\"documentFormatVersion\":1}", "{\"documentFormatVersion\":null}",
-            "{\"documentFormatVersion\":3,\"layout\":" + Layout + "}",
+            "{\"documentFormatVersion\":4,\"layout\":" + Layout + "}",
             "{\"documentFormatVersion\":2.5,\"layout\":" + Layout + "}",
             "{\"documentFormatVersion\":2}", "{\"layout\":" + Layout + "}",
             "{\"documentFormatVersion\":2,\"layout\":null}",

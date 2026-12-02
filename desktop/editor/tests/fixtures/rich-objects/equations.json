@@ -1,0 +1,3801 @@
+[
+  {
+    "id": "valid-0",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "a+b*c=4",
+      "expression": {
+        "kind": "binary",
+        "operator": "=",
+        "left": {
+          "kind": "binary",
+          "operator": "+",
+          "left": {
+            "kind": "identifier",
+            "value": "a"
+          },
+          "right": {
+            "kind": "binary",
+            "operator": "*",
+            "left": {
+              "kind": "identifier",
+              "value": "b"
+            },
+            "right": {
+              "kind": "identifier",
+              "value": "c"
+            }
+          }
+        },
+        "right": {
+          "kind": "number",
+          "value": "4"
+        }
+      }
+    },
+    "text": "((a + (b * c)) = 4)"
+  },
+  {
+    "id": "valid-1",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "-x^2",
+      "expression": {
+        "kind": "unary",
+        "operator": "-",
+        "operand": {
+          "kind": "script",
+          "base": {
+            "kind": "identifier",
+            "value": "x"
+          },
+          "superscript": {
+            "kind": "number",
+            "value": "2"
+          }
+        }
+      }
+    },
+    "text": "(-(x)^{2})"
+  },
+  {
+    "id": "valid-2",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "a-b-c",
+      "expression": {
+        "kind": "binary",
+        "operator": "-",
+        "left": {
+          "kind": "binary",
+          "operator": "-",
+          "left": {
+            "kind": "identifier",
+            "value": "a"
+          },
+          "right": {
+            "kind": "identifier",
+            "value": "b"
+          }
+        },
+        "right": {
+          "kind": "identifier",
+          "value": "c"
+        }
+      }
+    },
+    "text": "((a - b) - c)"
+  },
+  {
+    "id": "valid-3",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "a-(b-c)",
+      "expression": {
+        "kind": "binary",
+        "operator": "-",
+        "left": {
+          "kind": "identifier",
+          "value": "a"
+        },
+        "right": {
+          "kind": "group",
+          "delimiter": "parentheses",
+          "expression": {
+            "kind": "binary",
+            "operator": "-",
+            "left": {
+              "kind": "identifier",
+              "value": "b"
+            },
+            "right": {
+              "kind": "identifier",
+              "value": "c"
+            }
+          }
+        }
+      }
+    },
+    "text": "(a - ((b - c)))"
+  },
+  {
+    "id": "valid-4",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": " \t{(a + 02.50)}\r\n",
+      "expression": {
+        "kind": "group",
+        "delimiter": "braces",
+        "expression": {
+          "kind": "group",
+          "delimiter": "parentheses",
+          "expression": {
+            "kind": "binary",
+            "operator": "+",
+            "left": {
+              "kind": "identifier",
+              "value": "a"
+            },
+            "right": {
+              "kind": "number",
+              "value": "02.50"
+            }
+          }
+        }
+      }
+    },
+    "text": "{((a + 02.50))}"
+  },
+  {
+    "id": "valid-5",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "\\frac{a+b}{\\sqrt{x_1^2}}",
+      "expression": {
+        "kind": "fraction",
+        "numerator": {
+          "kind": "binary",
+          "operator": "+",
+          "left": {
+            "kind": "identifier",
+            "value": "a"
+          },
+          "right": {
+            "kind": "identifier",
+            "value": "b"
+          }
+        },
+        "denominator": {
+          "kind": "root",
+          "radicand": {
+            "kind": "script",
+            "base": {
+              "kind": "identifier",
+              "value": "x"
+            },
+            "subscript": {
+              "kind": "number",
+              "value": "1"
+            },
+            "superscript": {
+              "kind": "number",
+              "value": "2"
+            }
+          }
+        }
+      }
+    },
+    "text": "((a + b))/(sqrt((x)_{1}^{2}))"
+  },
+  {
+    "id": "valid-6",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "\\sum_{i=1}^{n}*\\frac{1}{i}",
+      "expression": {
+        "kind": "binary",
+        "operator": "*",
+        "left": {
+          "kind": "script",
+          "base": {
+            "kind": "symbol",
+            "name": "sum"
+          },
+          "subscript": {
+            "kind": "binary",
+            "operator": "=",
+            "left": {
+              "kind": "identifier",
+              "value": "i"
+            },
+            "right": {
+              "kind": "number",
+              "value": "1"
+            }
+          },
+          "superscript": {
+            "kind": "identifier",
+            "value": "n"
+          }
+        },
+        "right": {
+          "kind": "fraction",
+          "numerator": {
+            "kind": "number",
+            "value": "1"
+          },
+          "denominator": {
+            "kind": "identifier",
+            "value": "i"
+          }
+        }
+      }
+    },
+    "text": "((∑)_{(i = 1)}^{n} * (1)/(i))"
+  },
+  {
+    "id": "valid-7",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "\\int_0^1*x^2",
+      "expression": {
+        "kind": "binary",
+        "operator": "*",
+        "left": {
+          "kind": "script",
+          "base": {
+            "kind": "symbol",
+            "name": "integral"
+          },
+          "subscript": {
+            "kind": "number",
+            "value": "0"
+          },
+          "superscript": {
+            "kind": "number",
+            "value": "1"
+          }
+        },
+        "right": {
+          "kind": "script",
+          "base": {
+            "kind": "identifier",
+            "value": "x"
+          },
+          "superscript": {
+            "kind": "number",
+            "value": "2"
+          }
+        }
+      }
+    },
+    "text": "((∫)_{0}^{1} * (x)^{2})"
+  },
+  {
+    "id": "valid-8",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "x^2!",
+      "expression": {
+        "kind": "script",
+        "base": {
+          "kind": "identifier",
+          "value": "x"
+        },
+        "superscript": {
+          "kind": "factorial",
+          "operand": {
+            "kind": "number",
+            "value": "2"
+          }
+        }
+      }
+    },
+    "text": "(x)^{(2)!}"
+  },
+  {
+    "id": "valid-9",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "(x^2)!",
+      "expression": {
+        "kind": "factorial",
+        "operand": {
+          "kind": "group",
+          "delimiter": "parentheses",
+          "expression": {
+            "kind": "script",
+            "base": {
+              "kind": "identifier",
+              "value": "x"
+            },
+            "superscript": {
+              "kind": "number",
+              "value": "2"
+            }
+          }
+        }
+      }
+    },
+    "text": "(((x)^{2}))!"
+  },
+  {
+    "id": "valid-10",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "x!^2",
+      "expression": {
+        "kind": "script",
+        "base": {
+          "kind": "factorial",
+          "operand": {
+            "kind": "identifier",
+            "value": "x"
+          }
+        },
+        "superscript": {
+          "kind": "number",
+          "value": "2"
+        }
+      }
+    },
+    "text": "((x)!)^{2}"
+  },
+  {
+    "id": "valid-11",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "(x!)!",
+      "expression": {
+        "kind": "factorial",
+        "operand": {
+          "kind": "group",
+          "delimiter": "parentheses",
+          "expression": {
+            "kind": "factorial",
+            "operand": {
+              "kind": "identifier",
+              "value": "x"
+            }
+          }
+        }
+      }
+    },
+    "text": "(((x)!))!"
+  },
+  {
+    "id": "valid-12",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "x!=y",
+      "expression": {
+        "kind": "binary",
+        "operator": "!=",
+        "left": {
+          "kind": "identifier",
+          "value": "x"
+        },
+        "right": {
+          "kind": "identifier",
+          "value": "y"
+        }
+      }
+    },
+    "text": "(x != y)"
+  },
+  {
+    "id": "valid-13",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "sin(x)=x-\\frac{x^3}{3!}+\\frac{x^5}{5!}",
+      "expression": {
+        "kind": "binary",
+        "operator": "=",
+        "left": {
+          "kind": "call",
+          "name": "sin",
+          "argument": {
+            "kind": "identifier",
+            "value": "x"
+          }
+        },
+        "right": {
+          "kind": "binary",
+          "operator": "+",
+          "left": {
+            "kind": "binary",
+            "operator": "-",
+            "left": {
+              "kind": "identifier",
+              "value": "x"
+            },
+            "right": {
+              "kind": "fraction",
+              "numerator": {
+                "kind": "script",
+                "base": {
+                  "kind": "identifier",
+                  "value": "x"
+                },
+                "superscript": {
+                  "kind": "number",
+                  "value": "3"
+                }
+              },
+              "denominator": {
+                "kind": "factorial",
+                "operand": {
+                  "kind": "number",
+                  "value": "3"
+                }
+              }
+            }
+          },
+          "right": {
+            "kind": "fraction",
+            "numerator": {
+              "kind": "script",
+              "base": {
+                "kind": "identifier",
+                "value": "x"
+              },
+              "superscript": {
+                "kind": "number",
+                "value": "5"
+              }
+            },
+            "denominator": {
+              "kind": "factorial",
+              "operand": {
+                "kind": "number",
+                "value": "5"
+              }
+            }
+          }
+        }
+      }
+    },
+    "text": "(sin(x) = ((x - ((x)^{3})/((3)!)) + ((x)^{5})/((5)!)))"
+  },
+  {
+    "id": "valid-14",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "a≤b",
+      "expression": {
+        "kind": "binary",
+        "operator": "<=",
+        "left": {
+          "kind": "identifier",
+          "value": "a"
+        },
+        "right": {
+          "kind": "identifier",
+          "value": "b"
+        }
+      }
+    },
+    "text": "(a <= b)"
+  },
+  {
+    "id": "valid-15",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "a×b",
+      "expression": {
+        "kind": "binary",
+        "operator": "*",
+        "left": {
+          "kind": "identifier",
+          "value": "a"
+        },
+        "right": {
+          "kind": "identifier",
+          "value": "b"
+        }
+      }
+    },
+    "text": "(a * b)"
+  },
+  {
+    "id": "valid-16",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "a−b",
+      "expression": {
+        "kind": "binary",
+        "operator": "-",
+        "left": {
+          "kind": "identifier",
+          "value": "a"
+        },
+        "right": {
+          "kind": "identifier",
+          "value": "b"
+        }
+      }
+    },
+    "text": "(a - b)"
+  },
+  {
+    "id": "valid-17",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "a·b",
+      "expression": {
+        "kind": "binary",
+        "operator": "*",
+        "left": {
+          "kind": "identifier",
+          "value": "a"
+        },
+        "right": {
+          "kind": "identifier",
+          "value": "b"
+        }
+      }
+    },
+    "text": "(a * b)"
+  },
+  {
+    "id": "valid-18",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "a÷b",
+      "expression": {
+        "kind": "binary",
+        "operator": "/",
+        "left": {
+          "kind": "identifier",
+          "value": "a"
+        },
+        "right": {
+          "kind": "identifier",
+          "value": "b"
+        }
+      }
+    },
+    "text": "(a / b)"
+  },
+  {
+    "id": "valid-19",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "a≠b",
+      "expression": {
+        "kind": "binary",
+        "operator": "!=",
+        "left": {
+          "kind": "identifier",
+          "value": "a"
+        },
+        "right": {
+          "kind": "identifier",
+          "value": "b"
+        }
+      }
+    },
+    "text": "(a != b)"
+  },
+  {
+    "id": "valid-20",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "a≥b",
+      "expression": {
+        "kind": "binary",
+        "operator": ">=",
+        "left": {
+          "kind": "identifier",
+          "value": "a"
+        },
+        "right": {
+          "kind": "identifier",
+          "value": "b"
+        }
+      }
+    },
+    "text": "(a >= b)"
+  },
+  {
+    "id": "valid-21",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "x^{-2}",
+      "expression": {
+        "kind": "script",
+        "base": {
+          "kind": "identifier",
+          "value": "x"
+        },
+        "superscript": {
+          "kind": "unary",
+          "operator": "-",
+          "operand": {
+            "kind": "number",
+            "value": "2"
+          }
+        }
+      }
+    },
+    "text": "(x)^{(-2)}"
+  },
+  {
+    "id": "valid-22",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "x^(a+b)",
+      "expression": {
+        "kind": "script",
+        "base": {
+          "kind": "identifier",
+          "value": "x"
+        },
+        "superscript": {
+          "kind": "group",
+          "delimiter": "parentheses",
+          "expression": {
+            "kind": "binary",
+            "operator": "+",
+            "left": {
+              "kind": "identifier",
+              "value": "a"
+            },
+            "right": {
+              "kind": "identifier",
+              "value": "b"
+            }
+          }
+        }
+      }
+    },
+    "text": "(x)^{((a + b))}"
+  },
+  {
+    "id": "valid-23",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "x_1^2",
+      "expression": {
+        "kind": "script",
+        "base": {
+          "kind": "identifier",
+          "value": "x"
+        },
+        "subscript": {
+          "kind": "number",
+          "value": "1"
+        },
+        "superscript": {
+          "kind": "number",
+          "value": "2"
+        }
+      }
+    },
+    "text": "(x)_{1}^{2}"
+  },
+  {
+    "id": "valid-24",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "x^2_1",
+      "expression": {
+        "kind": "script",
+        "base": {
+          "kind": "identifier",
+          "value": "x"
+        },
+        "subscript": {
+          "kind": "number",
+          "value": "1"
+        },
+        "superscript": {
+          "kind": "number",
+          "value": "2"
+        }
+      }
+    },
+    "text": "(x)_{1}^{2}"
+  },
+  {
+    "id": "valid-25",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "000.50",
+      "expression": {
+        "kind": "number",
+        "value": "000.50"
+      }
+    },
+    "text": "000.50"
+  },
+  {
+    "id": "valid-26",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "\\frac{1}{0}",
+      "expression": {
+        "kind": "fraction",
+        "numerator": {
+          "kind": "number",
+          "value": "1"
+        },
+        "denominator": {
+          "kind": "number",
+          "value": "0"
+        }
+      }
+    },
+    "text": "(1)/(0)"
+  },
+  {
+    "id": "valid-27",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "\\sqrt{-1}",
+      "expression": {
+        "kind": "root",
+        "radicand": {
+          "kind": "unary",
+          "operator": "-",
+          "operand": {
+            "kind": "number",
+            "value": "1"
+          }
+        }
+      }
+    },
+    "text": "sqrt((-1))"
+  },
+  {
+    "id": "valid-28",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "a<script",
+      "expression": {
+        "kind": "binary",
+        "operator": "<",
+        "left": {
+          "kind": "identifier",
+          "value": "a"
+        },
+        "right": {
+          "kind": "identifier",
+          "value": "script"
+        }
+      }
+    },
+    "text": "(a < script)"
+  },
+  {
+    "id": "valid-29",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "a                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               ",
+      "expression": {
+        "kind": "identifier",
+        "value": "a"
+      }
+    },
+    "text": "a"
+  },
+  {
+    "id": "valid-30",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "α                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              ",
+      "expression": {
+        "kind": "symbol",
+        "name": "alpha"
+      }
+    },
+    "text": "α"
+  },
+  {
+    "id": "valid-31",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "(((((((((((x)))))))))))",
+      "expression": {
+        "kind": "group",
+        "delimiter": "parentheses",
+        "expression": {
+          "kind": "group",
+          "delimiter": "parentheses",
+          "expression": {
+            "kind": "group",
+            "delimiter": "parentheses",
+            "expression": {
+              "kind": "group",
+              "delimiter": "parentheses",
+              "expression": {
+                "kind": "group",
+                "delimiter": "parentheses",
+                "expression": {
+                  "kind": "group",
+                  "delimiter": "parentheses",
+                  "expression": {
+                    "kind": "group",
+                    "delimiter": "parentheses",
+                    "expression": {
+                      "kind": "group",
+                      "delimiter": "parentheses",
+                      "expression": {
+                        "kind": "group",
+                        "delimiter": "parentheses",
+                        "expression": {
+                          "kind": "group",
+                          "delimiter": "parentheses",
+                          "expression": {
+                            "kind": "group",
+                            "delimiter": "parentheses",
+                            "expression": {
+                              "kind": "identifier",
+                              "value": "x"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "text": "(((((((((((x)))))))))))"
+  },
+  {
+    "id": "valid-32",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "-----------x",
+      "expression": {
+        "kind": "unary",
+        "operator": "-",
+        "operand": {
+          "kind": "unary",
+          "operator": "-",
+          "operand": {
+            "kind": "unary",
+            "operator": "-",
+            "operand": {
+              "kind": "unary",
+              "operator": "-",
+              "operand": {
+                "kind": "unary",
+                "operator": "-",
+                "operand": {
+                  "kind": "unary",
+                  "operator": "-",
+                  "operand": {
+                    "kind": "unary",
+                    "operator": "-",
+                    "operand": {
+                      "kind": "unary",
+                      "operator": "-",
+                      "operand": {
+                        "kind": "unary",
+                        "operator": "-",
+                        "operand": {
+                          "kind": "unary",
+                          "operator": "-",
+                          "operand": {
+                            "kind": "unary",
+                            "operator": "-",
+                            "operand": {
+                              "kind": "identifier",
+                              "value": "x"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "text": "(-(-(-(-(-(-(-(-(-(-(-x)))))))))))"
+  },
+  {
+    "id": "valid-33",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{x}}}}}}}}}}}",
+      "expression": {
+        "kind": "root",
+        "radicand": {
+          "kind": "root",
+          "radicand": {
+            "kind": "root",
+            "radicand": {
+              "kind": "root",
+              "radicand": {
+                "kind": "root",
+                "radicand": {
+                  "kind": "root",
+                  "radicand": {
+                    "kind": "root",
+                    "radicand": {
+                      "kind": "root",
+                      "radicand": {
+                        "kind": "root",
+                        "radicand": {
+                          "kind": "root",
+                          "radicand": {
+                            "kind": "root",
+                            "radicand": {
+                              "kind": "identifier",
+                              "value": "x"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "text": "sqrt(sqrt(sqrt(sqrt(sqrt(sqrt(sqrt(sqrt(sqrt(sqrt(sqrt(x)))))))))))"
+  },
+  {
+    "id": "valid-34",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "\\sqrt{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{1}{1}}{\\frac{1}{1}}}{\\frac{\\frac{1}{1}}{\\frac{1}{1}}}}{\\frac{\\frac{\\frac{1}{1}}{\\frac{1}{1}}}{\\frac{\\frac{1}{1}}{\\frac{1}{1}}}}}{\\frac{\\frac{\\frac{\\frac{1}{1}}{\\frac{1}{1}}}{\\frac{\\frac{1}{1}}{\\frac{1}{1}}}}{\\frac{\\frac{\\frac{1}{1}}{\\frac{1}{1}}}{\\frac{\\frac{1}{1}}{\\frac{1}{1}}}}}}{\\frac{\\frac{\\frac{\\frac{\\frac{1}{1}}{\\frac{1}{1}}}{\\frac{\\frac{1}{1}}{\\frac{1}{1}}}}{\\frac{\\frac{\\frac{1}{1}}{\\frac{1}{1}}}{\\frac{\\frac{1}{1}}{\\frac{1}{1}}}}}{\\frac{\\frac{\\frac{\\frac{1}{1}}{\\frac{1}{1}}}{\\frac{\\frac{1}{1}}{\\frac{1}{1}}}}{\\frac{\\frac{\\frac{1}{1}}{\\frac{1}{1}}}{\\frac{\\frac{1}{1}}{\\frac{1}{1}}}}}}}{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{1}{1}}{\\frac{1}{1}}}{\\frac{\\frac{1}{1}}{\\frac{1}{1}}}}{\\frac{\\frac{\\frac{1}{1}}{\\frac{1}{1}}}{\\frac{\\frac{1}{1}}{\\frac{1}{1}}}}}{\\frac{\\frac{\\frac{\\frac{1}{1}}{\\frac{1}{1}}}{\\frac{\\frac{1}{1}}{\\frac{1}{1}}}}{\\frac{\\frac{\\frac{1}{1}}{\\frac{1}{1}}}{\\frac{\\frac{1}{1}}{\\frac{1}{1}}}}}}{\\frac{\\frac{\\frac{\\frac{\\frac{1}{1}}{\\frac{1}{1}}}{\\frac{\\frac{1}{1}}{\\frac{1}{1}}}}{\\frac{\\frac{\\frac{1}{1}}{\\frac{1}{1}}}{\\frac{\\frac{1}{1}}{\\frac{1}{1}}}}}{\\frac{\\frac{\\frac{\\frac{1}{1}}{\\frac{1}{1}}}{\\frac{\\frac{1}{1}}{\\frac{1}{1}}}}{\\frac{\\frac{\\frac{1}{1}}{\\frac{1}{1}}}{\\frac{\\frac{1}{1}}{\\frac{1}{1}}}}}}}}",
+      "expression": {
+        "kind": "root",
+        "radicand": {
+          "kind": "fraction",
+          "numerator": {
+            "kind": "fraction",
+            "numerator": {
+              "kind": "fraction",
+              "numerator": {
+                "kind": "fraction",
+                "numerator": {
+                  "kind": "fraction",
+                  "numerator": {
+                    "kind": "fraction",
+                    "numerator": {
+                      "kind": "fraction",
+                      "numerator": {
+                        "kind": "number",
+                        "value": "1"
+                      },
+                      "denominator": {
+                        "kind": "number",
+                        "value": "1"
+                      }
+                    },
+                    "denominator": {
+                      "kind": "fraction",
+                      "numerator": {
+                        "kind": "number",
+                        "value": "1"
+                      },
+                      "denominator": {
+                        "kind": "number",
+                        "value": "1"
+                      }
+                    }
+                  },
+                  "denominator": {
+                    "kind": "fraction",
+                    "numerator": {
+                      "kind": "fraction",
+                      "numerator": {
+                        "kind": "number",
+                        "value": "1"
+                      },
+                      "denominator": {
+                        "kind": "number",
+                        "value": "1"
+                      }
+                    },
+                    "denominator": {
+                      "kind": "fraction",
+                      "numerator": {
+                        "kind": "number",
+                        "value": "1"
+                      },
+                      "denominator": {
+                        "kind": "number",
+                        "value": "1"
+                      }
+                    }
+                  }
+                },
+                "denominator": {
+                  "kind": "fraction",
+                  "numerator": {
+                    "kind": "fraction",
+                    "numerator": {
+                      "kind": "fraction",
+                      "numerator": {
+                        "kind": "number",
+                        "value": "1"
+                      },
+                      "denominator": {
+                        "kind": "number",
+                        "value": "1"
+                      }
+                    },
+                    "denominator": {
+                      "kind": "fraction",
+                      "numerator": {
+                        "kind": "number",
+                        "value": "1"
+                      },
+                      "denominator": {
+                        "kind": "number",
+                        "value": "1"
+                      }
+                    }
+                  },
+                  "denominator": {
+                    "kind": "fraction",
+                    "numerator": {
+                      "kind": "fraction",
+                      "numerator": {
+                        "kind": "number",
+                        "value": "1"
+                      },
+                      "denominator": {
+                        "kind": "number",
+                        "value": "1"
+                      }
+                    },
+                    "denominator": {
+                      "kind": "fraction",
+                      "numerator": {
+                        "kind": "number",
+                        "value": "1"
+                      },
+                      "denominator": {
+                        "kind": "number",
+                        "value": "1"
+                      }
+                    }
+                  }
+                }
+              },
+              "denominator": {
+                "kind": "fraction",
+                "numerator": {
+                  "kind": "fraction",
+                  "numerator": {
+                    "kind": "fraction",
+                    "numerator": {
+                      "kind": "fraction",
+                      "numerator": {
+                        "kind": "number",
+                        "value": "1"
+                      },
+                      "denominator": {
+                        "kind": "number",
+                        "value": "1"
+                      }
+                    },
+                    "denominator": {
+                      "kind": "fraction",
+                      "numerator": {
+                        "kind": "number",
+                        "value": "1"
+                      },
+                      "denominator": {
+                        "kind": "number",
+                        "value": "1"
+                      }
+                    }
+                  },
+                  "denominator": {
+                    "kind": "fraction",
+                    "numerator": {
+                      "kind": "fraction",
+                      "numerator": {
+                        "kind": "number",
+                        "value": "1"
+                      },
+                      "denominator": {
+                        "kind": "number",
+                        "value": "1"
+                      }
+                    },
+                    "denominator": {
+                      "kind": "fraction",
+                      "numerator": {
+                        "kind": "number",
+                        "value": "1"
+                      },
+                      "denominator": {
+                        "kind": "number",
+                        "value": "1"
+                      }
+                    }
+                  }
+                },
+                "denominator": {
+                  "kind": "fraction",
+                  "numerator": {
+                    "kind": "fraction",
+                    "numerator": {
+                      "kind": "fraction",
+                      "numerator": {
+                        "kind": "number",
+                        "value": "1"
+                      },
+                      "denominator": {
+                        "kind": "number",
+                        "value": "1"
+                      }
+                    },
+                    "denominator": {
+                      "kind": "fraction",
+                      "numerator": {
+                        "kind": "number",
+                        "value": "1"
+                      },
+                      "denominator": {
+                        "kind": "number",
+                        "value": "1"
+                      }
+                    }
+                  },
+                  "denominator": {
+                    "kind": "fraction",
+                    "numerator": {
+                      "kind": "fraction",
+                      "numerator": {
+                        "kind": "number",
+                        "value": "1"
+                      },
+                      "denominator": {
+                        "kind": "number",
+                        "value": "1"
+                      }
+                    },
+                    "denominator": {
+                      "kind": "fraction",
+                      "numerator": {
+                        "kind": "number",
+                        "value": "1"
+                      },
+                      "denominator": {
+                        "kind": "number",
+                        "value": "1"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "denominator": {
+              "kind": "fraction",
+              "numerator": {
+                "kind": "fraction",
+                "numerator": {
+                  "kind": "fraction",
+                  "numerator": {
+                    "kind": "fraction",
+                    "numerator": {
+                      "kind": "fraction",
+                      "numerator": {
+                        "kind": "number",
+                        "value": "1"
+                      },
+                      "denominator": {
+                        "kind": "number",
+                        "value": "1"
+                      }
+                    },
+                    "denominator": {
+                      "kind": "fraction",
+                      "numerator": {
+                        "kind": "number",
+                        "value": "1"
+                      },
+                      "denominator": {
+                        "kind": "number",
+                        "value": "1"
+                      }
+                    }
+                  },
+                  "denominator": {
+                    "kind": "fraction",
+                    "numerator": {
+                      "kind": "fraction",
+                      "numerator": {
+                        "kind": "number",
+                        "value": "1"
+                      },
+                      "denominator": {
+                        "kind": "number",
+                        "value": "1"
+                      }
+                    },
+                    "denominator": {
+                      "kind": "fraction",
+                      "numerator": {
+                        "kind": "number",
+                        "value": "1"
+                      },
+                      "denominator": {
+                        "kind": "number",
+                        "value": "1"
+                      }
+                    }
+                  }
+                },
+                "denominator": {
+                  "kind": "fraction",
+                  "numerator": {
+                    "kind": "fraction",
+                    "numerator": {
+                      "kind": "fraction",
+                      "numerator": {
+                        "kind": "number",
+                        "value": "1"
+                      },
+                      "denominator": {
+                        "kind": "number",
+                        "value": "1"
+                      }
+                    },
+                    "denominator": {
+                      "kind": "fraction",
+                      "numerator": {
+                        "kind": "number",
+                        "value": "1"
+                      },
+                      "denominator": {
+                        "kind": "number",
+                        "value": "1"
+                      }
+                    }
+                  },
+                  "denominator": {
+                    "kind": "fraction",
+                    "numerator": {
+                      "kind": "fraction",
+                      "numerator": {
+                        "kind": "number",
+                        "value": "1"
+                      },
+                      "denominator": {
+                        "kind": "number",
+                        "value": "1"
+                      }
+                    },
+                    "denominator": {
+                      "kind": "fraction",
+                      "numerator": {
+                        "kind": "number",
+                        "value": "1"
+                      },
+                      "denominator": {
+                        "kind": "number",
+                        "value": "1"
+                      }
+                    }
+                  }
+                }
+              },
+              "denominator": {
+                "kind": "fraction",
+                "numerator": {
+                  "kind": "fraction",
+                  "numerator": {
+                    "kind": "fraction",
+                    "numerator": {
+                      "kind": "fraction",
+                      "numerator": {
+                        "kind": "number",
+                        "value": "1"
+                      },
+                      "denominator": {
+                        "kind": "number",
+                        "value": "1"
+                      }
+                    },
+                    "denominator": {
+                      "kind": "fraction",
+                      "numerator": {
+                        "kind": "number",
+                        "value": "1"
+                      },
+                      "denominator": {
+                        "kind": "number",
+                        "value": "1"
+                      }
+                    }
+                  },
+                  "denominator": {
+                    "kind": "fraction",
+                    "numerator": {
+                      "kind": "fraction",
+                      "numerator": {
+                        "kind": "number",
+                        "value": "1"
+                      },
+                      "denominator": {
+                        "kind": "number",
+                        "value": "1"
+                      }
+                    },
+                    "denominator": {
+                      "kind": "fraction",
+                      "numerator": {
+                        "kind": "number",
+                        "value": "1"
+                      },
+                      "denominator": {
+                        "kind": "number",
+                        "value": "1"
+                      }
+                    }
+                  }
+                },
+                "denominator": {
+                  "kind": "fraction",
+                  "numerator": {
+                    "kind": "fraction",
+                    "numerator": {
+                      "kind": "fraction",
+                      "numerator": {
+                        "kind": "number",
+                        "value": "1"
+                      },
+                      "denominator": {
+                        "kind": "number",
+                        "value": "1"
+                      }
+                    },
+                    "denominator": {
+                      "kind": "fraction",
+                      "numerator": {
+                        "kind": "number",
+                        "value": "1"
+                      },
+                      "denominator": {
+                        "kind": "number",
+                        "value": "1"
+                      }
+                    }
+                  },
+                  "denominator": {
+                    "kind": "fraction",
+                    "numerator": {
+                      "kind": "fraction",
+                      "numerator": {
+                        "kind": "number",
+                        "value": "1"
+                      },
+                      "denominator": {
+                        "kind": "number",
+                        "value": "1"
+                      }
+                    },
+                    "denominator": {
+                      "kind": "fraction",
+                      "numerator": {
+                        "kind": "number",
+                        "value": "1"
+                      },
+                      "denominator": {
+                        "kind": "number",
+                        "value": "1"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "denominator": {
+            "kind": "fraction",
+            "numerator": {
+              "kind": "fraction",
+              "numerator": {
+                "kind": "fraction",
+                "numerator": {
+                  "kind": "fraction",
+                  "numerator": {
+                    "kind": "fraction",
+                    "numerator": {
+                      "kind": "fraction",
+                      "numerator": {
+                        "kind": "number",
+                        "value": "1"
+                      },
+                      "denominator": {
+                        "kind": "number",
+                        "value": "1"
+                      }
+                    },
+                    "denominator": {
+                      "kind": "fraction",
+                      "numerator": {
+                        "kind": "number",
+                        "value": "1"
+                      },
+                      "denominator": {
+                        "kind": "number",
+                        "value": "1"
+                      }
+                    }
+                  },
+                  "denominator": {
+                    "kind": "fraction",
+                    "numerator": {
+                      "kind": "fraction",
+                      "numerator": {
+                        "kind": "number",
+                        "value": "1"
+                      },
+                      "denominator": {
+                        "kind": "number",
+                        "value": "1"
+                      }
+                    },
+                    "denominator": {
+                      "kind": "fraction",
+                      "numerator": {
+                        "kind": "number",
+                        "value": "1"
+                      },
+                      "denominator": {
+                        "kind": "number",
+                        "value": "1"
+                      }
+                    }
+                  }
+                },
+                "denominator": {
+                  "kind": "fraction",
+                  "numerator": {
+                    "kind": "fraction",
+                    "numerator": {
+                      "kind": "fraction",
+                      "numerator": {
+                        "kind": "number",
+                        "value": "1"
+                      },
+                      "denominator": {
+                        "kind": "number",
+                        "value": "1"
+                      }
+                    },
+                    "denominator": {
+                      "kind": "fraction",
+                      "numerator": {
+                        "kind": "number",
+                        "value": "1"
+                      },
+                      "denominator": {
+                        "kind": "number",
+                        "value": "1"
+                      }
+                    }
+                  },
+                  "denominator": {
+                    "kind": "fraction",
+                    "numerator": {
+                      "kind": "fraction",
+                      "numerator": {
+                        "kind": "number",
+                        "value": "1"
+                      },
+                      "denominator": {
+                        "kind": "number",
+                        "value": "1"
+                      }
+                    },
+                    "denominator": {
+                      "kind": "fraction",
+                      "numerator": {
+                        "kind": "number",
+                        "value": "1"
+                      },
+                      "denominator": {
+                        "kind": "number",
+                        "value": "1"
+                      }
+                    }
+                  }
+                }
+              },
+              "denominator": {
+                "kind": "fraction",
+                "numerator": {
+                  "kind": "fraction",
+                  "numerator": {
+                    "kind": "fraction",
+                    "numerator": {
+                      "kind": "fraction",
+                      "numerator": {
+                        "kind": "number",
+                        "value": "1"
+                      },
+                      "denominator": {
+                        "kind": "number",
+                        "value": "1"
+                      }
+                    },
+                    "denominator": {
+                      "kind": "fraction",
+                      "numerator": {
+                        "kind": "number",
+                        "value": "1"
+                      },
+                      "denominator": {
+                        "kind": "number",
+                        "value": "1"
+                      }
+                    }
+                  },
+                  "denominator": {
+                    "kind": "fraction",
+                    "numerator": {
+                      "kind": "fraction",
+                      "numerator": {
+                        "kind": "number",
+                        "value": "1"
+                      },
+                      "denominator": {
+                        "kind": "number",
+                        "value": "1"
+                      }
+                    },
+                    "denominator": {
+                      "kind": "fraction",
+                      "numerator": {
+                        "kind": "number",
+                        "value": "1"
+                      },
+                      "denominator": {
+                        "kind": "number",
+                        "value": "1"
+                      }
+                    }
+                  }
+                },
+                "denominator": {
+                  "kind": "fraction",
+                  "numerator": {
+                    "kind": "fraction",
+                    "numerator": {
+                      "kind": "fraction",
+                      "numerator": {
+                        "kind": "number",
+                        "value": "1"
+                      },
+                      "denominator": {
+                        "kind": "number",
+                        "value": "1"
+                      }
+                    },
+                    "denominator": {
+                      "kind": "fraction",
+                      "numerator": {
+                        "kind": "number",
+                        "value": "1"
+                      },
+                      "denominator": {
+                        "kind": "number",
+                        "value": "1"
+                      }
+                    }
+                  },
+                  "denominator": {
+                    "kind": "fraction",
+                    "numerator": {
+                      "kind": "fraction",
+                      "numerator": {
+                        "kind": "number",
+                        "value": "1"
+                      },
+                      "denominator": {
+                        "kind": "number",
+                        "value": "1"
+                      }
+                    },
+                    "denominator": {
+                      "kind": "fraction",
+                      "numerator": {
+                        "kind": "number",
+                        "value": "1"
+                      },
+                      "denominator": {
+                        "kind": "number",
+                        "value": "1"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "denominator": {
+              "kind": "fraction",
+              "numerator": {
+                "kind": "fraction",
+                "numerator": {
+                  "kind": "fraction",
+                  "numerator": {
+                    "kind": "fraction",
+                    "numerator": {
+                      "kind": "fraction",
+                      "numerator": {
+                        "kind": "number",
+                        "value": "1"
+                      },
+                      "denominator": {
+                        "kind": "number",
+                        "value": "1"
+                      }
+                    },
+                    "denominator": {
+                      "kind": "fraction",
+                      "numerator": {
+                        "kind": "number",
+                        "value": "1"
+                      },
+                      "denominator": {
+                        "kind": "number",
+                        "value": "1"
+                      }
+                    }
+                  },
+                  "denominator": {
+                    "kind": "fraction",
+                    "numerator": {
+                      "kind": "fraction",
+                      "numerator": {
+                        "kind": "number",
+                        "value": "1"
+                      },
+                      "denominator": {
+                        "kind": "number",
+                        "value": "1"
+                      }
+                    },
+                    "denominator": {
+                      "kind": "fraction",
+                      "numerator": {
+                        "kind": "number",
+                        "value": "1"
+                      },
+                      "denominator": {
+                        "kind": "number",
+                        "value": "1"
+                      }
+                    }
+                  }
+                },
+                "denominator": {
+                  "kind": "fraction",
+                  "numerator": {
+                    "kind": "fraction",
+                    "numerator": {
+                      "kind": "fraction",
+                      "numerator": {
+                        "kind": "number",
+                        "value": "1"
+                      },
+                      "denominator": {
+                        "kind": "number",
+                        "value": "1"
+                      }
+                    },
+                    "denominator": {
+                      "kind": "fraction",
+                      "numerator": {
+                        "kind": "number",
+                        "value": "1"
+                      },
+                      "denominator": {
+                        "kind": "number",
+                        "value": "1"
+                      }
+                    }
+                  },
+                  "denominator": {
+                    "kind": "fraction",
+                    "numerator": {
+                      "kind": "fraction",
+                      "numerator": {
+                        "kind": "number",
+                        "value": "1"
+                      },
+                      "denominator": {
+                        "kind": "number",
+                        "value": "1"
+                      }
+                    },
+                    "denominator": {
+                      "kind": "fraction",
+                      "numerator": {
+                        "kind": "number",
+                        "value": "1"
+                      },
+                      "denominator": {
+                        "kind": "number",
+                        "value": "1"
+                      }
+                    }
+                  }
+                }
+              },
+              "denominator": {
+                "kind": "fraction",
+                "numerator": {
+                  "kind": "fraction",
+                  "numerator": {
+                    "kind": "fraction",
+                    "numerator": {
+                      "kind": "fraction",
+                      "numerator": {
+                        "kind": "number",
+                        "value": "1"
+                      },
+                      "denominator": {
+                        "kind": "number",
+                        "value": "1"
+                      }
+                    },
+                    "denominator": {
+                      "kind": "fraction",
+                      "numerator": {
+                        "kind": "number",
+                        "value": "1"
+                      },
+                      "denominator": {
+                        "kind": "number",
+                        "value": "1"
+                      }
+                    }
+                  },
+                  "denominator": {
+                    "kind": "fraction",
+                    "numerator": {
+                      "kind": "fraction",
+                      "numerator": {
+                        "kind": "number",
+                        "value": "1"
+                      },
+                      "denominator": {
+                        "kind": "number",
+                        "value": "1"
+                      }
+                    },
+                    "denominator": {
+                      "kind": "fraction",
+                      "numerator": {
+                        "kind": "number",
+                        "value": "1"
+                      },
+                      "denominator": {
+                        "kind": "number",
+                        "value": "1"
+                      }
+                    }
+                  }
+                },
+                "denominator": {
+                  "kind": "fraction",
+                  "numerator": {
+                    "kind": "fraction",
+                    "numerator": {
+                      "kind": "fraction",
+                      "numerator": {
+                        "kind": "number",
+                        "value": "1"
+                      },
+                      "denominator": {
+                        "kind": "number",
+                        "value": "1"
+                      }
+                    },
+                    "denominator": {
+                      "kind": "fraction",
+                      "numerator": {
+                        "kind": "number",
+                        "value": "1"
+                      },
+                      "denominator": {
+                        "kind": "number",
+                        "value": "1"
+                      }
+                    }
+                  },
+                  "denominator": {
+                    "kind": "fraction",
+                    "numerator": {
+                      "kind": "fraction",
+                      "numerator": {
+                        "kind": "number",
+                        "value": "1"
+                      },
+                      "denominator": {
+                        "kind": "number",
+                        "value": "1"
+                      }
+                    },
+                    "denominator": {
+                      "kind": "fraction",
+                      "numerator": {
+                        "kind": "number",
+                        "value": "1"
+                      },
+                      "denominator": {
+                        "kind": "number",
+                        "value": "1"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "text": "sqrt((((((((1)/(1))/((1)/(1)))/(((1)/(1))/((1)/(1))))/((((1)/(1))/((1)/(1)))/(((1)/(1))/((1)/(1)))))/(((((1)/(1))/((1)/(1)))/(((1)/(1))/((1)/(1))))/((((1)/(1))/((1)/(1)))/(((1)/(1))/((1)/(1))))))/((((((1)/(1))/((1)/(1)))/(((1)/(1))/((1)/(1))))/((((1)/(1))/((1)/(1)))/(((1)/(1))/((1)/(1)))))/(((((1)/(1))/((1)/(1)))/(((1)/(1))/((1)/(1))))/((((1)/(1))/((1)/(1)))/(((1)/(1))/((1)/(1)))))))/(((((((1)/(1))/((1)/(1)))/(((1)/(1))/((1)/(1))))/((((1)/(1))/((1)/(1)))/(((1)/(1))/((1)/(1)))))/(((((1)/(1))/((1)/(1)))/(((1)/(1))/((1)/(1))))/((((1)/(1))/((1)/(1)))/(((1)/(1))/((1)/(1))))))/((((((1)/(1))/((1)/(1)))/(((1)/(1))/((1)/(1))))/((((1)/(1))/((1)/(1)))/(((1)/(1))/((1)/(1)))))/(((((1)/(1))/((1)/(1)))/(((1)/(1))/((1)/(1))))/((((1)/(1))/((1)/(1)))/(((1)/(1))/((1)/(1))))))))"
+  },
+  {
+    "id": "valid-35",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "expression": {
+        "kind": "identifier",
+        "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    "text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  {
+    "id": "valid-36",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "1111111111111111111111111111111111111111111111111111111111111111",
+      "expression": {
+        "kind": "number",
+        "value": "1111111111111111111111111111111111111111111111111111111111111111"
+      }
+    },
+    "text": "1111111111111111111111111111111111111111111111111111111111111111"
+  },
+  {
+    "id": "valid-37",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "\\alpha",
+      "expression": {
+        "kind": "symbol",
+        "name": "alpha"
+      }
+    },
+    "text": "α"
+  },
+  {
+    "id": "valid-38",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "α",
+      "expression": {
+        "kind": "symbol",
+        "name": "alpha"
+      }
+    },
+    "text": "α"
+  },
+  {
+    "id": "valid-39",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "\\beta",
+      "expression": {
+        "kind": "symbol",
+        "name": "beta"
+      }
+    },
+    "text": "β"
+  },
+  {
+    "id": "valid-40",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "β",
+      "expression": {
+        "kind": "symbol",
+        "name": "beta"
+      }
+    },
+    "text": "β"
+  },
+  {
+    "id": "valid-41",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "\\gamma",
+      "expression": {
+        "kind": "symbol",
+        "name": "gamma"
+      }
+    },
+    "text": "γ"
+  },
+  {
+    "id": "valid-42",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "γ",
+      "expression": {
+        "kind": "symbol",
+        "name": "gamma"
+      }
+    },
+    "text": "γ"
+  },
+  {
+    "id": "valid-43",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "\\delta",
+      "expression": {
+        "kind": "symbol",
+        "name": "delta"
+      }
+    },
+    "text": "δ"
+  },
+  {
+    "id": "valid-44",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "δ",
+      "expression": {
+        "kind": "symbol",
+        "name": "delta"
+      }
+    },
+    "text": "δ"
+  },
+  {
+    "id": "valid-45",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "\\epsilon",
+      "expression": {
+        "kind": "symbol",
+        "name": "epsilon"
+      }
+    },
+    "text": "ε"
+  },
+  {
+    "id": "valid-46",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "ε",
+      "expression": {
+        "kind": "symbol",
+        "name": "epsilon"
+      }
+    },
+    "text": "ε"
+  },
+  {
+    "id": "valid-47",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "\\zeta",
+      "expression": {
+        "kind": "symbol",
+        "name": "zeta"
+      }
+    },
+    "text": "ζ"
+  },
+  {
+    "id": "valid-48",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "ζ",
+      "expression": {
+        "kind": "symbol",
+        "name": "zeta"
+      }
+    },
+    "text": "ζ"
+  },
+  {
+    "id": "valid-49",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "\\eta",
+      "expression": {
+        "kind": "symbol",
+        "name": "eta"
+      }
+    },
+    "text": "η"
+  },
+  {
+    "id": "valid-50",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "η",
+      "expression": {
+        "kind": "symbol",
+        "name": "eta"
+      }
+    },
+    "text": "η"
+  },
+  {
+    "id": "valid-51",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "\\theta",
+      "expression": {
+        "kind": "symbol",
+        "name": "theta"
+      }
+    },
+    "text": "θ"
+  },
+  {
+    "id": "valid-52",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "θ",
+      "expression": {
+        "kind": "symbol",
+        "name": "theta"
+      }
+    },
+    "text": "θ"
+  },
+  {
+    "id": "valid-53",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "\\iota",
+      "expression": {
+        "kind": "symbol",
+        "name": "iota"
+      }
+    },
+    "text": "ι"
+  },
+  {
+    "id": "valid-54",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "ι",
+      "expression": {
+        "kind": "symbol",
+        "name": "iota"
+      }
+    },
+    "text": "ι"
+  },
+  {
+    "id": "valid-55",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "\\kappa",
+      "expression": {
+        "kind": "symbol",
+        "name": "kappa"
+      }
+    },
+    "text": "κ"
+  },
+  {
+    "id": "valid-56",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "κ",
+      "expression": {
+        "kind": "symbol",
+        "name": "kappa"
+      }
+    },
+    "text": "κ"
+  },
+  {
+    "id": "valid-57",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "\\lambda",
+      "expression": {
+        "kind": "symbol",
+        "name": "lambda"
+      }
+    },
+    "text": "λ"
+  },
+  {
+    "id": "valid-58",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "λ",
+      "expression": {
+        "kind": "symbol",
+        "name": "lambda"
+      }
+    },
+    "text": "λ"
+  },
+  {
+    "id": "valid-59",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "\\mu",
+      "expression": {
+        "kind": "symbol",
+        "name": "mu"
+      }
+    },
+    "text": "μ"
+  },
+  {
+    "id": "valid-60",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "μ",
+      "expression": {
+        "kind": "symbol",
+        "name": "mu"
+      }
+    },
+    "text": "μ"
+  },
+  {
+    "id": "valid-61",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "\\nu",
+      "expression": {
+        "kind": "symbol",
+        "name": "nu"
+      }
+    },
+    "text": "ν"
+  },
+  {
+    "id": "valid-62",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "ν",
+      "expression": {
+        "kind": "symbol",
+        "name": "nu"
+      }
+    },
+    "text": "ν"
+  },
+  {
+    "id": "valid-63",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "\\xi",
+      "expression": {
+        "kind": "symbol",
+        "name": "xi"
+      }
+    },
+    "text": "ξ"
+  },
+  {
+    "id": "valid-64",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "ξ",
+      "expression": {
+        "kind": "symbol",
+        "name": "xi"
+      }
+    },
+    "text": "ξ"
+  },
+  {
+    "id": "valid-65",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "\\omicron",
+      "expression": {
+        "kind": "symbol",
+        "name": "omicron"
+      }
+    },
+    "text": "ο"
+  },
+  {
+    "id": "valid-66",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "ο",
+      "expression": {
+        "kind": "symbol",
+        "name": "omicron"
+      }
+    },
+    "text": "ο"
+  },
+  {
+    "id": "valid-67",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "\\pi",
+      "expression": {
+        "kind": "symbol",
+        "name": "pi"
+      }
+    },
+    "text": "π"
+  },
+  {
+    "id": "valid-68",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "π",
+      "expression": {
+        "kind": "symbol",
+        "name": "pi"
+      }
+    },
+    "text": "π"
+  },
+  {
+    "id": "valid-69",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "\\rho",
+      "expression": {
+        "kind": "symbol",
+        "name": "rho"
+      }
+    },
+    "text": "ρ"
+  },
+  {
+    "id": "valid-70",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "ρ",
+      "expression": {
+        "kind": "symbol",
+        "name": "rho"
+      }
+    },
+    "text": "ρ"
+  },
+  {
+    "id": "valid-71",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "\\sigma",
+      "expression": {
+        "kind": "symbol",
+        "name": "sigma"
+      }
+    },
+    "text": "σ"
+  },
+  {
+    "id": "valid-72",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "σ",
+      "expression": {
+        "kind": "symbol",
+        "name": "sigma"
+      }
+    },
+    "text": "σ"
+  },
+  {
+    "id": "valid-73",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "\\tau",
+      "expression": {
+        "kind": "symbol",
+        "name": "tau"
+      }
+    },
+    "text": "τ"
+  },
+  {
+    "id": "valid-74",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "τ",
+      "expression": {
+        "kind": "symbol",
+        "name": "tau"
+      }
+    },
+    "text": "τ"
+  },
+  {
+    "id": "valid-75",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "\\upsilon",
+      "expression": {
+        "kind": "symbol",
+        "name": "upsilon"
+      }
+    },
+    "text": "υ"
+  },
+  {
+    "id": "valid-76",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "υ",
+      "expression": {
+        "kind": "symbol",
+        "name": "upsilon"
+      }
+    },
+    "text": "υ"
+  },
+  {
+    "id": "valid-77",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "\\phi",
+      "expression": {
+        "kind": "symbol",
+        "name": "phi"
+      }
+    },
+    "text": "φ"
+  },
+  {
+    "id": "valid-78",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "φ",
+      "expression": {
+        "kind": "symbol",
+        "name": "phi"
+      }
+    },
+    "text": "φ"
+  },
+  {
+    "id": "valid-79",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "\\chi",
+      "expression": {
+        "kind": "symbol",
+        "name": "chi"
+      }
+    },
+    "text": "χ"
+  },
+  {
+    "id": "valid-80",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "χ",
+      "expression": {
+        "kind": "symbol",
+        "name": "chi"
+      }
+    },
+    "text": "χ"
+  },
+  {
+    "id": "valid-81",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "\\psi",
+      "expression": {
+        "kind": "symbol",
+        "name": "psi"
+      }
+    },
+    "text": "ψ"
+  },
+  {
+    "id": "valid-82",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "ψ",
+      "expression": {
+        "kind": "symbol",
+        "name": "psi"
+      }
+    },
+    "text": "ψ"
+  },
+  {
+    "id": "valid-83",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "\\omega",
+      "expression": {
+        "kind": "symbol",
+        "name": "omega"
+      }
+    },
+    "text": "ω"
+  },
+  {
+    "id": "valid-84",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "ω",
+      "expression": {
+        "kind": "symbol",
+        "name": "omega"
+      }
+    },
+    "text": "ω"
+  },
+  {
+    "id": "valid-85",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "\\Alpha",
+      "expression": {
+        "kind": "symbol",
+        "name": "Alpha"
+      }
+    },
+    "text": "Α"
+  },
+  {
+    "id": "valid-86",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "Α",
+      "expression": {
+        "kind": "symbol",
+        "name": "Alpha"
+      }
+    },
+    "text": "Α"
+  },
+  {
+    "id": "valid-87",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "\\Beta",
+      "expression": {
+        "kind": "symbol",
+        "name": "Beta"
+      }
+    },
+    "text": "Β"
+  },
+  {
+    "id": "valid-88",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "Β",
+      "expression": {
+        "kind": "symbol",
+        "name": "Beta"
+      }
+    },
+    "text": "Β"
+  },
+  {
+    "id": "valid-89",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "\\Gamma",
+      "expression": {
+        "kind": "symbol",
+        "name": "Gamma"
+      }
+    },
+    "text": "Γ"
+  },
+  {
+    "id": "valid-90",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "Γ",
+      "expression": {
+        "kind": "symbol",
+        "name": "Gamma"
+      }
+    },
+    "text": "Γ"
+  },
+  {
+    "id": "valid-91",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "\\Delta",
+      "expression": {
+        "kind": "symbol",
+        "name": "Delta"
+      }
+    },
+    "text": "Δ"
+  },
+  {
+    "id": "valid-92",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "Δ",
+      "expression": {
+        "kind": "symbol",
+        "name": "Delta"
+      }
+    },
+    "text": "Δ"
+  },
+  {
+    "id": "valid-93",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "\\Epsilon",
+      "expression": {
+        "kind": "symbol",
+        "name": "Epsilon"
+      }
+    },
+    "text": "Ε"
+  },
+  {
+    "id": "valid-94",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "Ε",
+      "expression": {
+        "kind": "symbol",
+        "name": "Epsilon"
+      }
+    },
+    "text": "Ε"
+  },
+  {
+    "id": "valid-95",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "\\Zeta",
+      "expression": {
+        "kind": "symbol",
+        "name": "Zeta"
+      }
+    },
+    "text": "Ζ"
+  },
+  {
+    "id": "valid-96",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "Ζ",
+      "expression": {
+        "kind": "symbol",
+        "name": "Zeta"
+      }
+    },
+    "text": "Ζ"
+  },
+  {
+    "id": "valid-97",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "\\Eta",
+      "expression": {
+        "kind": "symbol",
+        "name": "Eta"
+      }
+    },
+    "text": "Η"
+  },
+  {
+    "id": "valid-98",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "Η",
+      "expression": {
+        "kind": "symbol",
+        "name": "Eta"
+      }
+    },
+    "text": "Η"
+  },
+  {
+    "id": "valid-99",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "\\Theta",
+      "expression": {
+        "kind": "symbol",
+        "name": "Theta"
+      }
+    },
+    "text": "Θ"
+  },
+  {
+    "id": "valid-100",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "Θ",
+      "expression": {
+        "kind": "symbol",
+        "name": "Theta"
+      }
+    },
+    "text": "Θ"
+  },
+  {
+    "id": "valid-101",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "\\Iota",
+      "expression": {
+        "kind": "symbol",
+        "name": "Iota"
+      }
+    },
+    "text": "Ι"
+  },
+  {
+    "id": "valid-102",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "Ι",
+      "expression": {
+        "kind": "symbol",
+        "name": "Iota"
+      }
+    },
+    "text": "Ι"
+  },
+  {
+    "id": "valid-103",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "\\Kappa",
+      "expression": {
+        "kind": "symbol",
+        "name": "Kappa"
+      }
+    },
+    "text": "Κ"
+  },
+  {
+    "id": "valid-104",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "Κ",
+      "expression": {
+        "kind": "symbol",
+        "name": "Kappa"
+      }
+    },
+    "text": "Κ"
+  },
+  {
+    "id": "valid-105",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "\\Lambda",
+      "expression": {
+        "kind": "symbol",
+        "name": "Lambda"
+      }
+    },
+    "text": "Λ"
+  },
+  {
+    "id": "valid-106",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "Λ",
+      "expression": {
+        "kind": "symbol",
+        "name": "Lambda"
+      }
+    },
+    "text": "Λ"
+  },
+  {
+    "id": "valid-107",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "\\Mu",
+      "expression": {
+        "kind": "symbol",
+        "name": "Mu"
+      }
+    },
+    "text": "Μ"
+  },
+  {
+    "id": "valid-108",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "Μ",
+      "expression": {
+        "kind": "symbol",
+        "name": "Mu"
+      }
+    },
+    "text": "Μ"
+  },
+  {
+    "id": "valid-109",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "\\Nu",
+      "expression": {
+        "kind": "symbol",
+        "name": "Nu"
+      }
+    },
+    "text": "Ν"
+  },
+  {
+    "id": "valid-110",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "Ν",
+      "expression": {
+        "kind": "symbol",
+        "name": "Nu"
+      }
+    },
+    "text": "Ν"
+  },
+  {
+    "id": "valid-111",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "\\Xi",
+      "expression": {
+        "kind": "symbol",
+        "name": "Xi"
+      }
+    },
+    "text": "Ξ"
+  },
+  {
+    "id": "valid-112",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "Ξ",
+      "expression": {
+        "kind": "symbol",
+        "name": "Xi"
+      }
+    },
+    "text": "Ξ"
+  },
+  {
+    "id": "valid-113",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "\\Omicron",
+      "expression": {
+        "kind": "symbol",
+        "name": "Omicron"
+      }
+    },
+    "text": "Ο"
+  },
+  {
+    "id": "valid-114",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "Ο",
+      "expression": {
+        "kind": "symbol",
+        "name": "Omicron"
+      }
+    },
+    "text": "Ο"
+  },
+  {
+    "id": "valid-115",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "\\Pi",
+      "expression": {
+        "kind": "symbol",
+        "name": "Pi"
+      }
+    },
+    "text": "Π"
+  },
+  {
+    "id": "valid-116",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "Π",
+      "expression": {
+        "kind": "symbol",
+        "name": "Pi"
+      }
+    },
+    "text": "Π"
+  },
+  {
+    "id": "valid-117",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "\\Rho",
+      "expression": {
+        "kind": "symbol",
+        "name": "Rho"
+      }
+    },
+    "text": "Ρ"
+  },
+  {
+    "id": "valid-118",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "Ρ",
+      "expression": {
+        "kind": "symbol",
+        "name": "Rho"
+      }
+    },
+    "text": "Ρ"
+  },
+  {
+    "id": "valid-119",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "\\Sigma",
+      "expression": {
+        "kind": "symbol",
+        "name": "Sigma"
+      }
+    },
+    "text": "Σ"
+  },
+  {
+    "id": "valid-120",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "Σ",
+      "expression": {
+        "kind": "symbol",
+        "name": "Sigma"
+      }
+    },
+    "text": "Σ"
+  },
+  {
+    "id": "valid-121",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "\\Tau",
+      "expression": {
+        "kind": "symbol",
+        "name": "Tau"
+      }
+    },
+    "text": "Τ"
+  },
+  {
+    "id": "valid-122",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "Τ",
+      "expression": {
+        "kind": "symbol",
+        "name": "Tau"
+      }
+    },
+    "text": "Τ"
+  },
+  {
+    "id": "valid-123",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "\\Upsilon",
+      "expression": {
+        "kind": "symbol",
+        "name": "Upsilon"
+      }
+    },
+    "text": "Υ"
+  },
+  {
+    "id": "valid-124",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "Υ",
+      "expression": {
+        "kind": "symbol",
+        "name": "Upsilon"
+      }
+    },
+    "text": "Υ"
+  },
+  {
+    "id": "valid-125",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "\\Phi",
+      "expression": {
+        "kind": "symbol",
+        "name": "Phi"
+      }
+    },
+    "text": "Φ"
+  },
+  {
+    "id": "valid-126",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "Φ",
+      "expression": {
+        "kind": "symbol",
+        "name": "Phi"
+      }
+    },
+    "text": "Φ"
+  },
+  {
+    "id": "valid-127",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "\\Chi",
+      "expression": {
+        "kind": "symbol",
+        "name": "Chi"
+      }
+    },
+    "text": "Χ"
+  },
+  {
+    "id": "valid-128",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "Χ",
+      "expression": {
+        "kind": "symbol",
+        "name": "Chi"
+      }
+    },
+    "text": "Χ"
+  },
+  {
+    "id": "valid-129",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "\\Psi",
+      "expression": {
+        "kind": "symbol",
+        "name": "Psi"
+      }
+    },
+    "text": "Ψ"
+  },
+  {
+    "id": "valid-130",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "Ψ",
+      "expression": {
+        "kind": "symbol",
+        "name": "Psi"
+      }
+    },
+    "text": "Ψ"
+  },
+  {
+    "id": "valid-131",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "\\Omega",
+      "expression": {
+        "kind": "symbol",
+        "name": "Omega"
+      }
+    },
+    "text": "Ω"
+  },
+  {
+    "id": "valid-132",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "Ω",
+      "expression": {
+        "kind": "symbol",
+        "name": "Omega"
+      }
+    },
+    "text": "Ω"
+  },
+  {
+    "id": "valid-133",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "\\sum",
+      "expression": {
+        "kind": "symbol",
+        "name": "sum"
+      }
+    },
+    "text": "∑"
+  },
+  {
+    "id": "valid-134",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "∑",
+      "expression": {
+        "kind": "symbol",
+        "name": "sum"
+      }
+    },
+    "text": "∑"
+  },
+  {
+    "id": "valid-135",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "\\integral",
+      "expression": {
+        "kind": "symbol",
+        "name": "integral"
+      }
+    },
+    "text": "∫"
+  },
+  {
+    "id": "valid-136",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "∫",
+      "expression": {
+        "kind": "symbol",
+        "name": "integral"
+      }
+    },
+    "text": "∫"
+  },
+  {
+    "id": "valid-137",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "sin(x)",
+      "expression": {
+        "kind": "call",
+        "name": "sin",
+        "argument": {
+          "kind": "identifier",
+          "value": "x"
+        }
+      }
+    },
+    "text": "sin(x)"
+  },
+  {
+    "id": "valid-138",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "\\sin{x}",
+      "expression": {
+        "kind": "call",
+        "name": "sin",
+        "argument": {
+          "kind": "identifier",
+          "value": "x"
+        }
+      }
+    },
+    "text": "sin(x)"
+  },
+  {
+    "id": "valid-139",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "cos(x)",
+      "expression": {
+        "kind": "call",
+        "name": "cos",
+        "argument": {
+          "kind": "identifier",
+          "value": "x"
+        }
+      }
+    },
+    "text": "cos(x)"
+  },
+  {
+    "id": "valid-140",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "\\cos{x}",
+      "expression": {
+        "kind": "call",
+        "name": "cos",
+        "argument": {
+          "kind": "identifier",
+          "value": "x"
+        }
+      }
+    },
+    "text": "cos(x)"
+  },
+  {
+    "id": "valid-141",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "tan(x)",
+      "expression": {
+        "kind": "call",
+        "name": "tan",
+        "argument": {
+          "kind": "identifier",
+          "value": "x"
+        }
+      }
+    },
+    "text": "tan(x)"
+  },
+  {
+    "id": "valid-142",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "\\tan{x}",
+      "expression": {
+        "kind": "call",
+        "name": "tan",
+        "argument": {
+          "kind": "identifier",
+          "value": "x"
+        }
+      }
+    },
+    "text": "tan(x)"
+  },
+  {
+    "id": "valid-143",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "log(x)",
+      "expression": {
+        "kind": "call",
+        "name": "log",
+        "argument": {
+          "kind": "identifier",
+          "value": "x"
+        }
+      }
+    },
+    "text": "log(x)"
+  },
+  {
+    "id": "valid-144",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "\\log{x}",
+      "expression": {
+        "kind": "call",
+        "name": "log",
+        "argument": {
+          "kind": "identifier",
+          "value": "x"
+        }
+      }
+    },
+    "text": "log(x)"
+  },
+  {
+    "id": "valid-145",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "ln(x)",
+      "expression": {
+        "kind": "call",
+        "name": "ln",
+        "argument": {
+          "kind": "identifier",
+          "value": "x"
+        }
+      }
+    },
+    "text": "ln(x)"
+  },
+  {
+    "id": "valid-146",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "\\ln{x}",
+      "expression": {
+        "kind": "call",
+        "name": "ln",
+        "argument": {
+          "kind": "identifier",
+          "value": "x"
+        }
+      }
+    },
+    "text": "ln(x)"
+  },
+  {
+    "id": "valid-147",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "exp(x)",
+      "expression": {
+        "kind": "call",
+        "name": "exp",
+        "argument": {
+          "kind": "identifier",
+          "value": "x"
+        }
+      }
+    },
+    "text": "exp(x)"
+  },
+  {
+    "id": "valid-148",
+    "valid": true,
+    "value": {
+      "formatVersion": 1,
+      "source": "\\exp{x}",
+      "expression": {
+        "kind": "call",
+        "name": "exp",
+        "argument": {
+          "kind": "identifier",
+          "value": "x"
+        }
+      }
+    },
+    "text": "exp(x)"
+  },
+  {
+    "id": "invalid-source-0",
+    "valid": false,
+    "source": ""
+  },
+  {
+    "id": "invalid-source-1",
+    "valid": false,
+    "source": "a<b<c"
+  },
+  {
+    "id": "invalid-source-2",
+    "valid": false,
+    "source": "x^2^3"
+  },
+  {
+    "id": "invalid-source-3",
+    "valid": false,
+    "source": "x_1_2"
+  },
+  {
+    "id": "invalid-source-4",
+    "valid": false,
+    "source": "x^-2"
+  },
+  {
+    "id": "invalid-source-5",
+    "valid": false,
+    "source": "\\frac{a}"
+  },
+  {
+    "id": "invalid-source-6",
+    "valid": false,
+    "source": "\\frac{}{b}"
+  },
+  {
+    "id": "invalid-source-7",
+    "valid": false,
+    "source": "\\sqrt[3]{x}"
+  },
+  {
+    "id": "invalid-source-8",
+    "valid": false,
+    "source": "\\int_0^1 x"
+  },
+  {
+    "id": "invalid-source-9",
+    "valid": false,
+    "source": "2x"
+  },
+  {
+    "id": "invalid-source-10",
+    "valid": false,
+    "source": "(a)(b)"
+  },
+  {
+    "id": "invalid-source-11",
+    "valid": false,
+    "source": "x!!"
+  },
+  {
+    "id": "invalid-source-12",
+    "valid": false,
+    "source": "sin()"
+  },
+  {
+    "id": "invalid-source-13",
+    "valid": false,
+    "source": "sin(a,b)"
+  },
+  {
+    "id": "invalid-source-14",
+    "valid": false,
+    "source": "sin x"
+  },
+  {
+    "id": "invalid-source-15",
+    "valid": false,
+    "source": "f(x)"
+  },
+  {
+    "id": "invalid-source-16",
+    "valid": false,
+    "source": "eval(x)"
+  },
+  {
+    "id": "invalid-source-17",
+    "valid": false,
+    "source": "\\unknown{x}"
+  },
+  {
+    "id": "invalid-source-18",
+    "valid": false,
+    "source": "<script>alert(1)</script>"
+  },
+  {
+    "id": "invalid-source-19",
+    "valid": false,
+    "source": "\\href{https://example.invalid}{x}"
+  },
+  {
+    "id": "invalid-source-20",
+    "valid": false,
+    "source": "\\input{file}"
+  },
+  {
+    "id": "invalid-source-21",
+    "valid": false,
+    "source": "javascript:alert(1)"
+  },
+  {
+    "id": "invalid-source-22",
+    "valid": false,
+    "source": "x=\"<iframe>\""
+  },
+  {
+    "id": "invalid-source-23",
+    "valid": false,
+    "source": "\ud800"
+  },
+  {
+    "id": "invalid-source-24",
+    "valid": false,
+    "source": "\udc00"
+  },
+  {
+    "id": "invalid-source-25",
+    "valid": false,
+    "source": "😀"
+  },
+  {
+    "id": "invalid-source-26",
+    "valid": false,
+    "source": "a +b"
+  },
+  {
+    "id": "invalid-source-27",
+    "valid": false,
+    "source": "é"
+  },
+  {
+    "id": "invalid-source-28",
+    "valid": false,
+    "source": "á"
+  },
+  {
+    "id": "invalid-source-29",
+    "valid": false,
+    "source": "a                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                "
+  },
+  {
+    "id": "invalid-source-30",
+    "valid": false,
+    "source": "α                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               "
+  },
+  {
+    "id": "invalid-source-31",
+    "valid": false,
+    "source": "((((((((((((x))))))))))))"
+  },
+  {
+    "id": "invalid-source-32",
+    "valid": false,
+    "source": "------------x"
+  },
+  {
+    "id": "invalid-source-33",
+    "valid": false,
+    "source": "\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{\\sqrt{x}}}}}}}}}}}}"
+  },
+  {
+    "id": "invalid-source-34",
+    "valid": false,
+    "source": "\\sqrt{\\sqrt{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{1}{1}}{\\frac{1}{1}}}{\\frac{\\frac{1}{1}}{\\frac{1}{1}}}}{\\frac{\\frac{\\frac{1}{1}}{\\frac{1}{1}}}{\\frac{\\frac{1}{1}}{\\frac{1}{1}}}}}{\\frac{\\frac{\\frac{\\frac{1}{1}}{\\frac{1}{1}}}{\\frac{\\frac{1}{1}}{\\frac{1}{1}}}}{\\frac{\\frac{\\frac{1}{1}}{\\frac{1}{1}}}{\\frac{\\frac{1}{1}}{\\frac{1}{1}}}}}}{\\frac{\\frac{\\frac{\\frac{\\frac{1}{1}}{\\frac{1}{1}}}{\\frac{\\frac{1}{1}}{\\frac{1}{1}}}}{\\frac{\\frac{\\frac{1}{1}}{\\frac{1}{1}}}{\\frac{\\frac{1}{1}}{\\frac{1}{1}}}}}{\\frac{\\frac{\\frac{\\frac{1}{1}}{\\frac{1}{1}}}{\\frac{\\frac{1}{1}}{\\frac{1}{1}}}}{\\frac{\\frac{\\frac{1}{1}}{\\frac{1}{1}}}{\\frac{\\frac{1}{1}}{\\frac{1}{1}}}}}}}{\\frac{\\frac{\\frac{\\frac{\\frac{\\frac{1}{1}}{\\frac{1}{1}}}{\\frac{\\frac{1}{1}}{\\frac{1}{1}}}}{\\frac{\\frac{\\frac{1}{1}}{\\frac{1}{1}}}{\\frac{\\frac{1}{1}}{\\frac{1}{1}}}}}{\\frac{\\frac{\\frac{\\frac{1}{1}}{\\frac{1}{1}}}{\\frac{\\frac{1}{1}}{\\frac{1}{1}}}}{\\frac{\\frac{\\frac{1}{1}}{\\frac{1}{1}}}{\\frac{\\frac{1}{1}}{\\frac{1}{1}}}}}}{\\frac{\\frac{\\frac{\\frac{\\frac{1}{1}}{\\frac{1}{1}}}{\\frac{\\frac{1}{1}}{\\frac{1}{1}}}}{\\frac{\\frac{\\frac{1}{1}}{\\frac{1}{1}}}{\\frac{\\frac{1}{1}}{\\frac{1}{1}}}}}{\\frac{\\frac{\\frac{\\frac{1}{1}}{\\frac{1}{1}}}{\\frac{\\frac{1}{1}}{\\frac{1}{1}}}}{\\frac{\\frac{\\frac{1}{1}}{\\frac{1}{1}}}{\\frac{\\frac{1}{1}}{\\frac{1}{1}}}}}}}}}"
+  },
+  {
+    "id": "invalid-source-35",
+    "valid": false,
+    "source": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  {
+    "id": "invalid-source-36",
+    "valid": false,
+    "source": "11111111111111111111111111111111111111111111111111111111111111111"
+  },
+  {
+    "id": "invalid-source-37",
+    "valid": false,
+    "source": "1."
+  },
+  {
+    "id": "invalid-source-38",
+    "valid": false,
+    "source": ".5"
+  },
+  {
+    "id": "invalid-source-39",
+    "valid": false,
+    "source": "1e-3"
+  },
+  {
+    "id": "invalid-value-0",
+    "valid": false,
+    "value": null
+  },
+  {
+    "id": "invalid-value-1",
+    "valid": false,
+    "value": []
+  },
+  {
+    "id": "invalid-value-2",
+    "valid": false,
+    "value": {
+      "formatVersion": 2,
+      "source": "x",
+      "expression": {
+        "kind": "identifier",
+        "value": "x"
+      }
+    }
+  },
+  {
+    "id": "invalid-value-3",
+    "valid": false,
+    "value": {
+      "formatVersion": 1,
+      "source": "x",
+      "expression": {
+        "kind": "identifier",
+        "value": "x"
+      },
+      "html": "<b>x</b>"
+    }
+  },
+  {
+    "id": "invalid-value-4",
+    "valid": false,
+    "value": {
+      "formatVersion": 1,
+      "source": "x",
+      "expression": {
+        "kind": "future",
+        "value": "x"
+      }
+    }
+  },
+  {
+    "id": "invalid-value-5",
+    "valid": false,
+    "value": {
+      "formatVersion": 1,
+      "source": "x",
+      "expression": {
+        "kind": "identifier",
+        "value": "x",
+        "onclick": "alert(1)"
+      }
+    }
+  },
+  {
+    "id": "invalid-value-6",
+    "valid": false,
+    "value": {
+      "formatVersion": 1,
+      "source": "x",
+      "expression": {
+        "kind": "number",
+        "value": "NaN"
+      }
+    }
+  },
+  {
+    "id": "invalid-value-7",
+    "valid": false,
+    "value": {
+      "formatVersion": 1,
+      "source": "x",
+      "expression": {
+        "kind": "symbol",
+        "name": "url"
+      }
+    }
+  },
+  {
+    "id": "invalid-value-8",
+    "valid": false,
+    "value": {
+      "formatVersion": 1,
+      "source": "x",
+      "expression": {
+        "kind": "script",
+        "base": {
+          "kind": "identifier",
+          "value": "x"
+        }
+      }
+    }
+  },
+  {
+    "id": "invalid-value-9",
+    "valid": false,
+    "value": {
+      "formatVersion": 1,
+      "source": "x",
+      "expression": {
+        "kind": "script",
+        "base": {
+          "kind": "identifier",
+          "value": "x"
+        },
+        "superscript": null
+      }
+    }
+  },
+  {
+    "id": "invalid-value-10",
+    "valid": false,
+    "value": {
+      "formatVersion": 1,
+      "source": "y",
+      "expression": {
+        "kind": "identifier",
+        "value": "x"
+      }
+    }
+  },
+  {
+    "id": "invalid-value-11",
+    "valid": false,
+    "value": {
+      "formatVersion": 1,
+      "source": "(x)",
+      "expression": {
+        "kind": "identifier",
+        "value": "x"
+      }
+    }
+  },
+  {
+    "id": "invalid-value-12",
+    "valid": false,
+    "value": {
+      "formatVersion": 1,
+      "source": "x",
+      "expression": {
+        "kind": "call",
+        "name": "eval",
+        "argument": {
+          "kind": "identifier",
+          "value": "x"
+        }
+      }
+    }
+  },
+  {
+    "id": "invalid-value-13",
+    "valid": false,
+    "value": {
+      "formatVersion": 1,
+      "source": "x",
+      "expression": {
+        "kind": "identifier",
+        "value": "x"
+      },
+      "Source": "x"
+    }
+  },
+  {
+    "id": "invalid-value-14",
+    "valid": false,
+    "value": {
+      "formatVersion": 1,
+      "source": "x",
+      "expression": {
+        "kind": "identifier",
+        "value": "x"
+      },
+      "": "unexpected"
+    }
+  }
+]

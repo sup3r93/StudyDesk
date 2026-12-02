@@ -5,12 +5,13 @@ using StudyDesk.Contracts;
 namespace StudyDesk.Desktop.Core.Export;
 
 internal sealed record ExportMark(string Type, JsonElement Attributes);
-internal sealed record ExportNode(string Type, string Text, JsonElement Attributes, IReadOnlyList<ExportNode> Children, IReadOnlyList<ExportMark> Marks, DocumentPageLayout? Layout = null);
+internal sealed record ExportNode(string Type, string Text, JsonElement Attributes, IReadOnlyList<ExportNode> Children, IReadOnlyList<ExportMark> Marks, DocumentPageLayout? Layout = null, EquationData? Equation = null, DrawingData? Drawing = null, TextBoxLayout? TextBox = null);
 
 /// <summary>Reads the current editor schema explicitly, refusing future fields instead of silently deleting them during export.</summary>
 internal sealed class DocumentExportReader(CancellationToken cancellationToken)
 {
     private int nodes;
+    private int formatVersion = 1;
     private static readonly string[] Fonts = ["Segoe UI", "Arial", "Calibri", "Cambria", "Georgia", "Times New Roman", "Consolas"];
 
     internal ExportNode Read(JsonElement value, int depth = 0)
@@ -22,6 +23,9 @@ internal sealed class DocumentExportReader(CancellationToken cancellationToken)
         string allowed = type switch
         {
             "doc" => "|pageFormat|pageOrientation|pageMarginMm|documentFormatVersion|layout|",
+            "equation" when formatVersion == 3 => "|equation|",
+            "drawing" when formatVersion == 3 => "|drawing|",
+            "textBox" when formatVersion == 3 => "|layout|",
             "paragraph" => "|textAlign|lineHeight|",
             "heading" => "|level|textAlign|lineHeight|",
             "orderedList" => "|start|type|",
@@ -53,7 +57,12 @@ internal sealed class DocumentExportReader(CancellationToken cancellationToken)
         DocumentPageLayout? layout = null;
         if (type == "doc")
         {
-            try { layout = DocumentLayoutContract.ReadLayout(value); }
+            try
+            {
+                layout = DocumentLayoutContract.ReadLayout(value);
+                formatVersion = DocumentObjectContract.ReadVersion(value);
+                if (formatVersion == 3) { DocumentObjectContract.Validate(value); }
+            }
             catch (System.IO.InvalidDataException) { throw Invalid(); }
         }
         ValidateAttributes(type, attributes);
@@ -88,7 +97,10 @@ internal sealed class DocumentExportReader(CancellationToken cancellationToken)
         ValidateChildren(type, children);
         if (depth == 0 && type != "doc") { throw Invalid(); }
         if (depth != 0 && type == "doc") { throw Invalid(); }
-        return new ExportNode(type, text, attributes, children.AsReadOnly(), marks.AsReadOnly(), layout);
+        EquationData? equation = type == "equation" ? EquationDataContract.Read(attributes.GetProperty("equation")) : null;
+        DrawingData? drawing = type == "drawing" ? DrawingDataContract.Read(attributes.GetProperty("drawing")) : null;
+        TextBoxLayout? textBox = type == "textBox" ? DrawingDataContract.ReadTextBoxLayout(attributes.GetProperty("layout")) : null;
+        return new ExportNode(type, text, attributes, children.AsReadOnly(), marks.AsReadOnly(), layout, equation, drawing, textBox);
     }
 
     internal static bool Has(JsonElement attrs, string name) => attrs.ValueKind == JsonValueKind.Object && attrs.TryGetProperty(name, out JsonElement value) && value.ValueKind != JsonValueKind.Null;
@@ -109,13 +121,14 @@ internal sealed class DocumentExportReader(CancellationToken cancellationToken)
             "tableRow" => children.Count != 0 && children.All(child => child.Type is "tableCell" or "tableHeader"),
             "blockquote" or "studyCallout" or "tableCell" or "tableHeader" => children.Count != 0 && children.All(IsBlock),
             "doc" => children.All(IsBlock),
+            "textBox" => children.Count != 0 && children.All(child => child.Type is "paragraph" or "heading" or "codeBlock" or "blockquote" or "bulletList" or "orderedList" or "taskList" or "table" or "horizontalRule" or "image" or "studyCallout" or "equation" or "drawing"),
             _ => children.Count == 0,
         };
         if (!valid) { throw Invalid(); }
     }
 
     private static bool IsBlock(ExportNode node) => node.Type is "paragraph" or "heading" or "codeBlock" or "blockquote" or "bulletList"
-        or "orderedList" or "taskList" or "table" or "horizontalRule" or "pageBreak" or "image" or "studyCallout" or "guidedDiagram" or "questionAnswer";
+        or "orderedList" or "taskList" or "table" or "horizontalRule" or "pageBreak" or "image" or "studyCallout" or "guidedDiagram" or "questionAnswer" or "equation" or "drawing" or "textBox";
 
     private void ValidateAttributes(string type, JsonElement attrs)
     {

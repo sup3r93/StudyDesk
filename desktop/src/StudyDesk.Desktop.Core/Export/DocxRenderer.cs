@@ -71,8 +71,73 @@ internal sealed class DocxRenderer(ExportLabels labels, HashSet<string> warnings
                 Paragraph(writer, labels["question"], "Heading3"); Paragraph(writer, DocumentExportReader.Text(node.Attributes, "question"));
                 Paragraph(writer, labels["answer"], "Heading3"); Paragraph(writer, DocumentExportReader.Text(node.Attributes, "answer")); break;
             case "guidedDiagram": Diagram(writer, node.Attributes); break;
+            case "equation": Equation(writer, node.Equation!); break;
+            case "drawing":
+                warnings.Add("drawing_layout_simplified");
+                Paragraph(writer, labels[node.Drawing!.Kind.ToString().ToLowerInvariant()], "Heading3");
+                Paragraph(writer, labels["drawingSimplified"]);
+                Paragraph(writer, node.Drawing.Text); break;
+            case "textBox":
+                warnings.Add("text_box_layout_simplified");
+                Paragraph(writer, labels["textBox"], "Heading3");
+                Paragraph(writer, labels["textBoxSimplified"]);
+                foreach (ExportNode child in node.Children) { Block(writer, child, context); }
+                break;
             default: throw new DocumentExportException("unsupported_schema");
         }
+    }
+
+
+    private const string MathNamespace = "http://schemas.openxmlformats.org/officeDocument/2006/math";
+    private void Equation(XmlWriter writer, EquationData value)
+    {
+        warnings.Add("equation_layout_simplified");
+        Paragraph(writer, labels["equation"], "Heading3");
+        Paragraph(writer, labels["equationSimplified"]);
+        Start(writer, "p"); MathStart(writer, "oMathPara"); MathStart(writer, "oMath");
+        MathExpression(writer, value.Expression);
+        writer.WriteEndElement(); writer.WriteEndElement(); writer.WriteEndElement();
+        Paragraph(writer, labels["equationText"] + ": " + EquationDataContract.ToText(value));
+        Paragraph(writer, labels["equationSource"] + ": " + EquationDataContract.ToSource(value));
+    }
+    private void MathExpression(XmlWriter writer, EquationExpression expression)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        switch (expression)
+        {
+            case EquationNumber n: MathRun(writer, n.Value); break;
+            case EquationIdentifier n: MathRun(writer, n.Value); break;
+            case EquationSymbol n: MathRun(writer, EquationDataContract.ToText(EquationDataContract.Parse("\\" + n.Name))); break;
+            case EquationUnary n: MathRun(writer, n.Operator); MathExpression(writer, n.Operand); break;
+            case EquationBinary n: MathExpression(writer, n.Left); MathRun(writer, " " + n.Operator + " "); MathExpression(writer, n.Right); break;
+            case EquationGroup n:
+                MathRun(writer, n.Delimiter == "parentheses" ? "(" : "{"); MathExpression(writer, n.Expression); MathRun(writer, n.Delimiter == "parentheses" ? ")" : "}"); break;
+            case EquationFraction n:
+                MathStart(writer, "f"); MathChild(writer, "num", n.Numerator); MathChild(writer, "den", n.Denominator); writer.WriteEndElement(); break;
+            case EquationRoot n:
+                MathStart(writer, "rad"); MathStart(writer, "radPr"); MathStart(writer, "degHide");
+                writer.WriteAttributeString("m", "val", MathNamespace, "1"); writer.WriteEndElement(); writer.WriteEndElement();
+                MathStart(writer, "deg"); writer.WriteEndElement(); MathChild(writer, "e", n.Radicand); writer.WriteEndElement(); break;
+            case EquationScript n:
+                MathStart(writer, n.Subscript is not null ? n.Superscript is not null ? "sSubSup" : "sSub" : "sSup");
+                MathChild(writer, "e", n.Base);
+                if (n.Subscript is not null) { MathChild(writer, "sub", n.Subscript); }
+                if (n.Superscript is not null) { MathChild(writer, "sup", n.Superscript); }
+                writer.WriteEndElement(); break;
+            case EquationFactorial n: MathExpression(writer, n.Operand); MathRun(writer, "!"); break;
+            case EquationCall n: MathRun(writer, n.Name + "("); MathExpression(writer, n.Argument); MathRun(writer, ")"); break;
+            default: throw new DocumentExportException("unsupported_schema");
+        }
+    }
+    private void MathChild(XmlWriter writer, string name, EquationExpression value)
+    {
+        MathStart(writer, name); MathExpression(writer, value); writer.WriteEndElement();
+    }
+    private static void MathStart(XmlWriter writer, string name) => writer.WriteStartElement("m", name, MathNamespace);
+    private static void MathRun(XmlWriter writer, string value)
+    {
+        MathStart(writer, "r"); MathStart(writer, "t"); writer.WriteAttributeString("xml", "space", "http://www.w3.org/XML/1998/namespace", "preserve");
+        writer.WriteString(value); writer.WriteEndElement(); writer.WriteEndElement();
     }
 
     private static void ParagraphProperties(XmlWriter writer, ExportNode node, BlockContext context, int? numberingId = null)

@@ -180,6 +180,13 @@
           "StudyDesk.Contracts": "[1.0.0, )"
         }
       },
+      "studydesk.server.core": {
+        "type": "Project",
+        "dependencies": {
+          "Microsoft.Data.Sqlite": "[10.0.15, )",
+          "StudyDesk.Contracts": "[1.0.0, )"
+        }
+      },
       "CefSharp.Wpf.NETCore": {
         "type": "CentralTransitive",
         "requested": "[156.0.300, )",

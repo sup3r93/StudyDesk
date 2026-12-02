@@ -258,7 +258,7 @@ test('all requested preset records are frozen physical options and satisfy the s
 test('missing, aliased, null, fractional, out-of-range and future layout metadata are rejected rather than repaired', () => {
   for (const layout of invalidLayouts())
     assert.throws(() => getDocumentPageLayout(attributes(layout)));
-  for (const version of [null, 0, 1, 3, '2', 2.5, NaN, Infinity])
+  for (const version of [null, 0, 1, 4, '2', 2.5, NaN, Infinity])
     assert.throws(() => getDocumentPageLayout({ documentFormatVersion: version, layout: custom }));
   for (const attrs of [
     null,
@@ -388,7 +388,7 @@ test('future or malformed loads leave the selected old document untouched and ca
       native = nativeState(editor),
       snapshot = native.snapshot();
     for (const attrs of [
-      { documentFormatVersion: 3, layout: custom },
+      { documentFormatVersion: 4, layout: custom },
       { documentFormatVersion: 1 },
       { ...attributes(), future: true },
       attributes({ ...custom, css: 'width:1px' }),
@@ -405,7 +405,7 @@ test('future or malformed loads leave the selected old document untouched and ca
   const future = new Editor({
     element: null,
     extensions: createDocumentExtensions(),
-    content: { type: 'doc', attrs: { documentFormatVersion: 3, layout: custom }, content: body },
+    content: { type: 'doc', attrs: { documentFormatVersion: 4, layout: custom }, content: body },
   });
   try {
     unchanged(future, () => applyPageLayout(future, custom));
