@@ -147,6 +147,8 @@ internal static class RichRuntimeWorkflow
         private bool reloadReturned;
         private bool reloadedBodyVerified;
         private bool freshSessionVerified;
+        private bool pointerCoordinatesObserved;
+        private PointerCoordinates pointerCoordinates;
 
         internal Runner(MainWindow window, ChromiumWebBrowser browser, SqliteLocalWorkspaceStore store, PageDto original,
             Action<string> stage, Action<object?> diagnostics)
@@ -345,7 +347,7 @@ internal static class RichRuntimeWorkflow
                 stage(editPhase + "-locale");
                 await LanguageAsync(language);
                 stage(editPhase + "-select");
-                await SelectAsync(tool);
+                await SelectAsync(tool, editPhase + "-select");
                 stage(editPhase + "-prepare");
                 await PrepareAsync(tool, editing: true);
                 stage(editPhase + "-open");
@@ -379,7 +381,7 @@ internal static class RichRuntimeWorkflow
             stage(phase + "-reset");
             await ResetAsync(DocumentWith(tool));
             stage(phase + "-select");
-            await SelectAsync(tool);
+            await SelectAsync(tool, phase + "-select");
             stage(phase + "-prepare");
             await PrepareAsync(tool, editing: true);
             stage(phase + "-open");
@@ -655,12 +657,19 @@ internal static class RichRuntimeWorkflow
         {
             await ActAsync(P("prepare", tool, editing)); await RequireAsync(P("captureStableGeometry"));
         }
-        private async Task SelectAsync(string tool)
+        private async Task SelectAsync(string tool, string? phase = null)
         {
-            await ClickAsync(A("pointForRichNode", tool, 0)); await RequireAsync(P("selectionOffersEdit"));
+            string selectionPhase = phase ?? "rich-object-select-" + tool;
+            await ClickAsync(A("pointForRichNode", tool, 0), selectionPhase);
+            stage(selectionPhase + "-offers-edit");
+            await RequireAsync(P("selectionOffersEdit"));
         }
-        private async Task ClickAsync(string expression)
+        private async Task ClickAsync(string expression, string? phase = null)
         {
+            pointerCoordinatesObserved = false;
+            if (phase is not null) { stage(phase + "-single-click-ready"); }
+            await RequireAsync(A("singleClickReady"));
+            if (phase is not null) { stage(phase + "-point"); }
             JavascriptResponse response = await browser.EvaluateScriptAsync(expression).WaitAsync(TimeSpan.FromSeconds(5), token);
             if (!response.Success || response.Result is not string json) { throw new InvalidOperationException("A CEF click location is unavailable."); }
             using JsonDocument point = JsonDocument.Parse(json);
@@ -676,6 +685,10 @@ internal static class RichRuntimeWorkflow
                 throw new InvalidOperationException("CEF view/DPI coordinates are inconsistent.");
             }
             MouseEvent location = new(checked((int)Math.Round(x * ratioX)), checked((int)Math.Round(y * ratioY)), CefEventFlags.None);
+            pointerCoordinates = new PointerCoordinates(x, y, location.X, location.Y, width, height,
+                rect.Width, rect.Height, ratioX, ratioY, dpi.DpiScaleX, dpi.DpiScaleY, browser.DpiScaleFactor);
+            pointerCoordinatesObserved = true;
+            if (phase is not null) { stage(phase + "-dispatch"); }
             IBrowserHost host = browser.GetBrowser().GetHost(); host.SendFocusEvent(true);
             host.SendMouseClickEvent(location, MouseButtonType.Left, mouseUp: false, clickCount: 1);
             host.SendMouseClickEvent(location, MouseButtonType.Left, mouseUp: true, clickCount: 1);
@@ -827,6 +840,8 @@ internal static class RichRuntimeWorkflow
                     reloadReturned,
                     reloadedBodyVerified,
                     freshSessionVerified,
+                    pointerCoordinatesObserved,
+                    pointerCoordinates,
                 });
             }
             catch (Exception)
@@ -860,5 +875,8 @@ internal static class RichRuntimeWorkflow
         private void Cleanup(Action action) { try { action(); } catch (Exception error) { cleanupFailure ??= ExceptionDispatchInfo.Capture(error); } }
         private sealed record Snapshot(string Raw, string Body, int Sequence);
         private readonly record struct Counters(int Received, int Changes, int Captures, int Saves);
+        private readonly record struct PointerCoordinates(double CssX, double CssY, int CefX, int CefY,
+            double CssWidth, double CssHeight, int ViewWidth, int ViewHeight, double RatioX, double RatioY,
+            double WpfScaleX, double WpfScaleY, double BrowserScale);
     }
 }

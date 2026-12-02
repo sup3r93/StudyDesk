@@ -357,3 +357,53 @@ solo come booleani; i loro valori non vengono registrati. Predicati, azioni, con
 rimangono invariati. Nessun fallback o retry nasconde un fallimento; l’errore e lo stadio originali
 restano prioritari. La diagnosi richiede la prossima esecuzione CEF isolata; qui non vengono avviati
 Runtime o GUI.
+
+## Independent single-click precondition (private R43)
+
+Run 46921248659 on head 39a91ed6aa7beacaf6df4ff0b92f7025b97234f0 localized the timeout to
+`rich-edit-undo-name-equation-en-select`, before the save/reload checkpoints. The earlier
+square-root expectation in the failure summary belonged to a previous render and does not describe
+the current fraction or establish a rendering defect.
+
+The pinned ProseMirror View 1.44.0 source classifies mouse presses by `Date.now()`, position and
+button: a nearby second press within 500 milliseconds becomes a double click independently of CEF's
+`clickCount=1`. Native document replacement reuses the same `EditorView` and its input state. The
+quick Italian → English test iterations can therefore produce a different gesture from the declared
+independent single click. This is a source-supported mechanism, not proof of the previous run's
+event timing.
+
+Before computing any native click point, a passive precondition now waits for at least 501
+milliseconds after the renderer-observed trusted editor mousedown has finished bubbling. The initial
+observer-install time is a conservative baseline for an earlier unobserved click. Capture listeners
+collect trusted event/hit facts; the document-bubble timestamp follows the ProseMirror handler. An
+unfinished observed event cannot satisfy readiness. The precondition uses the existing five-second
+observation bound and the unchanged 120-second flow deadline. It dispatches exactly one CEF down/up
+pair, without Ctrl-click, repeated action, extra focus, private input-state access or product
+change. Every selection/edit/name/render/save assertion remains mandatory.
+
+Failure-only diagnostics add finite CSS/CEF/view/DPI coordinates, event counts, trust/hit flags,
+elapsed gaps, selected-node/DOM-selection flags and edit-button visibility/enabled state. Absolute
+timestamps, node IDs and text are never reported. Listeners are removed by fixture cleanup. The next
+isolated CEF run must confirm the single-click hypothesis; double-click behavior is not qualified by
+this workflow. No local Runtime or GUI is executed.
+
+### Italiano
+
+La nuova CI ha localizzato il timeout nella selezione dell’equazione in inglese, prima di save o
+reload. La vecchia aspettativa della radice nella diagnostica apparteneva a una verifica precedente
+e non dimostra un errore della frazione corrente.
+
+ProseMirror 1.44.0 classifica come doppio clic una seconda pressione vicina entro 500 ms, senza
+affidarsi al `clickCount=1` di CEF. Il caricamento nativo conserva lo stesso `EditorView` e il suo
+stato dei clic: le rapide iterazioni italiano → inglese possono quindi inviare un gesto diverso dal
+singolo clic indipendente previsto dal test. Il meccanismo è verificato nel sorgente, ma il suo
+verificarsi nella CI resta da confermare.
+
+La precondizione passiva attende almeno 501 ms dall’ultimo mousedown trusted completato, prima di
+calcolare il punto e inviare una sola coppia CEF down/up. L’installazione dell’observer vale come
+baseline conservativa per clic precedenti non osservati. Rimangono i limiti di cinque secondi per
+osservazione e 120 per il flusso. Nessun fallback, Ctrl-click, ripetizione, focus aggiuntivo o
+accesso agli interni ProseMirror modifica il prodotto o sostituisce le assertion. La diagnostica
+registra solo coordinate finite, delta, contatori e booleani; i listener vengono rimossi nel
+cleanup. La prossima CI reale deve confermare l’ipotesi; il doppio clic non è qualificato. Qui non
+vengono avviati Runtime o GUI.
