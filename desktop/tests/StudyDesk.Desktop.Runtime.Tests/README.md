@@ -318,3 +318,42 @@ La diagnostica contiene solo booleani, numeri e stadi fissi. `richProcessRestart
 dichiara il gate esterno ancora aperto: ricaricamento nativo e riapertura SQLite non equivalgono a
 riavvio completo del processo CEF. Tutte le prove runtime attendono il runner remoto; parsing e
 compilazione non qualificano resa grafica, accessibilità o equivalenza Word/stampa.
+
+## Rich-equation failure localization (private R40)
+
+The first real format-3 CI run (46916677829, head 68f5be846a9b524cd3fd026c727f41a7043ff775) timed
+out with `TaskCanceledException` at the broad `rich-update-save-fresh-load-equation` stage. Earlier
+popup and native workflows passed, but the complete rich matrix did not. One equation in the JSON, a
+closed popup and editor focus do not prove MathML layout, durable save or successful reload. The
+stage contained three updated-render checks, native save and fresh-session loading. Static review
+has not established a product defect or a harness mismatch.
+
+This diagnostic revision preserves every predicate, timeout, action and comparison. It separates
+selection/open/name/change, actual markup before save, save invocation/return/CAS proof, reload
+invocation/return/body equality/fresh session, and both actual-markup checks after load. The only
+additional argument to the equation observer is the expected source, retained privately for a
+failure-only boolean comparison; it does not participate in the passing predicate.
+
+Before cleanup, the existing two-second failure-only collection reports fixed-key booleans and
+numbers: completed phases, native counters at phase entry and failure, elapsed time/cancellation,
+save/reload checkpoints, saved-body equality, and each equation predicate component with measured
+bounds. Raw body/source/label/identity values are never returned. Diagnostic failure cannot replace
+the first exception or its stage. There is no fallback focus, click, retry, wider timeout or skipped
+assertion. The next real isolated CEF run remains required; local preparation executes no GUI or
+Runtime.
+
+### Italiano
+
+La prima CI reale del formato 3 è scaduta nello stadio ampio di aggiornamento/salvataggio/reload
+dell’equazione. I flussi precedenti sono passati, ma non l’intera matrice ricca. Un’equazione nel
+JSON, popup chiuso e focus nell’editor non provano resa MathML, commit persistente o reload
+riuscito. La lettura statica non dimostra ancora un difetto del prodotto o un’incompatibilità del
+test.
+
+La revisione aggiunge soltanto sottostadi e diagnostica d’errore entro due secondi, prima del
+cleanup: checkpoint di save/CAS/reload, contatori iniziali e correnti, tempo/cancellazione e
+condizioni della resa con misure numeriche. Body, sorgente, etichetta e identità sono confrontati
+solo come booleani; i loro valori non vengono registrati. Predicati, azioni, confronti e timeout
+rimangono invariati. Nessun fallback o retry nasconde un fallimento; l’errore e lo stadio originali
+restano prioritari. La diagnosi richiede la prossima esecuzione CEF isolata; qui non vengono avviati
+Runtime o GUI.

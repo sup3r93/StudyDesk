@@ -138,6 +138,15 @@ internal static class RichRuntimeWorkflow
         private bool installed;
         private ExceptionDispatchInfo? primaryFailure;
         private ExceptionDispatchInfo? cleanupFailure;
+        private long startedAtMilliseconds;
+        private Counters persistenceStarted;
+        private bool saveInvoked;
+        private bool saveReturned;
+        private bool casVerified;
+        private bool reloadInvoked;
+        private bool reloadReturned;
+        private bool reloadedBodyVerified;
+        private bool freshSessionVerified;
 
         internal Runner(MainWindow window, ChromiumWebBrowser browser, SqliteLocalWorkspaceStore store, PageDto original,
             Action<string> stage, Action<object?> diagnostics)
@@ -157,6 +166,7 @@ internal static class RichRuntimeWorkflow
             using CancellationTokenSource deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
             deadline.CancelAfter(TimeSpan.FromSeconds(120));
             token = deadline.Token;
+            startedAtMilliseconds = Environment.TickCount64;
             try
             {
                 timer.Stop();
@@ -325,41 +335,86 @@ internal static class RichRuntimeWorkflow
 
         private async Task UpdateAndPersistAsync(string tool)
         {
+            BeginPersistenceObservation();
             string[] languages = ["it", "en"];
             foreach (string language in languages)
             {
-                stage("rich-edit-undo-name-" + tool + "-" + language);
-                await ResetAsync(DocumentWith(tool)); await LanguageAsync(language);
-                await SelectAsync(tool); await PrepareAsync(tool, editing: true);
-                await ActAsync(P("open")); await RequireAsync(P("popupReady"));
+                string editPhase = "rich-edit-undo-name-" + tool + "-" + language;
+                stage(editPhase + "-load");
+                await ResetAsync(DocumentWith(tool));
+                stage(editPhase + "-locale");
+                await LanguageAsync(language);
+                stage(editPhase + "-select");
+                await SelectAsync(tool);
+                stage(editPhase + "-prepare");
+                await PrepareAsync(tool, editing: true);
+                stage(editPhase + "-open");
+                await ActAsync(P("open"));
+                stage(editPhase + "-popup-ready");
+                await RequireAsync(P("popupReady"));
+                stage(editPhase + "-name");
                 await ActAsync(P("applyNameEquivalent"));
                 if (tool == "textBox") { await ActAsync(P("rememberTextBoxBody", 0)); }
+                stage(editPhase + "-fill");
                 await ActAsync(A("fillExact", UpdateFields(tool)));
                 Counters before = Count(); Snapshot snapshot = await ReadAsync();
-                await ActAsync(P("submit")); await RequireAsync(P("changedAndFocused", tool, 1));
+                stage(editPhase + "-submit");
+                await ActAsync(P("submit"));
+                stage(editPhase + "-changed-focused");
+                await RequireAsync(P("changedAndFocused", tool, 1));
+                stage(editPhase + "-one-change");
                 await OneChangeAsync(before, snapshot.Sequence);
-                await RenderAsync(tool, updated: true);
+                await RenderAsync(tool, updated: true, phase: editPhase);
                 if (tool == "textBox") { await ActAsync(P("textBoxBodyRetained", 0)); }
+                stage(editPhase + "-one-undo");
                 SendKey(0x5A, control: true); await RequireAsync(P("undoRestored"));
                 await RequireCounterAsync(before.Changes + 2);
                 if ((await ReadAsync()).Body != snapshot.Body) { throw new InvalidOperationException("Object update Undo lost data."); }
+                stage(editPhase + "-new-mode-name");
                 await PrepareAsync(tool); await ActAsync(P("open")); await RequireAsync(P("popupReady"));
                 await ActAsync(P("applyNameEquivalent")); SendKey(0x1B); await RequireAsync(P("escaped"));
             }
-            stage("rich-update-save-fresh-load-" + tool);
-            await ResetAsync(DocumentWith(tool)); await SelectAsync(tool);
-            await PrepareAsync(tool, editing: true); await ActAsync(P("open"));
-            await RequireAsync(P("popupReady")); await ActAsync(P("applyNameEquivalent"));
+            BeginPersistenceObservation();
+            string phase = "rich-update-save-fresh-load-" + tool;
+            stage(phase + "-reset");
+            await ResetAsync(DocumentWith(tool));
+            stage(phase + "-select");
+            await SelectAsync(tool);
+            stage(phase + "-prepare");
+            await PrepareAsync(tool, editing: true);
+            stage(phase + "-open");
+            await ActAsync(P("open"));
+            stage(phase + "-popup-ready");
+            await RequireAsync(P("popupReady"));
+            stage(phase + "-name");
+            await ActAsync(P("applyNameEquivalent"));
             if (tool == "textBox") { await ActAsync(P("rememberTextBoxBody", 0)); }
+            stage(phase + "-fill");
             await ActAsync(A("fillExact", UpdateFields(tool)));
             Counters changed = Count(); Snapshot previous = await ReadAsync();
-            await ActAsync(P("submit")); await RequireAsync(P("changedAndFocused", tool, 1));
+            stage(phase + "-submit");
+            await ActAsync(P("submit"));
+            stage(phase + "-changed-focused");
+            await RequireAsync(P("changedAndFocused", tool, 1));
+            stage(phase + "-one-change");
             await OneChangeAsync(changed, previous.Sequence);
-            await RenderAsync(tool, updated: true);
+            await RenderAsync(tool, updated: true, phase: phase + "-before-save");
             if (tool == "textBox") { await ActAsync(P("textBoxBodyRetained", 0)); }
             await SaveReloadAsync(tool);
-            await RenderAsync(tool, updated: true);
+            await RenderAsync(tool, updated: true, phase: phase + "-final");
             flags["localizedNames"] = true;
+        }
+
+        private void BeginPersistenceObservation()
+        {
+            persistenceStarted = Count();
+            saveInvoked = false;
+            saveReturned = false;
+            casVerified = false;
+            reloadInvoked = false;
+            reloadReturned = false;
+            reloadedBodyVerified = false;
+            freshSessionVerified = false;
         }
 
         private async Task TextBoxTypingAsync()
@@ -507,32 +562,51 @@ internal static class RichRuntimeWorkflow
 
         private async Task SaveReloadAsync(string tool)
         {
+            string phase = "rich-update-save-fresh-load-" + tool;
+            stage(phase + "-save-baseline");
             Snapshot expected = await ReadAsync(); Counters before = Count();
             PageDto previous = await store.GetPageAsync(current!.Id, token) ?? throw new InvalidOperationException("The rich CAS baseline is missing.");
-            await ActAsync(P("rememberSavedBody")); await InvokeAsync(save, [true, true], token);
+            await ActAsync(P("rememberSavedBody"));
+            stage(phase + "-save-invoke");
+            saveInvoked = true;
+            await InvokeAsync(save, [true, true], token);
+            saveReturned = true;
+            stage(phase + "-save-returned-read");
             PageDto actual = await store.GetPageAsync(current.Id, token) ?? throw new InvalidOperationException("The rich save disappeared.");
+            stage(phase + "-cas-proof");
             if (actual.ContentJson != expected.Body || actual.StudyDataJson != previous.StudyDataJson || actual.Version <= previous.Version || Count().Saves != before.Saves + 1)
             {
                 throw new InvalidOperationException("The native rich save was not a durable CAS commit.");
             }
+            casVerified = true;
             saved.Add(new SavedCase(actual.Id, actual.ContentJson, actual.StudyDataJson));
             string oldSession;
             using (JsonDocument old = JsonDocument.Parse(expected.Raw)) { oldSession = old.RootElement.GetProperty("sessionId").GetString()!; }
-            await ReloadAsync(actual); await RequireAsync(P("reloadedBodyMatches"));
+            stage(phase + "-reload-invoke");
+            reloadInvoked = true;
+            await ReloadAsync(actual);
+            reloadReturned = true;
+            stage(phase + "-reload-body");
+            await RequireAsync(P("reloadedBodyMatches"));
+            reloadedBodyVerified = true;
+            stage(phase + "-fresh-session");
             using JsonDocument fresh = JsonDocument.Parse((await ReadAsync()).Raw);
             if (fresh.RootElement.GetProperty("sessionId").GetString() == oldSession)
             {
                 throw new InvalidOperationException("The saved rich document did not receive a fresh native session.");
             }
-            await RenderAsync(tool, updated: true);
+            freshSessionVerified = true;
+            await RenderAsync(tool, updated: true, phase: phase + "-after-load");
         }
 
-        private async Task RenderAsync(string tool, bool updated = false, bool preview = false, string? expectedKind = null)
+        private async Task RenderAsync(string tool, bool updated = false, bool preview = false, string? expectedKind = null, string? phase = null)
         {
+            if (phase is not null) { stage(phase + "-actual-markup"); }
             if (tool == "equation")
             {
                 string plain = data[updated ? "equationUpdate" : "equationFraction"]!["plain"]!.GetValue<string>();
-                await RequireAsync(P("equationRendered", 0, plain, !updated, preview));
+                string source = data[updated ? "equationUpdate" : "equationFraction"]!["payload"]!["source"]!.GetValue<string>();
+                await RequireAsync(P("equationRendered", 0, plain, !updated, preview, source));
             }
             else if (tool == "drawing")
             {
@@ -550,6 +624,7 @@ internal static class RichRuntimeWorkflow
             }
             if (!preview)
             {
+                if (phase is not null) { stage(phase + "-typed-payload"); }
                 await PayloadAsync(tool, updated, expectedKind);
             }
         }
@@ -733,8 +808,32 @@ internal static class RichRuntimeWorkflow
         }
         private async Task CaptureDiagnosticsAsync()
         {
-            try { JavascriptResponse response = await browser.EvaluateScriptAsync(A("summary")).WaitAsync(TimeSpan.FromSeconds(2), CancellationToken.None); diagnostics(response.Success ? response.Result : new { available = false }); }
-            catch (Exception) { diagnostics(new { available = false }); }
+            try
+            {
+                JavascriptResponse response = await browser.EvaluateScriptAsync(A("summary")).WaitAsync(TimeSpan.FromSeconds(2), CancellationToken.None);
+                diagnostics(new
+                {
+                    available = response.Success,
+                    renderer = response.Success ? response.Result : null,
+                    native = Count(),
+                    phaseStarted = persistenceStarted,
+                    elapsedMilliseconds = Environment.TickCount64 - startedAtMilliseconds,
+                    flowCancellationRequested = token.IsCancellationRequested,
+                    completedPhases = new Dictionary<string, bool>(flags),
+                    saveInvoked,
+                    saveReturned,
+                    casVerified,
+                    reloadInvoked,
+                    reloadReturned,
+                    reloadedBodyVerified,
+                    freshSessionVerified,
+                });
+            }
+            catch (Exception)
+            {
+                try { diagnostics(new { available = false }); }
+                catch (Exception) { }
+            }
         }
         private async Task RestoreAsync()
         {

@@ -68,6 +68,7 @@ function installR26RichRuntimeProbe() {
   let attemptFields = null;
   let savedBody = null;
   let textBoxBody = null;
+  let lastEquationCheck = null;
 
   function live() {
     if (disposed) throw new Error('The runtime fixture has been disposed.');
@@ -186,6 +187,61 @@ function installR26RichRuntimeProbe() {
   }
   function bodyUnchanged() {
     return phaseBody !== null && snapshot().body === phaseBody;
+  }
+  /** Failure-only facts. Text, source and identity values remain private and are never returned. */
+  function equationDiagnostics() {
+    const observation = lastEquationCheck;
+    const scope = observation?.preview ? panel.querySelector('.ribbon-rich-preview') : editor;
+    const figure = observation && scope ? view('equation', observation.ordinal, scope) : null;
+    const math = figure?.querySelector('math');
+    const fallback = figure?.querySelector('.rich-equation-plain');
+    const figureRect = figure?.getBoundingClientRect();
+    const mathRect = math?.getBoundingClientRect();
+    const fallbackRect = fallback?.getBoundingClientRect();
+    const fraction = math?.querySelector('mfrac');
+    const numerator = fraction?.children[0];
+    const denominator = fraction?.children[1];
+    const numeratorRect = numerator?.getBoundingClientRect();
+    const denominatorRect = denominator?.getBoundingClientRect();
+    const number = (value) => (Number.isFinite(value) ? value : 0);
+    const sourceAvailable = typeof observation?.expectedSource === 'string';
+    const source = observation
+      ? nodes('equation')[observation.ordinal]?.attrs?.equation?.source
+      : null;
+    const fractionValid =
+      !observation?.fraction ||
+      (!!fraction &&
+        fraction.children.length === 2 &&
+        finiteRect(numerator) &&
+        finiteRect(denominator) &&
+        denominatorRect.top > numeratorRect.top + 1 &&
+        numeratorRect.bottom <= denominatorRect.bottom);
+    return {
+      equationObservationAvailable: observation !== null,
+      equationPreview: observation?.preview === true,
+      equationExpectedFraction: observation?.fraction === true,
+      equationFigureCount: scope?.querySelectorAll('.rich-equation').length ?? 0,
+      equationMathCount: figure?.querySelectorAll('math').length ?? 0,
+      equationFigureVisible: visible(figure),
+      equationMathRectPositive: finiteRect(math),
+      equationFallbackRectPositive: finiteRect(fallback),
+      equationPlainMatches: !!fallback && fallback.textContent === observation?.expectedPlain,
+      equationAriaMatches: !!math && math.getAttribute('aria-label') === observation?.expectedPlain,
+      equationMarkupAllowed: safeMarkup(math, mathNamespace, mathTags),
+      equationFractionLayoutValid: fractionValid,
+      equationSourceExpectationAvailable: sourceAvailable,
+      equationSourceMatches: sourceAvailable && source === observation.expectedSource,
+      equationFigureWidth: number(figureRect?.width),
+      equationFigureHeight: number(figureRect?.height),
+      equationMathWidth: number(mathRect?.width),
+      equationMathHeight: number(mathRect?.height),
+      equationFallbackWidth: number(fallbackRect?.width),
+      equationFallbackHeight: number(fallbackRect?.height),
+      equationNumeratorTop: number(numeratorRect?.top),
+      equationNumeratorBottom: number(numeratorRect?.bottom),
+      equationDenominatorTop: number(denominatorRect?.top),
+      equationDenominatorBottom: number(denominatorRect?.bottom),
+    };
   }
   function clickPoint(element) {
     live();
@@ -337,8 +393,15 @@ function installR26RichRuntimeProbe() {
         sameGeometry(geometry(), baseline)
       );
     },
-    equationRendered(ordinal, expectedPlain, fraction = false, preview = false) {
+    equationRendered(
+      ordinal,
+      expectedPlain,
+      fraction = false,
+      preview = false,
+      expectedSource = null,
+    ) {
       live();
+      lastEquationCheck = { ordinal, expectedPlain, fraction, preview, expectedSource };
       const scope = preview ? panel.querySelector('.ribbon-rich-preview') : editor;
       const figure = view('equation', ordinal, scope);
       const math = figure?.querySelector('math');
@@ -517,6 +580,10 @@ function installR26RichRuntimeProbe() {
         paperViewportHeight: paper.clientHeight,
         viewportWidth: innerWidth,
         viewportHeight: innerHeight,
+        savedBodyRemembered: savedBody !== null,
+        reloadedBodyMatches: savedBody !== null && snapshot().body === savedBody,
+        snapshotSequence: snapshot().value.sequence,
+        ...equationDiagnostics(),
       };
     },
     dispose() {
@@ -529,6 +596,7 @@ function installR26RichRuntimeProbe() {
       attemptFields = null;
       savedBody = null;
       textBoxBody = null;
+      lastEquationCheck = null;
       return true;
     },
   });
