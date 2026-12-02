@@ -654,3 +654,21 @@ Escape. Apertura al frame dopo scroll istantaneo, cancellabile da contesto/strum
 puntatore/Escape.129 casi esistenti e controlli rigorosi verdi, nessuna prova grafica locale. La
 singola osservazione Tabella .16 resta valida sul modulo invariato; nessuna nuova serie di immagini.
 Ctrl+F/H in finestra stretta resta una prova tastiera da osservare dal vivo.
+
+### Real CEF popup regressions / Regressioni popup CEF — 2026-12-02
+
+EN: Runtime.Tests now requires ribbonPopupsVerified after actual CEF popup/form interactions in both
+languages. It checks body/fixed/clamp geometry, retained invalid input and focus, Escape, overflow
+shortcuts, result scroll, context/readonly cancellation before frames, a600px layout form in a short
+test viewport, and real table insertion plus one Undo. The harness restores state and never sends
+Windows input. Local qualification is compilation/script parsing only; execution is restricted to
+the CI runner. This does not certify screen-reader editing, physical keyboard use, high-DPI
+appearance or printed output. The user's single Table/Escape observation remains useful; no new
+screenshot series is requested.
+
+IT: Runtime.Tests richiede ribbonPopupsVerified dopo interazioni reali CEF in entrambe le lingue:
+popup body/fixed/limitati, raw/focus/errori, Escape, scorciatoie in overflow, scroll risultati,
+cancellazione contesto/readonly prima dei frame, form pagina600px in viewport basso, inserimento e
+singolo Annulla. Ripristina lo stato e non invia input Windows. In locale solo build/parsing;
+esecuzione riservata alla CI. Non certifica lettore schermo, tastiera fisica, DPI o stampa. Resta
+utile la singola osservazione Tabella/Escape del proprietario, senza nuova serie di immagini.

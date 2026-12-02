@@ -1,7 +1,8 @@
 # Real Chromium runtime check
 
-This project is an executable smoke check, not an xUnit test assembly. Run it on Windows x64 after
-building the bundled editor:
+This project is an executable smoke check, not an xUnit test assembly. Run it only on an isolated
+Windows x64 CI runner after building the bundled editor. It creates native windows and CEF; do not
+run it locally while the owner needs an undisturbed PC:
 
 ```powershell
 dotnet run --project desktop/tests/StudyDesk.Desktop.Runtime.Tests/StudyDesk.Desktop.Runtime.Tests.csproj
@@ -43,8 +44,9 @@ machine, not qualification of installation prerequisites on a clean PC.
 
 ## Italiano
 
-Questo progetto è una verifica eseguibile, non un assembly xUnit. Eseguilo su Windows x64 dopo aver
-compilato il pacchetto editor, usando il comando sopra.
+Questo progetto è una verifica eseguibile, non un assembly xUnit. Eseguilo soltanto su un runner CI
+Windows x64 isolato dopo aver compilato il pacchetto editor, usando il comando sopra. Crea finestre
+native e CEF: non eseguirlo sul PC locale mentre il proprietario deve usarlo indisturbato.
 
 Anche lo scenario separato di rifiuto, eseguito con `--reject-editor-factory` come sopra, deve
 passare. La prova negativa inietta un registrar nativo interno che restituisce false nel vero
@@ -106,3 +108,119 @@ l’archivio locale isolato, seleziona una riga e verifica che testo e metadata 
 nuovo flusso Home/temi/navigazione è compilato ma non è stato eseguito mentre il PC deve restare
 indisturbato. I test della proiezione Home e del lettore immagini sono separati e non aprono
 finestre.
+
+## Packaged popup workflow — prepared for CI execution
+
+The ordinary scenario now requires `ribbonPopupsVerified` in addition to every previous flag. A
+separate synthetic long note exercises the actual body portals for the case menu, table, cover,
+link, Find and custom Page Layout in Italian and English. Opening and Escape must retain the note
+body, paper viewport bounds/scroll position and toolbar height; surfaces must be fixed, inside the
+CEF viewport, correctly owned by `document.body`, and expose menu/dialog semantics and focus.
+Read-only browsing and rejected input must not emit a native editor message. The geometry invariant
+compares opening/closing within the same language. A language change may legitimately reflow the
+narrow ribbon, so only that transition starts a new stabilized geometry baseline; raw values,
+snapshot, focus and fixed/clamped popup bounds remain independently required.
+
+Table dimensions outside 1–20, an incomplete physical dimension and an unsafe link exercise the real
+validation handlers. The popup and raw values must survive rejection and language refresh. Initial
+error feedback is required. Table/Page Layout feedback is also checked after locale refresh; the
+existing Link consumer clears its feedback on locale refresh, so its locale check requires the raw
+value and open popup rather than claiming that message persists. Find query and replacement strings
+must survive Escape/reopening, and Enter must navigate to a real match while the query keeps focus
+and the paper region scrolls.
+
+The fixture narrows only its toolbar to force actual horizontal overflow. CEF `SendKeyEvent`
+delivers Ctrl+F, Ctrl+H and Escape to the renderer; no Windows keyboard input is sent. The test
+requires the deferred Find popup to remain open after the opening scroll/frame, preserve its fields
+and focus the requested query/replacement input. A separate deterministic interleaving dispatches a
+DOM key event and immediately invokes the existing read-only, clear or load bridge in the same
+renderer stack. After two real animation frames the pending Find must remain cancelled, without
+old-field focus, a changed-message IPC or an unexpected snapshot. This interleaving tests the DOM
+handler cancellation path; it is not presented as a trusted/native-key default-action test.
+
+One English custom-layout case temporarily makes the embedded CEF surface 800 by 420 WPF units. The
+measured CSS viewport is checked, the 600-pixel form must remain clamped, and its Apply footer must
+be reachable by scrolling the popup without moving the paper. These are fixture dimensions, not DPI
+or operating-system settings. A successful real table insertion must close its popup and focus the
+editor; exactly one CEF Ctrl+Z must restore the complete original body snapshot.
+
+Each asynchronous assertion has a five-second bound and the existing overall scenario deadline is
+retained. Flags/stages and exception type names remain content-free. Actions are not retried until
+they happen to pass. Cleanup restores the toolbar style, language, browser dimensions, original
+native note/edit mode and the exact prior autosave timer state. The fixture is removed from the
+renderer; no debug API is added to the shipped product.
+
+This extension is compiled locally only. Runtime results are pending execution on the CI runner; no
+local Host/Window/CEF, simulated DOM, browser or desktop input was run for its preparation. It does
+not qualify visual appearance, physical keyboard behavior, screen readers or other DPI levels.
+
+### Italiano
+
+Lo scenario ordinario richiede anche `ribbonPopupsVerified`, mantenendo tutti gli esiti precedenti.
+Un appunto lungo sintetico separato verifica i veri popup nel body per maiuscole/minuscole, tabella,
+frontespizi, collegamento, ricerca e pagina personalizzata, in italiano e inglese. Apertura ed
+Escape devono conservare testo, geometria e posizione di scorrimento del foglio e altezza della
+toolbar. I popup devono essere fixed, dentro il viewport CEF, appartenere al body, avere ruoli
+menu/dialog e il focus previsto. Consultazione ed errori non devono produrre IPC di modifica
+dell’appunto. La geometria confronta apertura/chiusura nella stessa lingua. Il cambio lingua può
+legittimamente far andare a capo i testi della ribbon stretta: soltanto dopo questa transizione si
+acquisisce una nuova base geometrica stabile, mantenendo obbligatori valori grezzi, snapshot, focus
+e posizione fixed entro i bordi del viewport.
+
+Dimensioni tabella non valide, misura fisica incompleta e collegamento non consentito usano i veri
+handler. Il rifiuto conserva popup e valori grezzi, anche cambiando lingua. Il feedback iniziale è
+obbligatorio; per tabella e pagina viene verificato anche dopo il cambio lingua. Il codice Link
+esistente azzera invece il feedback al cambio lingua: per questo caso si verificano valori e popup,
+senza dichiarare che il messaggio persista. Query e sostituzione sopravvivono a chiusura e
+riapertura; Invio raggiunge un risultato reale facendo scorrere il foglio e mantenendo il focus
+nella query.
+
+La sola toolbar della fixture viene ristretta per provocare overflow orizzontale effettivo.
+`SendKeyEvent` invia Ctrl+F, Ctrl+H ed Escape al renderer CEF, senza input Windows. La ricerca
+differita deve restare aperta dopo scroll/frame, conservare i campi e focalizzare quello richiesto.
+Una prova distinta genera un evento DOM e chiama subito readonly, clear o load nello stesso stack
+del renderer: dopo due frame reali la ricerca pendente deve essere annullata senza focus su campi
+precedenti, IPC di modifica o snapshot inatteso. Questa parte verifica l’handler DOM, non viene
+presentata come prova del comportamento predefinito di un tasto nativo.
+
+Un caso pagina in inglese usa temporaneamente la superficie CEF a 800×420 unità WPF, ne controlla il
+viewport CSS effettivo e verifica che la form da 600 pixel resti contenuta e il pulsante Applica sia
+raggiungibile facendo scorrere solo il popup. Non cambia DPI o impostazioni del sistema. Una vera
+tabella inserita deve chiudere il popup e riportare il focus al documento; un solo Ctrl+Z CEF deve
+ripristinare lo snapshot completo del testo originale.
+
+Ogni attesa è limitata a cinque secondi e resta il limite complessivo preesistente. Azioni e
+inserimenti non vengono ripetuti fino a ottenere verde. L’output contiene solo esiti, stadi e tipi
+di eccezione. Il finally ripristina stile toolbar, lingua, dimensioni CEF, appunto nativo originale
+con la sua modalità lettura/modifica e stato precedente del timer autosave. La fixture viene
+eliminata; nessuna API debug entra nel prodotto distribuito.
+
+Questa estensione viene soltanto compilata in locale; l’esito runtime attende il runner CI. Non sono
+stati avviati Host, Window, CEF, browser o DOM simulato né inviato input desktop per prepararla. Non
+qualifica resa visiva, tastiera fisica, lettori di schermo o altre densità dello schermo.
+
+The synthetic popup fixture enters editing explicitly through the existing native loader only after
+normal navigation has completed its save barrier. Navigation alone opens a read view. The caller’s
+original edit/read mode is restored before the following study workflow. The fixture declares the
+production default document/paragraph attributes explicitly and uses ASCII text; the single-Undo
+body comparison and the final durable raw JSON comparison therefore share the same canonical
+representation rather than interpreting focus/default materialization as an edit.
+
+La fixture dei popup entra esplicitamente in modifica tramite il loader nativo esistente, soltanto
+dopo la barriera di salvataggio della normale navigazione: la sola navigazione apre una vista in
+lettura. La modalità iniziale viene ripristinata prima del flusso di studio successivo. La fixture
+dichiara esplicitamente gli attributi predefiniti del documento e dei paragrafi e usa testo ASCII;
+confronto dopo un solo Undo e confronto JSON persistente condividono quindi la rappresentazione
+canonica, senza scambiare focus o materializzazione dei default per modifiche dell’utente.
+
+Cleanup records its first failure separately from the primary scenario failure. The original
+exception and stage take precedence, with `ExceptionDispatchInfo` rethrow outside `finally`; no
+successful result is returned until cleanup has been checked. Renderer removal, language and
+native-note restoration are attempted independently, followed by separate width, height and timer
+restoration attempts even when an earlier cleanup step fails. No diagnostic suppression is used.
+
+Il ripristino registra separatamente il proprio primo errore. Eccezione e stadio originali della
+prova mantengono la precedenza, con rilancio tramite `ExceptionDispatchInfo` fuori dal `finally`; il
+successo viene restituito soltanto dopo aver valutato il ripristino. Rimozione fixture, lingua e
+appunto sono tentati separatamente, così come larghezza, altezza e timer anche in caso di errore
+precedente nel cleanup. Non vengono usate soppressioni dei diagnostici.

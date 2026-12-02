@@ -1530,3 +1530,51 @@ normativa/statica, non prova browser osservata. TypeScript, formato e129 test at
 nativi si riferiscono al sorgente nativo .16 invariato, senza duplicare i conteggi. Pacchetto nuovo
 da sorgente attivo pulito, candidate precedenti immutabili. Documento, schema, dipendenze e
 protocollo non cambiano.
+
+## Runtime popup regression expansion — 2026-12-02
+
+### English
+
+The immutable owner candidate remains preview.17; this checkpoint adds tests only, with no product
+bundle or document-format activation. `VerifyRibbonPopupsAsync` in Runtime.Tests/Program.cs now
+drives the actual packaged CEF DOM against a separate synthetic note. The required
+`ribbonPopupsVerified` result covers Aa/Table/Cover/Link/Find/custom Page Layout in IT/EN, fixed
+body portals, viewport bounds, focus/Escape and unchanged document/paper geometry. Invalid table,
+physical size and link input must remain open and retain raw fields. Locale may legitimately resize
+ribbon chrome, so geometry is resampled after a language change while content/raw/focus guards
+remain mandatory. Overflow Ctrl+F/H and result scrolling use CEF key events; a separate same-stack
+DOM-event test checks readonly/clear/load cancellation before pending frames. A real table insertion
+and one Undo must restore the complete canonical fixture.
+
+No desktop input is sent. The English low-viewport case changes only the test browser surface, not
+OS DPI. Each wait is bounded and action handlers are never retried to obtain success. Cleanup
+attempts renderer/language/note/viewport/timer restoration independently, retaining the first
+failure and its stage. Initial strict compilation exposed braces/finally exception issues; the final
+clean-source build passes with0 warnings/errors and no suppressions. The fixture script also passes
+syntax parsing. Runtime execution belongs to the isolated Windows CI runner: no local Host, Window,
+CEF, browser or graphical test was started.
+
+The two test files and this status/verification documentation form the publication allowlist. Future
+equation/drawing/text-box integration remains private. Independent static report
+01a236d6-483b-7472-a990-e483b628f0b7 found no concrete popup boundary defect. Future search/graph
+qualification is separate:82 private assertions (34new+48regressions), with the graph-integrity
+finding closed statically in01a236ee-f062-7230-8e06-6deaf5806d65. Neither those probes nor private
+renderer/native builds are claimed as active user features or added to the existing test counts.
+
+### Italiano
+
+La candidata del proprietario resta la preview.17 immutabile: questo checkpoint aggiunge soltanto
+collaudo e documentazione. VerifyRibbonPopupsAsync usa il vero DOM CEF con un appunto sintetico e
+richiede ribbonPopupsVerified per menu/popup IT/EN, limiti viewport, focus/Escape e geometria/
+contenuto invariati. Errori di tabella, misura fisica e link mantengono moduli e valori. Dopo il
+cambio lingua si ristabilizza la geometria della barra, mantenendo obbligatori raw/focus/contenuto.
+Ctrl+F/H in overflow e risultati usano tasti CEF, senza input Windows; una prova DOM distinta
+intercala readonly/clear/load prima dei frame. Inserimento tabella reale e singolo Annulla devono
+ripristinare l'intera fixture canonica.
+
+Attese limitate, azioni non ripetute fino al verde, ripristini indipendenti e prima eccezione/stadio
+conservati. Corretti i rilievi della prima compilazione; build pulita finale0/0, senza soppressioni,
+e parsing script verde. Runtime soltanto nel runner Windows CI, nessun Host/Window/CEF/browser o
+test grafico locale. Pubblicazione limitata ai due file test e documenti; oggetti futuri ancora
+privati. Review popup senza rilievi concreti e82 prove ricerca/grafo private restano evidenze
+distinte, senza dichiarare attivazione o sommare conteggi storici.
