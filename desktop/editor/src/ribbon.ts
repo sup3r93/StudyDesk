@@ -4,6 +4,7 @@ import { RibbonInsertTools } from './ribbon-insert-tools';
 import { PageLayoutTools } from './ribbon-page-layout';
 import { RibbonTextTools } from './ribbon-text-panel';
 import { RibbonPopover } from './ribbon-popover';
+import { scrollFindSelection } from './ribbon-search-scroll';
 import { applyPageLayout, getDocumentPageLayout, pageLayoutPresets } from './document-page-layout';
 import type { DocumentPageLayout } from './document-page-layout';
 import { resizeRibbonFont } from './ribbon-command-tools';
@@ -1120,7 +1121,11 @@ export class EditorRibbon {
       this.caseSensitive.checked,
       direction,
     );
-    if (transaction) this.editor.view.dispatch(transaction);
+    if (transaction) {
+      this.editor.view.dispatch(transaction);
+      const viewport = this.root.ownerDocument.getElementById('paper-scroll');
+      if (viewport) scrollFindSelection(this.editor.view, viewport);
+    }
     this.updateMatches();
   }
   /** Preserve utility-control focus; explicit panel closure alone returns focus to the editor. */
@@ -1133,7 +1138,11 @@ export class EditorRibbon {
       this.replacement.value,
       all,
     );
-    if (transaction) this.editor.view.dispatch(transaction);
+    if (transaction) {
+      this.editor.view.dispatch(transaction);
+      const viewport = this.root.ownerDocument.getElementById('paper-scroll');
+      if (viewport) scrollFindSelection(this.editor.view, viewport);
+    }
     this.updateMatches();
   }
 }

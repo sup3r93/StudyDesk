@@ -9,18 +9,21 @@ is retained.
 
 ## Latest integrated preview / Ultima anteprima integrata
 
-Preview.17 follows the immutable .16 popup candidate with a narrow Ctrl+F/H anchor-scroll fix. All
-active expanding forms float; Aa keeps its accepted compact menu. CI46773286468 is fully green
-on6677162, including actual CEF/autosave and registration-failure isolation. The .17 delta is
-checked separately below; actual popup rendering remains a targeted owner observation. Draft PR#6
-and the complete editor feature program remain open. No future document-object prototype is
-activated.
+Preview.18 adds a focused search-result scrolling correction to the immutable .17 candidate. The new
+real CEF popup regression first failed on d80da2c at popup-find-result-scroll-it; the previous basic
+.17 smoke did not cover that interaction. ProseMirror's focused-DOM-selection fence explains why an
+input-focused search can update model selection without scrolling. A dedicated paper-only scroll
+helper now reveals the selected position without moving focus or changing history/content. The
+identical CEF regression remains mandatory; current execution results are tracked in draft PR#6. The
+complete editor program and future document format3 remain separate, unactivated work.
 
-La preview.17 segue la .16 immutabile con il fix mirato Ctrl+F/H durante lo scroll della barra.
-Tutti i moduli espandibili attivi sono flottanti; Aa conserva il menu accettato. CI46773286468 tutta
-verde su6677162, incluse CEF/autosalvataggio e isolamento dei fallimenti di registrazione. Delta .17
-verificato separatamente sotto; resa reale dei popup ancora da osservare con una sola prova mirata.
-PR#6 in bozza e programma editor completo aperti; nessun prototipo oggetti futuro attivato.
+La preview.18 aggiunge alla .17 immutabile il fix dello scorrimento dei risultati di ricerca. Il
+nuovo collaudo CEF è fallito su d80da2c in popup-find-result-scroll-it: la vecchia smoke .17 non
+provava quel gesto. La guardia della selezione DOM focalizzata di ProseMirror spiega la selezione
+aggiornata senza scroll quando il campo Trova mantiene il focus. Ora uno helper del solo foglio
+porta a vista la posizione senza spostare focus o cambiare documento/cronologia. La stessa prova CEF
+resta obbligatoria; esiti correnti nella PR#6 in bozza. Programma editor completo e formato3 futuro
+restano lavoro distinto, non attivato.
 
 ## English
 
@@ -1578,3 +1581,50 @@ e parsing script verde. Runtime soltanto nel runner Windows CI, nessun Host/Wind
 test grafico locale. Pubblicazione limitata ai due file test e documenti; oggetti futuri ancora
 privati. Review popup senza rilievi concreti e82 prove ricerca/grafo private restano evidenze
 distinte, senza dichiarare attivazione o sommare conteggi storici.
+
+## Preview.18 — input-focused search result scrolling, 2026-12-02
+
+### English
+
+CI46892650881 passed builds and the existing suites, then the newly required popup workflow stopped
+at popup-find-result-scroll-it with TaskCanceledException. Previous IT case/table/cover/ link,
+invalid-input and locale stages had completed. No body update or save was observed. The installed
+primary ProseMirror source (`view/src/index.ts:227` and `selection.ts:94,444`) skips
+scrollToSelection when its DOM selection is inactive, including while an editable view's search
+input owns focus. Selection-only transactions still succeed; their scrollIntoView flag alone is
+insufficient for this utility interaction.
+
+New `scrollFindSelection(view, paperViewport)` reads current selected-position coordinates and
+adjusts only the authorized #paper-scroll offsets. It does not focus, dispatch a transaction,
+rewrite text or access native APIs. Its pure `findScrollOffset(target, viewport)` handles nearest
+vertical/horizontal visibility, zoom overflow, small/offset viewports and invalid finite geometry.
+Both navigation and replacement call it after the existing guarded dispatch; empty searches remain
+no-ops. The original ProseMirror scroll flag and all data/history guards are retained.
+
+Six geometry regressions plus all existing active editor cases pass135/135. TypeScript remains
+strict. The runtime keeps the same result-scroll assertion and now distinguishes prepare/query/
+Enter/result/stable phases. A passive observer verifies a real trusted CEF Enter; failure-only
+diagnostics contain explicit booleans/numbers, not document/field text or exception messages. This
+does not turn a source diagnosis or headless geometry case into an observed browser pass. Only the
+remote runner executes Runtime.Tests; no local graphical Host/Window/CEF/browser starts.
+
+The .18 candidate uses active published source plus an explicit UI/test/docs allowlist. It does not
+include unactivated object codecs, fixtures, projects or rich-object prototypes. Earlier candidates
+remain immutable. No dependency, data schema or protocol changes. Future renderer, native/export and
+search/graph preparation stays private; their counts are distinct from135.
+
+### Italiano
+
+La CI46892650881 passa build e suite esistenti, poi la nuova prova popup si ferma sullo scroll del
+risultato italiano. Completati i precedenti casi IT e rifiuti/cambio lingua; nessun aggiornamento
+del testo o salvataggio osservato. I sorgenti primari ProseMirror installati confermano che la
+selezione DOM inattiva può saltare lo scroll mentre Trova ha il focus. Ora scrollFindSelection legge
+le coordinate della selezione e muove soltanto #paper-scroll: nessun focus, transazione, riscrittura
+o API nativa. Policy pura per assi/zoom/viewport piccoli e coordinate non valide. Restano guardie e
+scroll flag originali, chiamati da navigazione e sostituzione; ricerca vuota no-op.
+
+135/135 casi editor attivi, comprese6 regressioni geometriche. Runtime mantiene l'assertion e
+distingue le fasi; osserva Invio CEF trusted e raccoglie soltanto flag/numeri in errore, senza testo
+o messaggi eccezione. Solo runner remoto per le prove grafiche; nessuna finestra/CEF locale. Copia
+attiva pulita con allowlist esplicita, prototipi futuri esclusi, candidate precedenti immutabili.
+Dipendenze, schema dati e protocollo invariati; preparazione privata futura non sommata a135.

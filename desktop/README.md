@@ -396,3 +396,9 @@ this preview. A format/size that cannot be rendered is reported as unavailable. 
 pending reads. There is no restore/apply/history-export command or automatic retention cleanup. Real
 keyboard/focus, scaling and dialog rendering remain unqualified. See the
 [local history contract](src/StudyDesk.Desktop.Core/Storage/README.md).
+
+### Search result navigation
+
+Enter in Find moves to the next literal match while keeping the query focused. The paper scrolls to
+the selected text independently of editor focus. Shift+Enter moves backwards; Escape closes the form
+without changing the note. Replacement keeps its existing single-Undo behavior.

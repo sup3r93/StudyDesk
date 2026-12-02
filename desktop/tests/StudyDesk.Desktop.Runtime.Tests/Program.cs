@@ -95,6 +95,7 @@ public static class Program
                 bool itemNamesVerified = false;
                 bool documentScrollVerified = false;
                 bool ribbonPopupsVerified = false;
+                object? ribbonPopupDiagnostics = null;
                 bool studyMetadataVerified = false;
                 bool librarySearchVerified = false;
                 bool navigationSelectionVerified = false;
@@ -224,7 +225,7 @@ public static class Program
                     stage = "document-navigation-scroll";
                     documentScrollVerified = await VerifyDocumentScrollAsync(window, browser, storage, open, page, timeout.Token);
                     stage = "editor-popup-workflow";
-                    ribbonPopupsVerified = await VerifyRibbonPopupsAsync(window, browser, storage, page, value => stage = value, timeout.Token);
+                    ribbonPopupsVerified = await VerifyRibbonPopupsAsync(window, browser, storage, page, value => stage = value, value => ribbonPopupDiagnostics = value, timeout.Token);
                     stage = "native-study-workflow";
                     studyMetadataVerified = await VerifyStudyWorkflowAsync(window, storage, open, pageId, value => stage = value, timeout.Token);
                     stage = "native-library-search";
@@ -287,7 +288,7 @@ public static class Program
                         diagnostics = JsonSerializer.Deserialize<JsonElement>(await File.ReadAllTextAsync(path));
                     }
 
-                    Console.WriteLine(JsonSerializer.Serialize(new { appLocalFxcAbsent = true, expectedRegistrationFailure = rejectRegistration, injectedRegistrarCalls = Volatile.Read(ref injectedRegistrarCalls), injectedRegistrarReturnedFalse = Volatile.Read(ref injectedRegistrarReturnedFalse) == 1, registrationRejectionVerified, firstLaunchReady, oversizedRejectedBeforeSubscriber, existingNotesPromptVerified, emptyStatesVerified, itemNamesVerified, documentScrollVerified, ribbonPopupsVerified, studyMetadataVerified, librarySearchVerified, navigationSelectionVerified, homeNavigationVerified, autosaveVerified, reopenedVerified, stage, failureType, diagnostics }));
+                    Console.WriteLine(JsonSerializer.Serialize(new { appLocalFxcAbsent = true, expectedRegistrationFailure = rejectRegistration, injectedRegistrarCalls = Volatile.Read(ref injectedRegistrarCalls), injectedRegistrarReturnedFalse = Volatile.Read(ref injectedRegistrarReturnedFalse) == 1, registrationRejectionVerified, firstLaunchReady, oversizedRejectedBeforeSubscriber, existingNotesPromptVerified, emptyStatesVerified, itemNamesVerified, documentScrollVerified, ribbonPopupsVerified, ribbonPopupDiagnostics, studyMetadataVerified, librarySearchVerified, navigationSelectionVerified, homeNavigationVerified, autosaveVerified, reopenedVerified, stage, failureType, diagnostics }));
                     if (window.IsVisible)
                     {
                         TaskCompletionSource cleanupClosed = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -328,7 +329,7 @@ public static class Program
 
     /// <summary>Qualifies real packaged popup layout, focus, raw inputs and deferred search in CEF on the CI runner.</summary>
     private static async Task<bool> VerifyRibbonPopupsAsync(MainWindow window, ChromiumWebBrowser browser,
-        SqliteLocalWorkspaceStore storage, PageDto original, Action<string> checkpoint, CancellationToken cancellationToken)
+        SqliteLocalWorkspaceStore storage, PageDto original, Action<string> checkpoint, Action<object?> recordDiagnostics, CancellationToken cancellationToken)
     {
         const string probeName = "__studyDeskRuntimePopupProbe";
         const string fixture = """
@@ -350,6 +351,18 @@ public static class Program
                 };
                 let trigger = null, tool = null, candidate = null, baseline = null, stableCount = 0;
                 let invalid = null, searchBottom = 0, pendingCheck = null, probeFrame = null;
+                let queryKeyDowns = 0, enterKeyDowns = 0, enterTrusted = false, enterKeyKnown = false, enterPrevented = false, enterScrollBefore = 0;
+                const queryInput = document.querySelector('#ribbon-find input[data-title="editor.find"]');
+                const observeQueryKey = event => {
+                    queryKeyDowns++;
+                    if (event.key !== 'Enter' && event.keyCode !== 13) return;
+                    enterKeyDowns++;
+                    enterTrusted = event.isTrusted;
+                    enterKeyKnown = event.key === 'Enter';
+                    enterScrollBefore = paper.scrollTop;
+                    queueMicrotask(() => { enterPrevented = event.defaultPrevented; });
+                };
+                queryInput.addEventListener('keydown', observeQueryKey, true);
                 const visible = node => !!node && !node.closest('[hidden]') && node.getClientRects().length > 0;
                 const fixedAndClamped = popup => {
                     if (!visible(popup) || popup.parentElement !== document.body || getComputedStyle(popup).position !== 'fixed') return false;
@@ -434,6 +447,7 @@ public static class Program
                         return true;
                     },
                     prepareSearch() {
+                        queryKeyDowns = 0; enterKeyDowns = 0; enterTrusted = false; enterKeyKnown = false; enterPrevented = false; enterScrollBefore = 0;
                         const popup = surface();
                         const query = popup.querySelector('input[data-title="editor.find"]');
                         query.value = 'RUNTIME_POPUP_TOKEN';
@@ -450,6 +464,7 @@ public static class Program
                         const replacement = popup.querySelector('input[data-title="editor.replaceWith"]');
                         return visible(popup) && query.value === 'RUNTIME_POPUP_TOKEN' && replacement.value === 'synthetic replacement retained' && document.activeElement === (replace ? replacement : query) && contentUnchanged();
                     },
+                    enterObserved() { return enterKeyDowns > 0 && enterTrusted && enterKeyKnown; },
                     searchNavigated() { return this.queryRetained() && paper.scrollTop < searchBottom - 20; },
                     insertTable() {
                         if (tool !== 'table') return false;
@@ -503,7 +518,41 @@ public static class Program
                         return groups.scrollWidth > groups.clientWidth + 100 && groups.scrollLeft === 0 && rect.left >= bounds.right;
                     },
                     focusEditor() { editor.focus({ preventScroll: true }); return document.activeElement === editor; },
+                    diagnostics() {
+                        const popup = document.getElementById('ribbon-find');
+                        const replacement = popup.querySelector('input[data-title="editor.replaceWith"]');
+                        const match = popup.querySelector('[role="status"]')?.textContent.match(/[0-9]+/u);
+                        const selection = document.getSelection();
+                        const count = match ? Number(match[0]) : -1;
+                        let snapshotUnchanged = false;
+                        try { snapshotUnchanged = contentUnchanged(); } catch { /* An intentionally cleared renderer has no snapshot. */ }
+                        return {
+                            available: true,
+                            popupVisible: visible(popup),
+                            queryFocus: document.activeElement === queryInput,
+                            replacementFocus: document.activeElement === replacement,
+                            editorFocus: document.activeElement === editor,
+                            queryRetained: queryInput.value === 'RUNTIME_POPUP_TOKEN',
+                            replacementRetained: replacement.value === 'synthetic replacement retained',
+                            snapshotUnchanged,
+                            queryKeyDowns,
+                            enterSeen: enterKeyDowns > 0,
+                            enterKeyDowns,
+                            enterTrusted,
+                            enterKeyKnown,
+                            enterPrevented,
+                            matchCount: Number.isFinite(count) ? count : -1,
+                            searchScrollBefore: Number.isFinite(searchBottom) ? searchBottom : -1,
+                            enterScrollBefore: Number.isFinite(enterScrollBefore) ? enterScrollBefore : -1,
+                            paperScrollAfter: Number.isFinite(paper.scrollTop) ? paper.scrollTop : -1,
+                            paperScrollHeight: paper.scrollHeight,
+                            paperViewportHeight: paper.clientHeight,
+                            domSelectionAnchorInsideEditor: !!selection?.anchorNode && editor.contains(selection.anchorNode),
+                            domSelectionFocusInsideEditor: !!selection?.focusNode && editor.contains(selection.focusNode),
+                        };
+                    },
                     cleanup() {
+                        queryInput.removeEventListener('keydown', observeQueryKey, true);
                         if (probeFrame !== null) cancelAnimationFrame(probeFrame);
                         if (originalStyle === null) toolbar.removeAttribute('style'); else toolbar.setAttribute('style', originalStyle);
                         delete window.__studyDeskRuntimePopupProbe;
@@ -583,11 +632,16 @@ public static class Program
                     }
                     if (tool == "find")
                     {
-                        checkpoint("popup-find-result-scroll-" + language);
+                        checkpoint("popup-find-prepare-" + language);
                         await ActAsync("window." + probeName + ".prepareSearch()");
+                        checkpoint("popup-find-query-" + language);
                         await RequireAsync("window." + probeName + ".queryRetained()");
+                        checkpoint("popup-find-enter-" + language);
                         SendKey(0x0D);
+                        await RequireAsync("window." + probeName + ".enterObserved()");
+                        checkpoint("popup-find-result-scroll-" + language);
                         await RequireAsync("window." + probeName + ".searchNavigated()");
+                        checkpoint("popup-find-result-stable-" + language);
                         await RequireAsync("window." + probeName + ".capture()");
                     }
                     SendKey(0x1B);
@@ -672,6 +726,7 @@ public static class Program
         catch (Exception error)
         {
             primaryFailure = ExceptionDispatchInfo.Capture(error);
+            await CapturePopupDiagnosticsAsync();
         }
         finally
         {
@@ -698,6 +753,21 @@ public static class Program
         primaryFailure?.Throw();
         cleanupFailure?.Throw();
         return true;
+
+        // A failed probe samples only explicit booleans/numbers before outer cleanup; diagnostics never replace its exception or stage.
+        async Task CapturePopupDiagnosticsAsync()
+        {
+            try
+            {
+                JavascriptResponse response = await browser.EvaluateScriptAsync("window." + probeName + "?.diagnostics()")
+                    .WaitAsync(TimeSpan.FromSeconds(2), CancellationToken.None);
+                recordDiagnostics(response.Success && response.Result is not null ? response.Result : new { available = false });
+            }
+            catch (Exception)
+            {
+                recordDiagnostics(new { available = false });
+            }
+        }
 
         // All cleanup assertions live outside finally clauses and remain mandatory for a successful result.
         async Task RestoreFixtureAsync()

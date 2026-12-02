@@ -224,3 +224,32 @@ prova mantengono la precedenza, con rilancio tramite `ExceptionDispatchInfo` fuo
 successo viene restituito soltanto dopo aver valutato il ripristino. Rimozione fixture, lingua e
 appunto sono tentati separatamente, così come larghezza, altezza e timer anche in caso di errore
 precedente nel cleanup. Non vengono usate soppressioni dei diagnostici.
+
+## Search failure diagnostics
+
+The first expanded CI attempt (run 46892650881, commit d80da2c) reached the Italian Find-result
+scroll stage and timed out; earlier Italian popup/invalid-input/locale stages passed. This is not a
+passing qualification of the complete matrix. The next run distinguishes search preparation, query
+retention, Enter dispatch, result scrolling and stable layout with separate stage names. On failure,
+before outer cleanup, it samples only booleans and numbers: popup/focus/retained-field flags,
+unchanged snapshot, query key counts, whether trusted Enter was observed/prevented, numeric match
+count, paper scroll positions/heights and whether DOM selection endpoints belong to the editor. No
+query, document text, key string, URL, token or path is logged. A passive test-only listener
+observes the real CEF key event and is removed with the fixture; it does not click a fallback
+command or change focus. Diagnostic collection has a two-second failure-only bound and cannot
+replace the original exception or stage. All navigation/scroll assertions remain required.
+
+### Italiano
+
+Il primo tentativo CI ampliato (run 46892650881, commit d80da2c) ha raggiunto lo scroll del
+risultato Find in italiano ed è scaduto; gli stadi precedenti dei popup IT, input invalidi e cambio
+lingua sono passati. Non è una qualifica completa verde. Il prossimo run distingue preparazione
+ricerca, conservazione query, invio di Enter, scroll risultato e geometria stabile con stadi
+separati. In caso di errore, prima del cleanup esterno, vengono raccolti soltanto booleani e numeri:
+popup, focus, campi conservati, snapshot invariato, conteggio tasti, Enter reale
+osservato/prevenuto, conteggio risultati, posizioni/altezze di scroll e appartenenza degli estremi
+della selezione DOM all’editor. Non vengono scritti query, testo, nome del tasto, URL, token o
+percorsi. Un listener passivo della sola fixture osserva il tasto CEF e viene poi rimosso; non
+attiva comandi alternativi né cambia focus. La raccolta dura al massimo due secondi soltanto dopo un
+errore e non sostituisce eccezione o stadio originali. Restano obbligatorie tutte le assertion di
+navigazione e scroll.

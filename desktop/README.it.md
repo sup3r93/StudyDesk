@@ -414,3 +414,9 @@ Tabella, frontespizio, simboli, data, collegamento, ricerca/sostituzione e impag
 usano moduli flottanti non modali e limitati alla finestra. Aa conserva il menu compatto.
 Escape/chiusura esterna conserva la selezione; validazioni fallite conservano i valori digitati.
 Nessun pannello spinge il foglio in basso. Verifica visiva reale dei popup ancora da completare.
+
+### Navigazione nei risultati di ricerca
+
+Invio in Trova raggiunge il risultato letterale successivo mantenendo il focus nella query. Il
+foglio porta a vista il testo selezionato indipendentemente dal focus editor. Maiusc+Invio torna
+indietro; Escape chiude senza modificare l'appunto. Sostituzione conserva il singolo Annulla.

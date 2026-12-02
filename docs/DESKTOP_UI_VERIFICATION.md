@@ -672,3 +672,20 @@ cancellazione contesto/readonly prima dei frame, form pagina600px in viewport ba
 singolo Annulla. Ripristina lo stato e non invia input Windows. In locale solo build/parsing;
 esecuzione riservata alla CI. Non certifica lettore schermo, tastiera fisica, DPI o stampa. Resta
 utile la singola osservazione Tabella/Escape del proprietario, senza nuova serie di immagini.
+
+### CEF-discovered search correction / Fix ricerca emerso in CEF — 2026-12-02
+
+EN: The first new popup workflow did not pass: CI46892650881 stopped at IT result scrolling, after
+the preceding popup/input/locale stages. The editor now explicitly scrolls the paper to current
+selection while preserving input focus; six pure geometry cases bring active coverage to135. The
+same real CEF assertion stays mandatory. Substages and failure-only typed diagnostics make Enter
+delivery, focus, match count and scroll offsets distinguishable without logging note text. The .18
+observation is separate from the earlier green .17 basic smoke; neither replaces physical keyboard,
+DPI, assistive-technology or print qualification.
+
+IT: La nuova prova non era verde: CI46892650881 si ferma sul risultato IT, dopo i precedenti popup/
+errori/lingua. Ora il foglio raggiunge esplicitamente la selezione conservando il focus in Trova; 6
+casi geometrici portano a135 gli attivi. La stessa assertion CEF resta obbligatoria. Fasi e
+diagnostica tipizzata distinguono Invio, focus, conteggio e scroll senza testo degli appunti. Esito
+.18 distinto dalla vecchia smoke .17; restano tastiera fisica, DPI, tecnologie assistive e stampa da
+qualificare.
