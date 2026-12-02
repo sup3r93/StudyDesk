@@ -9,18 +9,39 @@ server.
 > OpenAI Codex, under the repository owner's direction. AI-generated code requires review and
 > testing. See [AI_DISCLOSURE.md](AI_DISCLOSURE.md).
 
+See the [dependency and reused-component report](docs/DEPENDENCIES.md) for exact versions, usage and
+license evidence.
+
 ## Project status
 
-**Executable foundation under local validation; no application release yet.** The working draft
-contains a WPF/CEF Windows host, bundled Tiptap editor, SQLite stores, a token-protected ASP.NET
-Core server and behavioral tests. The offline editing, bilingual interface and restart walkthrough
-has passed; final security and packaging checks are still being completed. Source availability is
-not a claim that every planned feature works.
+**Windows desktop and synchronization server in development; no application release yet.** The
+working draft contains a WPF/CEF host, bundled Tiptap editor, SQLite stores and a token-protected
+ASP.NET Core server. Native study progress and references now have durable storage and
+synchronization coverage. Typed spaces/folders, internal links, an offline graph and expanded study
+editing are implemented. Signed-update and uninstall tools are in local qualification; personal
+tasks, calendar and exam records have native offline tools and a separate opt-in owner-device
+synchronization protocol in the local draft. The server gate remains disabled by default; no
+existing installation or VPS has been upgraded. The revised interface is being qualified separately;
+source availability is not a claim that every planned feature works.
+
+The current editor ribbon uses SVG icons, named groups and contextual table controls; live visual
+and keyboard qualification of this revision is pending. Case changes and visual format
+capture/application are available; live focus and rendering still need qualification.
+
+The local preview adds sized tables, symbols, editable covers and physical page settings with 18
+presets and independent margins. The
+[complete editor feature program](docs/EDITOR_FEATURE_PROGRAM.md) tracks the remaining
+Word-reference work; prototype modules are not activated commands.
 
 See [the current integration status](PROJECT_STATUS.md), the [desktop guide](desktop/README.md) and
 the [server guide](server/README.md) for implemented behavior and limitations. Sharing permissions,
 real-time collaboration, attachments, Windows Hello, complete exports and Studiario migration remain
 later milestones. Existing services have not been migrated or removed.
+
+The editor uses the open-source Tiptap/ProseMirror engine. StudyDesk supplies its ribbon, popup
+controllers and native integrations. Aa uses a compact menu; all other active expanding ribbon forms
+now float over the page instead of resizing it. The .16 popup revision still needs targeted live
+visual qualification. See [the verification record](docs/DESKTOP_UI_VERIFICATION.md).
 
 ## Intended experience
 

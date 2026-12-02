@@ -18,8 +18,11 @@ public partial class MainWindow
         }
 
         current = null;
+        textSaveState.Clear();
+        LoadStudyData(null);
         contentJson = EmptyDocument;
         sessionId = string.Empty;
+        lastImageRequestSequence = 0;
         sequence = 0;
         revision = 0;
         savedRevision = 0;
@@ -37,9 +40,17 @@ public partial class MainWindow
     {
         LocalizationService language = LocalizationService.Instance;
         bool trash = ShowTrash.IsChecked == true;
-        SpaceDto? space = SpacePicker.SelectedItem as SpaceDto;
+        SpaceDto? space = selectedSpace;
         EmptyStateAction.IsEnabled = initialized && !busy && !navigating;
-        if (trash)
+        if (!string.IsNullOrWhiteSpace(LibrarySearchBox.Text) && PageList.Items.Count == 0)
+        {
+            EmptyStateHeading.Text = language["search.emptyHeading"];
+            EmptyStateBody.Text = language["search.emptyBody"];
+            EmptyStateAction.Content = language["search.clear"];
+            SidebarEmptyHeading.Text = language["search.emptyHeading"];
+            SidebarEmptyBody.Text = language["search.emptyBody"];
+        }
+        else if (trash)
         {
             EmptyStateHeading.Text = language["empty.trashHeading"];
             EmptyStateBody.Text = language["empty.trashBody"];
@@ -74,11 +85,15 @@ public partial class MainWindow
             return;
         }
 
-        if (ShowTrash.IsChecked == true)
+        if (!string.IsNullOrWhiteSpace(LibrarySearchBox.Text) && PageList.Items.Count == 0)
+        {
+            LibrarySearchBox.Clear();
+        }
+        else if (ShowTrash.IsChecked == true)
         {
             ShowTrash.IsChecked = false;
         }
-        else if (SpacePicker.SelectedItem is SpaceDto)
+        else if (selectedSpace is SpaceDto)
         {
             NewNoteClicked(sender, e);
         }

@@ -198,3 +198,15 @@ modifica Studiario esistente.
 
 Consultare [architettura](../docs/ARCHITECTURE.md), [sicurezza](../SECURITY.md) e
 [standard del codice](../docs/CODING_STANDARDS.md).
+
+## Archivio personale privato
+
+La bozza locale implementa route separate owner-only per TO-DO, calendario e libretto. Il flag
+facoltativo `STUDYDESK_SERVER_PERSONAL_SYNC_ENABLED` resta `false` per default; configurarlo
+soltanto nel file ambiente privato selezionato dopo la qualificazione. I dispositivi Owner
+condividono lo stesso archivio personale con token distinti; i ruoli per condividere singoli spazi
+restano una fase separata. La risposta server pubblica non espone l'identità dell'archivio. Il primo
+collegamento richiede consenso personale esplicito: associare gli appunti non autorizza questi
+upload. Vedi il [protocollo personale bilingue](../docs/PERSONAL_SYNC_DESIGN.md) per route, limiti,
+decisioni, retry e migrazione. Questa modifica dei sorgenti non aggiorna VPS o installazioni
+esistenti.

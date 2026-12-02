@@ -10,7 +10,7 @@ namespace StudyDesk.Desktop.Dialogs;
 /// <summary>Provides a compact themed caption and predictable keyboard dismissal for native dialogs.</summary>
 public class DialogWindow : Window
 {
-    private readonly ContentControl body = new();
+    private readonly ContentControl body = new() { HorizontalContentAlignment = HorizontalAlignment.Stretch, VerticalContentAlignment = VerticalAlignment.Stretch };
 
     /// <summary>Creates a modal shell centered on the owning workspace without any external content.</summary>
     protected DialogWindow(Window owner, string title, double width)
@@ -19,7 +19,10 @@ public class DialogWindow : Window
         Owner = owner;
         Icon = owner.Icon;
         Title = title;
-        Width = width;
+        MaxWidth = Math.Max(300, SystemParameters.WorkArea.Width - 32);
+        MaxHeight = Math.Max(120, SystemParameters.WorkArea.Height - 32);
+        body.MaxHeight = Math.Max(1, MaxHeight - 44);
+        Width = Math.Min(width, MaxWidth);
         SizeToContent = SizeToContent.Height;
         ResizeMode = ResizeMode.NoResize;
         WindowStyle = WindowStyle.None;
@@ -32,7 +35,7 @@ public class DialogWindow : Window
         frame.SetResourceReference(Border.BackgroundProperty, "StudyDesk.WindowBrush");
         Grid grid = new();
         grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(42) });
-        grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
         Grid caption = new() { Margin = new Thickness(20, 0, 8, 0) };
         caption.ColumnDefinitions.Add(new ColumnDefinition());
         caption.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
@@ -53,6 +56,13 @@ public class DialogWindow : Window
     /// <summary>Places the dialog-specific form below the shared native caption.</summary>
     protected void SetBody(UIElement content)
     {
-        body.Content = content;
+        // Legacy compact forms still get a reachable scroll fallback; shared layouts retain their pinned footer.
+        body.Content = content is DialogContentLayout or ScrollViewer ? content : new ScrollViewer
+        {
+            Content = content,
+            HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
+            VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+            Focusable = false,
+        };
     }
 }

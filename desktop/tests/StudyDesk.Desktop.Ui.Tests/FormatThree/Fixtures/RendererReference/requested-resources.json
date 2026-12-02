@@ -1,0 +1,230 @@
+{
+  "editor.richObject.drawing": {
+    "it": "Forma",
+    "en": "Drawing"
+  },
+  "editor.richObject.inserting": {
+    "it": "Nuovo oggetto · nessuna modifica applicata",
+    "en": "New object · no change applied"
+  },
+  "editor.richObject.editing": {
+    "it": "Modifica dell’oggetto selezionato · nessuna modifica applicata",
+    "en": "Editing the selected object · no change applied"
+  },
+  "editor.richObject.insert": {
+    "it": "Inserisci oggetto",
+    "en": "Insert object"
+  },
+  "editor.richObject.update": {
+    "it": "Aggiorna oggetto",
+    "en": "Update object"
+  },
+  "editor.richObject.source": {
+    "it": "Sorgente dell’equazione",
+    "en": "Equation source"
+  },
+  "editor.richObject.example": {
+    "it": "Esempio (sostituisce la sorgente)",
+    "en": "Example (replaces the source)"
+  },
+  "editor.richObject.chooseExample": {
+    "it": "Scegli un esempio",
+    "en": "Choose an example"
+  },
+  "editor.richObject.example.fraction": {
+    "it": "Frazione",
+    "en": "Fraction"
+  },
+  "editor.richObject.example.root": {
+    "it": "Radice quadrata",
+    "en": "Square root"
+  },
+  "editor.richObject.example.scripts": {
+    "it": "Indici e potenze",
+    "en": "Subscripts and powers"
+  },
+  "editor.richObject.example.quadratic": {
+    "it": "Formula quadratica",
+    "en": "Quadratic formula"
+  },
+  "editor.richObject.example.taylor": {
+    "it": "Sviluppo con fattoriali",
+    "en": "Expansion with factorials"
+  },
+  "editor.richObject.example.trigonometry": {
+    "it": "Identità trigonometrica",
+    "en": "Trigonometric identity"
+  },
+  "editor.richObject.geometry": {
+    "it": "Dimensioni e posizione nel flusso",
+    "en": "Dimensions and position in the flow"
+  },
+  "editor.richObject.kind": {
+    "it": "Tipo di forma",
+    "en": "Drawing type"
+  },
+  "editor.richObject.minHeight": {
+    "it": "Altezza minima (mm)",
+    "en": "Minimum height (mm)"
+  },
+  "editor.richObject.padding": {
+    "it": "Spazio interno (mm)",
+    "en": "Inner padding (mm)"
+  },
+  "editor.richObject.alignment": {
+    "it": "Allineamento",
+    "en": "Alignment"
+  },
+  "editor.richObject.appearance": {
+    "it": "Bordo e riempimento",
+    "en": "Border and fill"
+  },
+  "editor.richObject.strokeWidth": {
+    "it": "Spessore bordo (mm)",
+    "en": "Border width (mm)"
+  },
+  "editor.richObject.strokeColor": {
+    "it": "Colore bordo (#RRGGBB)",
+    "en": "Border color (#RRGGBB)"
+  },
+  "editor.richObject.transparent": {
+    "it": "Riempimento trasparente",
+    "en": "Transparent fill"
+  },
+  "editor.richObject.fillColor": {
+    "it": "Colore riempimento (#RRGGBB)",
+    "en": "Fill color (#RRGGBB)"
+  },
+  "editor.richObject.literalText": {
+    "it": "Testo della forma",
+    "en": "Drawing text"
+  },
+  "editor.richObject.preview": {
+    "it": "Anteprima",
+    "en": "Preview"
+  },
+  "editor.richObject.previewHint": {
+    "it": "L’anteprima può ridurre la geometria. Il testo resta integrale; non è una misura della stampa.",
+    "en": "The preview may scale the geometry down. Full text is retained; this does not measure printed layout."
+  },
+  "editor.richObject.previewStale": {
+    "it": "Premi Anteprima per visualizzare i valori attuali. Nessuna modifica viene applicata.",
+    "en": "Choose Preview to display the current values. No change is applied."
+  },
+  "editor.richObject.textBoxPreview": {
+    "it": "Anteprima del solo riquadro minimo. Il contenuto della casella non è mostrato qui e può aumentarne l’altezza.",
+    "en": "Preview of the minimum frame only. Text-box content is not shown here and may increase its height."
+  },
+  "editor.richObject.equationHint": {
+    "it": "Sorgente fino a {0} byte UTF-8. Usa * per moltiplicare: a*b. Sono supportati frazioni \\frac{a}{b}, radici \\sqrt{x}, indici e funzioni sin/cos/tan/log/ln/exp con parentesi. Non è LaTeX completo e non calcola risultati.",
+    "en": "Source up to {0} UTF-8 bytes. Use * for multiplication: a*b. Fractions \\frac{a}{b}, roots \\sqrt{x}, scripts and sin/cos/tan/log/ln/exp functions with parentheses are supported. This is not full LaTeX and does not calculate results."
+  },
+  "editor.richObject.drawingHint": {
+    "it": "Dimensioni 10–300 mm; bordo 0–5 mm e maggiore di zero per linee/frecce. Usa il punto e al massimo tre decimali. Il testo, fino a {0} caratteri Unicode, resta integrale nella didascalia. Nessun posizionamento libero o testo avvolto.",
+    "en": "Dimensions 10–300 mm; border 0–5 mm and greater than zero for lines/arrows. Use a period and up to three decimals. Full text, up to {0} Unicode characters, stays in the caption. No free positioning or text wrapping around objects."
+  },
+  "editor.richObject.textBoxHint": {
+    "it": "Larghezza e altezza minima 10–300 mm; bordo 0–5 mm; spazio interno 0–10 mm. Usa il punto e al massimo tre decimali. Deve restare almeno 2 mm per il contenuto in ogni direzione. La casella cresce con il contenuto, senza ritagliarlo.",
+    "en": "Width and minimum height 10–300 mm; border 0–5 mm; padding 0–10 mm. Use a period and up to three decimals. Leave at least 2 mm of content space in each direction. The box grows with its content without cropping it."
+  },
+  "editor.richObject.replaceSelection": {
+    "it": "L’inserimento sostituisce il testo selezionato. Se è selezionata un’equazione, una forma o una casella, il nuovo oggetto viene inserito dopo.",
+    "en": "Insertion replaces selected text. If an equation, drawing or text box is selected, the new object is inserted after it."
+  },
+  "editor.richObject.textBoxInsertion": {
+    "it": "Per una nuova casella, posiziona il cursore senza selezionare testo. Se è selezionata un’equazione, una forma o una casella, la nuova casella viene inserita dopo.",
+    "en": "For a new text box, place the caret without selecting text. If an equation, drawing or text box is selected, the new box is inserted after it."
+  },
+  "editor.richObject.textBoxEditing": {
+    "it": "Si aggiornano solo misure e aspetto. Il contenuto della casella resta intatto.",
+    "en": "Only measurements and appearance are updated. The text-box content is retained."
+  },
+  "editor.richObject.error.initial": {
+    "it": "Questo oggetto non è modificabile con gli strumenti disponibili. Il documento non è stato modificato.",
+    "en": "This object cannot be edited with the available tools. The document has not been changed."
+  },
+  "editor.richObject.error.equationLimit": {
+    "it": "L’equazione supera i limiti di dimensione o annidamento. La sorgente può usare al massimo 2048 byte UTF-8.",
+    "en": "The equation exceeds the size or nesting limits. The source may use at most 2048 UTF-8 bytes."
+  },
+  "editor.richObject.error.syntaxAt": {
+    "it": "Sintassi non supportata vicino alla posizione {0}. Usa la sintassi descritta sopra.",
+    "en": "Unsupported syntax near position {0}. Use the syntax described above."
+  },
+  "editor.richObject.error.equation": {
+    "it": "Equazione non valida. Usa testo Unicode valido e la sintassi supportata.",
+    "en": "Invalid equation. Use valid Unicode text and the supported syntax."
+  },
+  "editor.richObject.error.selection": {
+    "it": "Scegli uno dei valori disponibili.",
+    "en": "Choose one of the available values."
+  },
+  "editor.richObject.error.visibleStroke": {
+    "it": "Per una linea o una freccia, lo spessore deve essere maggiore di zero.",
+    "en": "For a line or arrow, the border width must be greater than zero."
+  },
+  "editor.richObject.error.text": {
+    "it": "Usa al massimo 2000 caratteri Unicode validi. Sono ammessi a capo e tabulazioni; altri caratteri di controllo non sono ammessi.",
+    "en": "Use at most 2000 valid Unicode characters. Line breaks and tabs are allowed; other control characters are not."
+  },
+  "editor.richObject.error.textBoxBody": {
+    "it": "Misure, bordo e spazio interno devono lasciare almeno 2 mm per il contenuto in ogni direzione.",
+    "en": "Measurements, border and padding must leave at least 2 mm of content space in each direction."
+  },
+  "editor.richObject.error.stale": {
+    "it": "Il documento o la selezione sono cambiati. I valori qui restano disponibili: ricontrolla la selezione e riapri il pannello prima di applicare.",
+    "en": "The document or selection has changed. Your values remain available here: review the selection and reopen the panel before applying."
+  },
+  "editor.richObject.error.unavailable": {
+    "it": "La modifica non è stata applicata. Controlla la selezione e i limiti del documento; i valori inseriti restano nel pannello.",
+    "en": "The change was not applied. Check the selection and document limits; your entered values remain in the panel."
+  },
+  "editor.richObject.error.preview": {
+    "it": "Non è possibile preparare l’anteprima. Nessuna modifica applicata; i valori inseriti sono conservati.",
+    "en": "The preview cannot be prepared. No change was applied; your entered values are retained."
+  },
+  "editor.richObject.error.measurement": {
+    "it": "Usa un numero in millimetri, con punto e al massimo tre decimali. Non usare segni, esponenti o separatori delle migliaia.",
+    "en": "Use a number in millimeters, with a period and up to three decimals. Do not use signs, exponents or thousands separators."
+  },
+  "editor.richObject.error.range": {
+    "it": "Inserisci una misura compresa tra {0} e {1} mm.",
+    "en": "Enter a measurement between {0} and {1} mm."
+  },
+  "editor.richObject.error.color": {
+    "it": "Usa un colore di sei cifre esadecimali, per esempio #223344.",
+    "en": "Use a six-digit hexadecimal color, for example #223344."
+  },
+  "editor.drawing.kind.rectangle": {
+    "it": "Rettangolo",
+    "en": "Rectangle"
+  },
+  "editor.drawing.kind.ellipse": {
+    "it": "Ellisse",
+    "en": "Ellipse"
+  },
+  "editor.drawing.kind.triangle": {
+    "it": "Triangolo",
+    "en": "Triangle"
+  },
+  "editor.drawing.kind.line": {
+    "it": "Linea",
+    "en": "Line"
+  },
+  "editor.drawing.kind.arrow": {
+    "it": "Freccia",
+    "en": "Arrow"
+  },
+  "editor.equation.label": {
+    "it": "Equazione",
+    "en": "Equation"
+  },
+  "editor.textBox.label": {
+    "it": "Casella di testo",
+    "en": "Text box"
+  },
+  "editor.richObject.editSelected": {
+    "it": "Modifica oggetto selezionato",
+    "en": "Edit selected object"
+  }
+}

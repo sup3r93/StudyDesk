@@ -1,143 +1,945 @@
-<Window x:Class="StudyDesk.Desktop.MainWindow"
-        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
-        xmlns:loc="clr-namespace:StudyDesk.Desktop.Localization"
-        xmlns:editor="clr-namespace:StudyDesk.Desktop.Editor"
-        Style="{StaticResource StudyDesk.WindowStyle}" Icon="/StudyDesk;component/Assets/StudyDesk.ico" Title="{Binding [app.title], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" Width="1320" Height="860"
-        MinWidth="1000" MinHeight="700" WindowStyle="None" ResizeMode="CanResize"
-        Loaded="WindowLoaded" Closing="WindowClosing" Closed="WindowClosed" PreviewKeyDown="WindowPreviewKeyDown">
+<?xml version="1.0" encoding="utf-8"?>
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework" xmlns:loc="clr-namespace:StudyDesk.Desktop.Localization" xmlns:editor="clr-namespace:StudyDesk.Desktop.Editor" xmlns:study="clr-namespace:StudyDesk.Desktop.Study" xmlns:appearance="clr-namespace:StudyDesk.Desktop.Appearance" xmlns:graph="clr-namespace:StudyDesk.Desktop.Graph" x:Class="StudyDesk.Desktop.MainWindow" Style="{StaticResource StudyDesk.WindowStyle}" Icon="/StudyDesk;component/Assets/StudyDesk.ico" Title="{Binding [app.title], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" Width="1320" Height="860" MinWidth="1000" MinHeight="700" WindowStyle="None" ResizeMode="CanResize" Loaded="WindowLoaded" Closing="WindowClosing" Closed="WindowClosed" PreviewKeyDown="WindowPreviewKeyDown">
   <shell:WindowChrome.WindowChrome>
-    <shell:WindowChrome CaptionHeight="48" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="8" UseAeroCaptionButtons="False" />
+    <shell:WindowChrome CaptionHeight="64" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="8" UseAeroCaptionButtons="False"/>
   </shell:WindowChrome.WindowChrome>
   <Window.Resources>
+    <Geometry x:Key="BookIcon">M 2,3 L 9,3 L 12,5 L 15,3 L 22,3 L 22,19 L 15,19 L 12,21 L 9,19 L 2,19 Z M 12,5 L 12,21</Geometry>
+    <Geometry x:Key="NoteIcon">M 6,2 L 15,2 L 20,7 L 20,22 L 6,22 Z M 15,2 L 15,7 L 20,7 M 9,11 L 17,11 M 9,15 L 17,15</Geometry>
+    <Geometry x:Key="ServerIcon">M 3,3 L 21,3 L 21,9 L 3,9 Z M 3,13 L 21,13 L 21,19 L 3,19 Z M 17,6 L 18,6 M 17,16 L 18,16</Geometry>
     <Style x:Key="WorkspaceCard" TargetType="Border">
-      <Setter Property="Background" Value="{StaticResource StudyDesk.PanelBrush}" /><Setter Property="BorderBrush" Value="{StaticResource StudyDesk.BorderBrush}" />
-      <Setter Property="BorderThickness" Value="1" /><Setter Property="CornerRadius" Value="10" /><Setter Property="Padding" Value="20" />
+      <Setter Property="Background" Value="{DynamicResource StudyDesk.PanelBrush}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource StudyDesk.BorderBrush}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="CornerRadius" Value="12"/>
+      <Setter Property="Padding" Value="20"/>
     </Style>
-    <Style x:Key="SectionCaption" TargetType="TextBlock"><Setter Property="FontSize" Value="11" /><Setter Property="FontWeight" Value="SemiBold" /><Setter Property="Foreground" Value="{StaticResource StudyDesk.MutedTextBrush}" /></Style>
+    <Style x:Key="SectionCaption" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="11"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Foreground" Value="{DynamicResource StudyDesk.MutedTextBrush}"/>
+    </Style>
+    <appearance:SidebarTreeViewportConverter x:Key="SidebarTreeViewport"/>
+    <appearance:DashboardStatisticsColumnsConverter x:Key="DashboardStatisticsColumns"/>
+    <Style x:Key="CaptionFocusVisual" TargetType="Control">
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Control">
+            <Border Margin="-3" BorderBrush="{DynamicResource StudyDesk.CaptionAccentBrush}" BorderThickness="2" CornerRadius="8" SnapsToDevicePixels="True"/>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="CaptionButton" TargetType="Button" BasedOn="{StaticResource StudyDesk.IconButton}">
+      <Setter Property="Foreground" Value="{DynamicResource StudyDesk.CaptionTextBrush}"/>
+      <Setter Property="FocusVisualStyle" Value="{StaticResource CaptionFocusVisual}"/>
+      <Setter Property="Width" Value="34"/>
+      <Setter Property="Height" Value="34"/>
+    </Style>
+    <Style x:Key="NavigationButton" TargetType="Button" BasedOn="{StaticResource StudyDesk.SecondaryButton}">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="BorderBrush" Value="Transparent"/>
+      <Setter Property="HorizontalContentAlignment" Value="Left"/>
+      <Setter Property="Padding" Value="12,8"/>
+      <Setter Property="FontSize" Value="14"/>
+      <Setter Property="Margin" Value="0,0,0,4"/>
+    </Style>
+    <Style x:Key="NavigationSelectedButton" TargetType="Button" BasedOn="{StaticResource NavigationButton}">
+      <Setter Property="Background" Value="{DynamicResource StudyDesk.SelectionBrush}"/>
+      <Setter Property="Foreground" Value="{DynamicResource StudyDesk.AccentBrush}"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource StudyDesk.AccentBrush}"/>
+      <Setter Property="BorderThickness" Value="3,0,0,0"/>
+    </Style>
+    <Style x:Key="DashboardRowButton" TargetType="Button" BasedOn="{StaticResource StudyDesk.SecondaryButton}">
+      <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+      <Setter Property="Padding" Value="16,14"/>
+      <Setter Property="Margin" Value="0,0,0,8"/>
+      <Setter Property="Background" Value="{DynamicResource StudyDesk.PanelBrush}"/>
+    </Style>
+    <Style x:Key="WorkspaceMenuItem" TargetType="MenuItem">
+      <Setter Property="Foreground" Value="{DynamicResource StudyDesk.TextBrush}"/>
+      <Setter Property="FontSize" Value="14"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="MenuItem">
+            <Border x:Name="MenuRow" Padding="16,11" Background="Transparent" CornerRadius="6">
+              <ContentPresenter ContentSource="Header"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsHighlighted" Value="True">
+                <Setter TargetName="MenuRow" Property="Background" Value="{DynamicResource StudyDesk.SelectionBrush}"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="LibraryTreeItem" TargetType="TreeViewItem">
+      <Setter Property="Foreground" Value="{DynamicResource StudyDesk.TextBrush}"/>
+      <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}"/>
+      <Setter Property="IsSelected" Value="{Binding IsSelected, Mode=TwoWay}"/>
+      <Setter Property="Padding" Value="0"/>
+      <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="TreeViewItem">
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="17"/>
+                <ColumnDefinition Width="*"/>
+              </Grid.ColumnDefinitions>
+              <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+              </Grid.RowDefinitions>
+              <ToggleButton x:Name="Expander" Grid.Column="0" Width="17" Height="30" Focusable="False" IsChecked="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
+                <ToggleButton.Template>
+                  <ControlTemplate TargetType="ToggleButton">
+                    <Border Background="Transparent">
+                      <Path x:Name="Chevron" Data="M 2,2 L 7,7 L 2,12" Width="6" Height="10" Stretch="Uniform" Stroke="{DynamicResource StudyDesk.MutedTextBrush}" StrokeThickness="1.5" HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                      <Trigger Property="IsChecked" Value="True">
+                        <Setter TargetName="Chevron" Property="RenderTransform">
+                          <Setter.Value>
+                            <RotateTransform Angle="90"/>
+                          </Setter.Value>
+                        </Setter>
+                      </Trigger>
+                    </ControlTemplate.Triggers>
+                  </ControlTemplate>
+                </ToggleButton.Template>
+              </ToggleButton>
+              <Border x:Name="HeaderBorder" Grid.Column="1" CornerRadius="6" Padding="4,2" MinHeight="32" BorderThickness="1" BorderBrush="Transparent" Background="Transparent">
+                <ContentPresenter ContentSource="Header" HorizontalAlignment="Stretch" VerticalAlignment="Center"/>
+              </Border>
+              <ItemsPresenter x:Name="ChildrenPresenter" Grid.Row="1" Grid.ColumnSpan="2" Margin="13,1,0,1"/>
+            </Grid>
+            <ControlTemplate.Triggers>
+              <Trigger Property="HasItems" Value="False">
+                <Setter TargetName="Expander" Property="Visibility" Value="Hidden"/>
+              </Trigger>
+              <Trigger Property="IsExpanded" Value="False">
+                <Setter TargetName="ChildrenPresenter" Property="Visibility" Value="Collapsed"/>
+              </Trigger>
+              <Trigger Property="IsSelected" Value="True">
+                <Setter TargetName="HeaderBorder" Property="Background" Value="{DynamicResource StudyDesk.SelectionBrush}"/>
+                <Setter TargetName="HeaderBorder" Property="BorderBrush" Value="{DynamicResource StudyDesk.AccentBrush}"/>
+              </Trigger>
+              <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                <Setter TargetName="HeaderBorder" Property="BorderBrush" Value="{DynamicResource StudyDesk.AccentBrush}"/>
+              </Trigger>
+              <MultiTrigger>
+                <MultiTrigger.Conditions>
+                  <Condition Property="IsMouseOver" Value="True" SourceName="HeaderBorder"/>
+                  <Condition Property="IsSelected" Value="False"/>
+                </MultiTrigger.Conditions>
+                <Setter TargetName="HeaderBorder" Property="Background" Value="{DynamicResource StudyDesk.HoverBrush}"/>
+              </MultiTrigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <study:LibraryTreeHeaderWidthConverter x:Key="LibraryTreeHeaderWidth"/>
   </Window.Resources>
-  <Border BorderBrush="{StaticResource StudyDesk.BorderBrush}" BorderThickness="1" Background="{StaticResource StudyDesk.WindowBrush}">
+  <Border BorderBrush="{DynamicResource StudyDesk.BorderBrush}" BorderThickness="1" Background="{DynamicResource StudyDesk.WindowBrush}">
     <Grid>
-      <Grid.RowDefinitions><RowDefinition Height="48" /><RowDefinition Height="64" /><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="30" /></Grid.RowDefinitions>
-      <!-- A quiet native caption strip keeps the document controls out of the draggable area. -->
-      <Grid Grid.Row="0" Background="{StaticResource StudyDesk.WindowBrush}">
-        <Grid.ColumnDefinitions><ColumnDefinition Width="230" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="20,0,0,0">
-          <Border Width="29" Height="29" Background="#263E3B" CornerRadius="7" Margin="0,0,10,0">
-            <Viewbox Margin="6"><Path Data="M 1,2 L 8,2 L 10,4 L 12,2 L 19,2 L 19,17 L 12,17 L 10,19 L 8,17 L 1,17 Z M 10,4 L 10,19" Stroke="{StaticResource StudyDesk.AccentBrush}" StrokeThickness="1.7" Fill="Transparent" /></Viewbox>
-          </Border>
-          <TextBlock Text="{Binding [app.title], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center" />
+      <Grid.RowDefinitions>
+        <RowDefinition Height="64"/>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="*"/>
+        <RowDefinition Height="26"/>
+      </Grid.RowDefinitions>
+      <Grid Grid.Row="0" Background="{DynamicResource StudyDesk.CaptionBrush}" Margin="0">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto"/>
+          <ColumnDefinition Width="Auto"/>
+          <ColumnDefinition Width="*" MinWidth="140"/>
+          <ColumnDefinition Width="Auto"/>
+          <ColumnDefinition Width="Auto"/>
+          <ColumnDefinition Width="Auto"/>
+          <ColumnDefinition Width="Auto"/>
+        </Grid.ColumnDefinitions>
+        <Button x:Name="SidebarToggleButton" Grid.Column="0" Style="{StaticResource CaptionButton}" Margin="10,0,8,0" Click="ToggleSidebarClicked" AutomationProperties.Name="{Binding [nav.toggleSidebar], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" ToolTip="{Binding [nav.toggleSidebar], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" shell:WindowChrome.IsHitTestVisibleInChrome="True">
+          <Viewbox Width="18" Height="18">
+            <Path Data="M 2,4 L 22,4 M 2,12 L 22,12 M 2,20 L 22,20" Stroke="{DynamicResource StudyDesk.CaptionTextBrush}" StrokeThickness="1.8"/>
+          </Viewbox>
+        </Button>
+        <Button Grid.Column="1" Style="{StaticResource NavigationButton}" Click="HomeClicked" Margin="0,0,12,0" Padding="4,8" FocusVisualStyle="{StaticResource CaptionFocusVisual}" ToolTip="{Binding [nav.home], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" AutomationProperties.Name="{Binding [nav.home], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" shell:WindowChrome.IsHitTestVisibleInChrome="True">
+          <StackPanel Orientation="Horizontal">
+            <Viewbox Width="25" Height="25" Margin="0,0,10,0">
+              <Path Data="{StaticResource BookIcon}" Stroke="{DynamicResource StudyDesk.CaptionAccentBrush}" StrokeThickness="1.6" Fill="Transparent"/>
+            </Viewbox>
+            <TextBlock Text="{Binding [app.title], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" Foreground="{DynamicResource StudyDesk.CaptionTextBrush}" FontSize="19" FontWeight="SemiBold" VerticalAlignment="Center"/>
+          </StackPanel>
+        </Button>
+        <StackPanel x:Name="TopSearchHost" Grid.Column="2" VerticalAlignment="Center" Margin="0,0,16,0" MaxWidth="520">
+          <Grid Margin="0">
+            <TextBox MaxLength="200" Padding="32,8,10,8" TextChanged="LibrarySearchChanged" PreviewKeyDown="LibrarySearchKeyDown" AutomationProperties.Name="{Binding [search.notes], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" ToolTip="{Binding [search.shortcut], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" x:Name="LibrarySearchBox" shell:WindowChrome.IsHitTestVisibleInChrome="True"/>
+            <Path Data="M 9,2 A 7,7 0 1 0 9,16 A 7,7 0 1 0 9,2 M 14,14 L 21,21" Stroke="{DynamicResource StudyDesk.MutedTextBrush}" StrokeThickness="1.5" Width="15" Height="15" Stretch="Uniform" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="10,0,0,0" IsHitTestVisible="False"/>
+            <TextBlock Text="{Binding [search.notes], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" Margin="32,0,10,0" FontSize="12" VerticalAlignment="Center" Foreground="{DynamicResource StudyDesk.MutedTextBrush}" IsHitTestVisible="False" TextTrimming="CharacterEllipsis" x:Name="GlobalSearchPlaceholder">
+              <TextBlock.Style>
+                <Style TargetType="TextBlock">
+                  <Setter Property="Visibility" Value="Collapsed"/>
+                  <Style.Triggers>
+                    <DataTrigger Binding="{Binding Text.Length, ElementName=LibrarySearchBox}" Value="0">
+                      <Setter Property="Visibility" Value="Visible"/>
+                    </DataTrigger>
+                  </Style.Triggers>
+                </Style>
+              </TextBlock.Style>
+            </TextBlock>
+          </Grid>
+          <TextBlock FontSize="11" Margin="3,3,0,0" Foreground="{DynamicResource StudyDesk.CaptionTextBrush}" Visibility="Collapsed" AutomationProperties.LiveSetting="Polite" x:Name="LibrarySearchStatus"/>
         </StackPanel>
-        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Center">
-          <TextBlock Text="{Binding [app.windowSubtitle], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" Foreground="{StaticResource StudyDesk.MutedTextBrush}" FontSize="12" VerticalAlignment="Center" Margin="0,0,20,0" />
-          <ComboBox x:Name="LanguagePicker" Width="138" MinHeight="32" FontSize="12" SelectionChanged="LanguageSelectionChanged" AutomationProperties.Name="{Binding [language.label], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" ToolTip="{Binding [language.label], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" shell:WindowChrome.IsHitTestVisibleInChrome="True">
-            <ComboBoxItem Tag="auto" Content="{Binding [language.auto], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" /><ComboBoxItem Tag="it" Content="{Binding [language.italian], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" /><ComboBoxItem Tag="en" Content="{Binding [language.english], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" />
+        <StackPanel x:Name="TopNewElementHost" Grid.Column="3" VerticalAlignment="Center">
+          <Button x:Name="NewNoteButton" Content="{Binding [nav.newElement], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" Click="NewElementClicked" IsEnabled="False" Style="{StaticResource StudyDesk.PrimaryButton}" AutomationProperties.Name="{Binding [nav.newElement], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" ToolTip="{Binding [create.heading], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" Margin="0,0,12,0" MinHeight="36" FontSize="13" shell:WindowChrome.IsHitTestVisibleInChrome="True"/>
+        </StackPanel>
+        <ComboBox x:Name="ThemePicker" Grid.Column="4" Width="116" MinHeight="36" FontSize="13" Margin="0,0,8,0" VerticalAlignment="Center" SelectionChanged="ThemeSelectionChanged" AutomationProperties.Name="{Binding [theme.label], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" ToolTip="{Binding [theme.label], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" shell:WindowChrome.IsHitTestVisibleInChrome="True">
+          <ComboBoxItem Tag="dark" Content="{Binding [theme.dark], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}"/>
+          <ComboBoxItem Tag="light" Content="{Binding [theme.light], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}"/>
+          <ComboBoxItem Tag="system" Content="{Binding [theme.system], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}"/>
+        </ComboBox>
+        <ContentControl x:Name="TopLanguageHost" Grid.Column="5" VerticalAlignment="Center">
+          <ComboBox x:Name="LanguagePicker" Width="130" MinHeight="36" FontSize="13" Margin="0,0,8,0" SelectionChanged="LanguageSelectionChanged" AutomationProperties.Name="{Binding [language.label], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" ToolTip="{Binding [language.label], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" shell:WindowChrome.IsHitTestVisibleInChrome="True">
+            <ComboBoxItem Tag="auto" Content="{Binding [language.autoShort], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}"/>
+            <ComboBoxItem Tag="it" Content="{Binding [language.italian], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}"/>
+            <ComboBoxItem Tag="en" Content="{Binding [language.english], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}"/>
           </ComboBox>
-        </StackPanel>
-        <StackPanel Grid.Column="2" Orientation="Horizontal" shell:WindowChrome.IsHitTestVisibleInChrome="True" Margin="0,0,6,0">
-          <Button Content="—" Style="{StaticResource StudyDesk.IconButton}" Width="42" Height="36" Click="MinimizeClicked" AutomationProperties.Name="{Binding [window.minimizeAccessible], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" ToolTip="{Binding [window.minimize], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" />
-          <Button Content="□" Style="{StaticResource StudyDesk.IconButton}" Width="42" Height="36" Click="MaximizeClicked" AutomationProperties.Name="{Binding [window.maximizeAccessible], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" ToolTip="{Binding [window.maximize], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" />
-          <Button Content="✕" Style="{StaticResource StudyDesk.IconButton}" Width="42" Height="36" Click="CloseWindowClicked" AutomationProperties.Name="{Binding [window.closeAccessible], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" ToolTip="{Binding [window.close], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" />
+        </ContentControl>
+        <StackPanel Grid.Column="6" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,6,0" shell:WindowChrome.IsHitTestVisibleInChrome="True">
+          <Button Content="—" Style="{StaticResource CaptionButton}" Click="MinimizeClicked" AutomationProperties.Name="{Binding [window.minimizeAccessible], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" ToolTip="{Binding [window.minimize], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}"/>
+          <Button Content="□" Style="{StaticResource CaptionButton}" Click="MaximizeClicked" AutomationProperties.Name="{Binding [window.maximizeAccessible], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" ToolTip="{Binding [window.maximize], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}"/>
+          <Button Content="✕" Style="{StaticResource CaptionButton}" Click="CloseWindowClicked" AutomationProperties.Name="{Binding [window.closeAccessible], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" ToolTip="{Binding [window.close], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}"/>
         </StackPanel>
       </Grid>
-      <Border Grid.Row="1" Background="{StaticResource StudyDesk.PanelBrush}" BorderBrush="{StaticResource StudyDesk.BorderBrush}" BorderThickness="0,1,0,1" Padding="20,10">
-        <Grid>
-          <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-          <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
-            <TextBlock Text="{Binding [workspace.caption], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" Style="{StaticResource SectionCaption}" Margin="0,0,0,3" />
-            <TextBlock x:Name="CurrentSpaceText" Text="{Binding [workspace.default], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-          </StackPanel>
-          <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-            <StackPanel Width="200" VerticalAlignment="Center" Margin="0,0,12,0">
-              <TextBlock Text="{Binding [server.caption], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" Style="{StaticResource SectionCaption}" Margin="0,0,0,3" />
-              <TextBlock x:Name="ConnectionStatus" Text="{Binding [status.workingOffline], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" FontSize="12" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
-            </StackPanel>
-            <Button x:Name="SyncButton" Content="{Binding [toolbar.synchronize], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" Click="SynchronizeClicked" IsEnabled="False" Style="{StaticResource StudyDesk.SecondaryButton}" Margin="0,0,8,0" />
-            <Button x:Name="CancelSyncButton" Content="{Binding [toolbar.cancelSync], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" Click="CancelSyncClicked" Visibility="Collapsed" Style="{StaticResource StudyDesk.SecondaryButton}" Margin="0,0,8,0" />
-            <Button x:Name="NewNoteButton" Content="{Binding [toolbar.newNoteWithIcon], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" Click="NewNoteClicked" IsEnabled="False" Style="{StaticResource StudyDesk.PrimaryButton}" AutomationProperties.Name="{Binding [common.createNote], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" ToolTip="{Binding [toolbar.newNoteHint], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" Margin="0,0,8,0" />
-            <Button Content="?" Click="ReportIssueClicked" Style="{StaticResource StudyDesk.IconButton}" AutomationProperties.Name="{Binding [toolbar.reportIssueAccessible], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" ToolTip="{Binding [toolbar.reportIssueAccessible], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" />
-          </StackPanel>
-        </Grid>
-      </Border>
-      <Border x:Name="InitializationBanner" Grid.Row="2" Background="{StaticResource StudyDesk.RaisedBrush}" BorderBrush="{StaticResource StudyDesk.BorderBrush}" BorderThickness="0,0,0,1" Padding="20,12">
-        <DockPanel><Button x:Name="RetryEditorButton" DockPanel.Dock="Right" Content="{Binding [common.retry], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" Click="RetryEditorClicked" Visibility="Collapsed" Margin="12,0,0,0" /><TextBlock x:Name="InitializationStatus" Text="{Binding [status.initializing], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" TextWrapping="Wrap" VerticalAlignment="Center" /></DockPanel>
-      </Border>
-      <Grid Grid.Row="3">
-        <Grid.ColumnDefinitions><ColumnDefinition Width="230" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-        <Border Grid.Column="0" Background="{StaticResource StudyDesk.PanelBrush}" BorderBrush="{StaticResource StudyDesk.BorderBrush}" BorderThickness="0,0,1,0" Padding="16,20,16,16">
+      <StackPanel Grid.Row="1">
+        <Border x:Name="InitializationBanner" Background="{DynamicResource StudyDesk.SelectionBrush}" Padding="20,10" BorderBrush="{DynamicResource StudyDesk.BorderBrush}" BorderThickness="0,0,0,1">
+          <DockPanel>
+            <Button Style="{StaticResource StudyDesk.SecondaryButton}" x:Name="RetryEditorButton" DockPanel.Dock="Right" Content="{Binding [common.retry], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" Click="RetryEditorClicked" Visibility="Collapsed" Margin="12,0,0,0"/>
+            <TextBlock x:Name="InitializationStatus" Text="{Binding [status.initializing], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+          </DockPanel>
+        </Border>
+        <Border x:Name="TextConflictBanner" Visibility="Collapsed" Background="{DynamicResource StudyDesk.SelectionBrush}" Padding="20,12" BorderBrush="{DynamicResource StudyDesk.BorderBrush}" BorderThickness="0,0,0,1">
           <Grid>
-            <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
-            <Grid Grid.Row="0" Margin="0,0,0,12"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-              <TextBlock Text="{Binding [sidebar.spaces], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" Style="{StaticResource SectionCaption}" VerticalAlignment="Center" />
-              <Button x:Name="NewSpaceButton" Grid.Column="1" Content="＋" Style="{StaticResource StudyDesk.IconButton}" IsEnabled="False" Click="NewSpaceClicked" AutomationProperties.Name="{Binding [common.createSpace], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" ToolTip="{Binding [toolbar.newSpaceHint], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" />
-            </Grid>
-            <ComboBox x:Name="SpacePicker" Grid.Row="1" DisplayMemberPath="Title" SelectionChanged="SpaceSelectionChanged" AutomationProperties.Name="{Binding [sidebar.spacePicker], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" Margin="0,0,0,16">
-              <ComboBox.ItemContainerStyle><Style TargetType="ComboBoxItem" BasedOn="{StaticResource StudyDesk.ComboBoxItem}"><Setter Property="AutomationProperties.Name" Value="{Binding Title, Mode=OneWay}" /></Style></ComboBox.ItemContainerStyle>
-            </ComboBox>
-            <Grid Grid.Row="2" Margin="0,0,0,10"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-              <TextBlock Text="{Binding [sidebar.notes], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" Style="{StaticResource SectionCaption}" VerticalAlignment="Center" />
-              <CheckBox x:Name="ShowTrash" Grid.Column="1" Content="{Binding [sidebar.trash], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" FontSize="12" Checked="TrashFilterChanged" Unchecked="TrashFilterChanged" AutomationProperties.Name="{Binding [sidebar.showTrashAccessible], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" />
-            </Grid>
-            <Grid Grid.Row="3">
-              <ListBox x:Name="PageList" SelectionChanged="PageSelectionChanged" AutomationProperties.Name="{Binding [sidebar.notesAccessible], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" ScrollViewer.HorizontalScrollBarVisibility="Disabled" Background="Transparent" BorderThickness="0">
-                <ListBox.ItemContainerStyle><Style TargetType="ListBoxItem" BasedOn="{StaticResource StudyDesk.ListBoxItem}"><Setter Property="AutomationProperties.Name" Value="{Binding Title, Mode=OneWay}" /></Style></ListBox.ItemContainerStyle>
-                <ListBox.ItemTemplate><DataTemplate><StackPanel Margin="0,2"><TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" /><TextBlock Text="{Binding UpdatedAt, StringFormat={}{0:dd MMM yyyy}}" FontSize="11" Foreground="{StaticResource StudyDesk.MutedTextBrush}" Margin="0,5,0,0" /></StackPanel></DataTemplate></ListBox.ItemTemplate>
-              </ListBox>
-              <StackPanel Margin="8,22,8,0" VerticalAlignment="Top" IsHitTestVisible="False">
-                <StackPanel.Style><Style TargetType="StackPanel"><Setter Property="Visibility" Value="Collapsed" /><Style.Triggers><DataTrigger Binding="{Binding Items.Count, ElementName=PageList}" Value="0"><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers></Style></StackPanel.Style>
-                <TextBlock x:Name="SidebarEmptyHeading" Text="{Binding [sidebar.emptyHeading], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" FontWeight="SemiBold" Margin="0,0,0,8" /><TextBlock x:Name="SidebarEmptyBody" Text="{Binding [sidebar.emptyBody], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" FontSize="12" Foreground="{StaticResource StudyDesk.MutedTextBrush}" TextWrapping="Wrap" />
-              </StackPanel>
-            </Grid>
-            <StackPanel Grid.Row="4" Margin="0,16,0,0">
-              <Border Height="1" Background="{StaticResource StudyDesk.BorderBrush}" Margin="0,0,0,16" />
-              <TextBlock Text="{Binding [sidebar.localHint], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" FontSize="12" Foreground="{StaticResource StudyDesk.MutedTextBrush}" TextWrapping="Wrap" Margin="0,0,0,10" />
-              <Button x:Name="PairServerButton" Content="{Binding [toolbar.connectServer], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" Click="PairServerClicked" IsEnabled="False" AutomationProperties.Name="{Binding [toolbar.connectServer], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" HorizontalAlignment="Stretch" />
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*"/>
+              <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel VerticalAlignment="Center" Margin="0,0,20,0">
+              <TextBlock Text="{Binding [recovery.conflictHeading], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+              <TextBlock Text="{Binding [recovery.conflictMessage], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" TextWrapping="Wrap" Margin="0,4,0,0" AutomationProperties.LiveSetting="Polite"/>
             </StackPanel>
+            <Button x:Name="RecoverEditorDraftButton" Grid.Column="1" MaxWidth="280" VerticalAlignment="Center" Style="{StaticResource StudyDesk.SecondaryButton}" Click="RecoverEditorDraftClicked" AutomationProperties.Name="{Binding [recovery.preserveReload], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" ToolTip="{Binding [recovery.reloadHint], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}">
+              <TextBlock Text="{Binding [recovery.preserveReload], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" TextWrapping="Wrap" TextAlignment="Center"/>
+            </Button>
           </Grid>
         </Border>
-        <Grid Grid.Column="1" Margin="24,20,24,16">
-          <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
-          <Grid Grid.Row="0" Margin="0,0,0,20"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-            <StackPanel Margin="0,0,16,0">
-              <TextBox x:Name="TitleBox" Text="{Binding [empty.title], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" FontSize="27" FontWeight="SemiBold" IsReadOnly="True" TextChanged="TitleChanged" AutomationProperties.Name="{Binding [dialog.noteTitle], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}">
-                <TextBox.Style><Style TargetType="TextBox" BasedOn="{StaticResource StudyDesk.TextBox}"><Style.Triggers><Trigger Property="IsReadOnly" Value="True"><Setter Property="Background" Value="Transparent" /><Setter Property="BorderThickness" Value="0" /><Setter Property="Padding" Value="0,4" /></Trigger></Style.Triggers></Style></TextBox.Style>
-              </TextBox>
-              <TextBlock x:Name="PageSummary" Text="{Binding [empty.summary], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" Foreground="{StaticResource StudyDesk.MutedTextBrush}" FontSize="12" Margin="0,6,0,0" TextTrimming="CharacterEllipsis" />
-            </StackPanel>
-            <Button x:Name="EditButton" Grid.Column="1" Content="{Binding [actions.edit], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" IsEnabled="False" Click="EditClicked" VerticalAlignment="Top" Visibility="Collapsed" />
+      </StackPanel>
+      <Grid Grid.Row="2">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition x:Name="SidebarColumn" Width="256"/>
+          <ColumnDefinition Width="*" MinWidth="0"/>
+        </Grid.ColumnDefinitions>
+        <Border x:Name="SidebarRegion" Grid.Column="0" Background="{DynamicResource StudyDesk.LibraryBrush}" BorderBrush="{DynamicResource StudyDesk.BorderBrush}" BorderThickness="0,0,1,0">
+          <ScrollViewer x:Name="SidebarScroller" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" HorizontalContentAlignment="Stretch" Focusable="False" CanContentScroll="False">
+            <Grid Margin="14,16,14,10">
+              <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+              </Grid.RowDefinitions>
+              <StackPanel x:Name="SidebarNavigation" Grid.Row="0" Margin="0,0,0,12">
+                <Button x:Name="HomeNavigationButton" Style="{StaticResource NavigationButton}" Click="HomeClicked">
+                  <Grid>
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="28"/>
+                      <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Viewbox Width="17" Height="17" Margin="0,0,11,0">
+                      <Path Data="M 2,11 L 12,2 L 22,11 M 5,9 L 5,22 L 10,22 L 10,15 L 15,15 L 15,22 L 20,22 L 20,9" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.6" Fill="Transparent"/>
+                    </Viewbox>
+                    <TextBlock Grid.Column="1" TextWrapping="Wrap" VerticalAlignment="Center" Text="{Binding [nav.home], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}"/>
+                  </Grid>
+                </Button>
+                <Button x:Name="PersonalTasksNavigationButton" Style="{StaticResource NavigationButton}" Click="PersonalTasksClicked" AutomationProperties.Name="{Binding [personal.nav.Tasks], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}">
+                  <Grid>
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="28"/>
+                      <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Viewbox Width="17" Height="17" Margin="0,0,11,0">
+                      <Path Data="M 3,3 L 21,3 L 21,21 L 3,21 Z M 6,8 L 8,10 L 11,6 M 13,8 L 18,8 M 6,16 L 9,16 M 13,16 L 18,16" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.6" Fill="Transparent"/>
+                    </Viewbox>
+                    <TextBlock Grid.Column="1" TextWrapping="Wrap" VerticalAlignment="Center" Text="{Binding [personal.nav.Tasks], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}"/>
+                  </Grid>
+                </Button>
+                <Button x:Name="PersonalCalendarNavigationButton" Style="{StaticResource NavigationButton}" Click="PersonalCalendarClicked" AutomationProperties.Name="{Binding [personal.nav.Calendar], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}">
+                  <Grid>
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="28"/>
+                      <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Viewbox Width="17" Height="17" Margin="0,0,11,0">
+                      <Path Data="M 3,5 L 21,5 L 21,21 L 3,21 Z M 3,10 L 21,10 M 7,2 L 7,7 M 17,2 L 17,7" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.6" Fill="Transparent"/>
+                    </Viewbox>
+                    <TextBlock Grid.Column="1" TextWrapping="Wrap" VerticalAlignment="Center" Text="{Binding [personal.nav.Calendar], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}"/>
+                  </Grid>
+                </Button>
+                <Button x:Name="PersonalExamsNavigationButton" Style="{StaticResource NavigationButton}" Click="PersonalExamsClicked" AutomationProperties.Name="{Binding [personal.nav.Exams], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}">
+                  <Grid>
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="28"/>
+                      <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Viewbox Width="17" Height="17" Margin="0,0,11,0">
+                      <Path Data="M 4,3 L 20,3 L 20,21 L 4,21 Z M 8,7 L 16,7 M 8,11 L 16,11 M 8,15 L 13,15" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.6" Fill="Transparent"/>
+                    </Viewbox>
+                    <TextBlock Grid.Column="1" TextWrapping="Wrap" VerticalAlignment="Center" Text="{Binding [personal.nav.Exams], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}"/>
+                  </Grid>
+                </Button>
+                <Button x:Name="AllNotesNavigationButton" Style="{StaticResource NavigationButton}" Click="AllNotesClicked">
+                  <Grid>
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="28"/>
+                      <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Viewbox Width="17" Height="17" Margin="0,0,11,0">
+                      <Path Data="{StaticResource NoteIcon}" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.6" Fill="Transparent"/>
+                    </Viewbox>
+                    <TextBlock Grid.Column="1" TextWrapping="Wrap" VerticalAlignment="Center" Text="{Binding [nav.allNotes], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}"/>
+                  </Grid>
+                </Button>
+                <Button x:Name="GraphNavigationButton" Style="{StaticResource NavigationButton}" Click="GraphClicked">
+                  <Grid>
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="28"/>
+                      <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Viewbox Width="17" Height="17" Margin="0,0,11,0">
+                      <Path Data="M 7,7 L 17,6 M 8,9 L 12,18 M 17,9 L 14,18 M 5,3 A 3,3 0 1 0 5,9 A 3,3 0 1 0 5,3 M 19,3 A 3,3 0 1 0 19,9 A 3,3 0 1 0 19,3 M 13,17 A 3,3 0 1 0 13,23 A 3,3 0 1 0 13,17" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.5" Fill="Transparent"/>
+                    </Viewbox>
+                    <TextBlock Grid.Column="1" TextWrapping="Wrap" VerticalAlignment="Center" Text="{Binding [nav.graph], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}"/>
+                  </Grid>
+                </Button>
+                <Button x:Name="TrashNavigationButton" Style="{StaticResource NavigationButton}" Click="TrashNavigationClicked">
+                  <Grid>
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="28"/>
+                      <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Viewbox Width="17" Height="17" Margin="0,0,11,0">
+                      <Path Data="M 4,6 L 20,6 M 9,6 L 9,2 L 15,2 L 15,6 M 6,6 L 7,22 L 17,22 L 18,6 M 10,10 L 10,18 M 14,10 L 14,18" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.6" Fill="Transparent"/>
+                    </Viewbox>
+                    <TextBlock Grid.Column="1" TextWrapping="Wrap" VerticalAlignment="Center" Text="{Binding [sidebar.trash], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}"/>
+                  </Grid>
+                </Button>
+                <Button x:Name="PersonalSynchronizationButton" Style="{StaticResource NavigationButton}" Click="PersonalSynchronizationClicked" AutomationProperties.Name="{Binding [personalSync.open], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}">
+                  <Grid>
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="28"/>
+                      <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Viewbox Width="17" Height="17" Margin="0,0,11,0">
+                      <Path Data="M 4,8 A 8,8 0 0 1 19,7 M 19,2 L 19,7 L 14,7 M 20,16 A 8,8 0 0 1 5,17 M 5,22 L 5,17 L 10,17" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.6" Fill="Transparent"/>
+                    </Viewbox>
+                    <TextBlock Grid.Column="1" TextWrapping="Wrap" VerticalAlignment="Center" x:Name="PersonalSynchronizationLabel" Text="{Binding [personalSync.open], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" />
+                  </Grid>
+                </Button>
+                <Button x:Name="BackupButton" Style="{StaticResource NavigationButton}" Click="BackupClicked" AutomationProperties.Name="{Binding [backup.open], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" ToolTip="{Binding [backup.description], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}">
+                  <Grid>
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="28"/>
+                      <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Viewbox Width="17" Height="17" Margin="0,0,11,0">
+                      <Path Data="M 3,5 L 21,5 L 21,21 L 3,21 Z M 3,10 L 21,10 M 9,2 L 15,2 M 9,14 L 15,14 M 9,18 L 15,18" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.6" Fill="Transparent"/>
+                    </Viewbox>
+                    <TextBlock Grid.Column="1" TextWrapping="Wrap" VerticalAlignment="Center" Text="{Binding [backup.title], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}"/>
+                  </Grid>
+                </Button>
+              </StackPanel>
+              <Grid x:Name="SidebarSpacesHeading" Grid.Row="1" Margin="3,0,0,10">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*"/>
+                  <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{Binding [nav.spaces], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource StudyDesk.MutedTextBrush}" VerticalAlignment="Center"/>
+                <ContentControl x:Name="SpaceAddHost" Grid.Column="1">
+                  <Button x:Name="NewSpaceButton" Content="＋" Style="{StaticResource StudyDesk.IconButton}" IsEnabled="False" Click="NewSpaceClicked" AutomationProperties.Name="{Binding [common.createSpace], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" ToolTip="{Binding [toolbar.newSpaceHint], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}"/>
+                </ContentControl>
+              </Grid>
+              <TextBlock Grid.Row="3" Text="{Binding [tree.hierarchyWarning], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource StudyDesk.MutedTextBrush}" Margin="4,0,4,10" x:Name="LibraryHierarchyStatus" TextWrapping="Wrap" Visibility="Collapsed"/>
+              <Grid x:Name="SidebarPageHost" Grid.Row="4">
+                <Grid.Height>
+                  <MultiBinding Converter="{StaticResource SidebarTreeViewport}">
+                    <Binding Path="ActualHeight" ElementName="SidebarScroller"/>
+                    <Binding Path="ActualHeight" ElementName="SidebarNavigation"/>
+                    <Binding Path="ActualHeight" ElementName="SidebarSpacesHeading"/>
+                    <Binding Path="ActualHeight" ElementName="LibraryHierarchyStatus"/>
+                    <Binding Path="ActualHeight" ElementName="TrashFlagHost"/>
+                    <Binding Path="ActualHeight" ElementName="ConnectionHost"/>
+                  </MultiBinding>
+                </Grid.Height>
+                <TreeView x:Name="LibraryTree" Style="{StaticResource StudyDesk.LibraryTree}" SelectedItemChanged="LibraryTreeSelected" Background="Transparent" BorderThickness="0" Padding="0" ScrollViewer.HorizontalScrollBarVisibility="Auto" AutomationProperties.Name="{Binding [tree.accessible], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}">
+                  <TreeView.ItemContainerStyle>
+                    <Style TargetType="TreeViewItem" BasedOn="{StaticResource LibraryTreeItem}">
+                      <Setter Property="AutomationProperties.Name" Value="{Binding Title, Mode=OneWay}"/>
+                    </Style>
+                  </TreeView.ItemContainerStyle>
+                  <TreeView.ItemTemplate>
+                    <HierarchicalDataTemplate ItemsSource="{Binding Children}">
+                      <Grid>
+                        <Grid.Width>
+                          <MultiBinding Converter="{StaticResource LibraryTreeHeaderWidth}">
+                            <Binding Path="ActualWidth" RelativeSource="{RelativeSource AncestorType=TreeView}"/>
+                            <Binding Path="Depth"/>
+                          </MultiBinding>
+                        </Grid.Width>
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="21"/>
+                          <ColumnDefinition Width="*"/>
+                          <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <Viewbox Width="15" Height="17" Margin="0,0,6,0" VerticalAlignment="Center">
+                          <Path Data="{Binding IconPath}" Stroke="{DynamicResource StudyDesk.AccentBrush}" StrokeThickness="1.5" Fill="Transparent"/>
+                        </Viewbox>
+                        <TextBlock Grid.Column="1" Text="{Binding Title}" ToolTip="{Binding Title}" FontSize="13" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                        <Button Grid.Column="2" Content="＋" Width="26" Height="28" MinHeight="28" Padding="2" Margin="3,0,0,0" Click="TreeCreateClicked" ToolTip="{Binding [tree.createHere], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" AutomationProperties.Name="{Binding [tree.createHere], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" AutomationProperties.HelpText="{Binding Title}">
+                          <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource StudyDesk.IconButton}">
+                              <Setter Property="Visibility" Value="Collapsed"/>
+                              <Style.Triggers>
+                                <DataTrigger Binding="{Binding CanCreateChildren}" Value="True">
+                                  <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                              </Style.Triggers>
+                            </Style>
+                          </Button.Style>
+                        </Button>
+                      </Grid>
+                    </HierarchicalDataTemplate>
+                  </TreeView.ItemTemplate>
+                </TreeView>
+                <ListBox x:Name="PageList" SelectionChanged="PageSelectionChanged" AutomationProperties.Name="{Binding [sidebar.notesAccessible], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" ScrollViewer.HorizontalScrollBarVisibility="Disabled" Background="Transparent" BorderThickness="0" Padding="0" IsSynchronizedWithCurrentItem="False" Visibility="Collapsed">
+                  <ListBox.ItemContainerStyle>
+                    <Style TargetType="ListBoxItem" BasedOn="{StaticResource StudyDesk.ListBoxItem}">
+                      <Setter Property="AutomationProperties.Name" Value="{Binding Title, Mode=OneWay}"/>
+                    </Style>
+                  </ListBox.ItemContainerStyle>
+                  <ListBox.ItemTemplate>
+                    <DataTemplate>
+                      <Grid Margin="0,2">
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="26"/>
+                          <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Viewbox Width="15" Height="18" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0,3,0,0">
+                          <Path Data="{StaticResource NoteIcon}" Stroke="{DynamicResource StudyDesk.MutedTextBrush}" StrokeThickness="1.5" Fill="Transparent"/>
+                        </Viewbox>
+                        <StackPanel Grid.Column="1">
+                          <TextBlock Text="{Binding Title}" ToolTip="{Binding Title}" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                          <TextBlock Text="{Binding UpdatedAt, StringFormat={}{0:dd MMM yyyy}}" FontSize="12" Foreground="{DynamicResource StudyDesk.MutedTextBrush}" Margin="0,4,0,0"/>
+                        </StackPanel>
+                      </Grid>
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+                <StackPanel Margin="8,14,8,0" VerticalAlignment="Top" IsHitTestVisible="False" x:Name="SidebarEmptyOverlay">
+                  <StackPanel.Style>
+                    <Style TargetType="StackPanel">
+                      <Setter Property="Visibility" Value="Collapsed"/>
+                      <Style.Triggers>
+                        <DataTrigger Binding="{Binding Items.Count, ElementName=PageList}" Value="0">
+                          <Setter Property="Visibility" Value="Visible"/>
+                        </DataTrigger>
+                      </Style.Triggers>
+                    </Style>
+                  </StackPanel.Style>
+                  <TextBlock x:Name="SidebarEmptyHeading" Text="{Binding [sidebar.emptyHeading], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" FontWeight="SemiBold" FontSize="13" Margin="0,0,0,7"/>
+                  <TextBlock x:Name="SidebarEmptyBody" Text="{Binding [sidebar.emptyBody], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" FontSize="12" Foreground="{DynamicResource StudyDesk.MutedTextBrush}" TextWrapping="Wrap" Visibility="Collapsed"/>
+                </StackPanel>
+              </Grid>
+              <ContentControl x:Name="TrashFlagHost" Grid.Row="5">
+                <CheckBox x:Name="ShowTrash" Grid.Column="1" Content="{Binding [sidebar.trash], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" FontSize="11" Checked="TrashFilterChanged" Unchecked="TrashFilterChanged" AutomationProperties.Name="{Binding [sidebar.showTrashAccessible], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" Visibility="Collapsed"/>
+              </ContentControl>
+              <ContentControl x:Name="ConnectionHost" Grid.Row="6">
+                <StackPanel Margin="0,12,0,0" x:Name="SidebarConnectionPanel">
+                  <Border Background="{DynamicResource StudyDesk.PanelBrush}" BorderBrush="{DynamicResource StudyDesk.BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="12">
+                    <StackPanel>
+                      <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                        <Viewbox Width="14" Height="14" Margin="0,0,7,0">
+                          <Path Data="{StaticResource ServerIcon}" Stroke="{DynamicResource StudyDesk.AccentBrush}" StrokeThickness="1.5" Fill="Transparent"/>
+                        </Viewbox>
+                        <TextBlock Text="{Binding [server.caption], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" Style="{StaticResource SectionCaption}"/>
+                      </StackPanel>
+                      <TextBlock x:Name="ConnectionStatus" Text="{Binding [status.workingOffline], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" FontSize="12" TextWrapping="Wrap" TextTrimming="None" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" Margin="0,0,0,9"/>
+                      <Button Style="{StaticResource StudyDesk.SecondaryButton}" x:Name="PairServerButton" Content="{Binding [toolbar.connectServerShort], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" Click="PairServerClicked" IsEnabled="False" FontSize="12" MinHeight="32" Padding="8,5" AutomationProperties.Name="{Binding [toolbar.connectServer], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}"/>
+                      <Grid Margin="0,6,0,0">
+                        <Button Style="{StaticResource StudyDesk.SecondaryButton}" x:Name="SyncButton" Content="{Binding [toolbar.synchronize], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" Click="SynchronizeClicked" IsEnabled="False" FontSize="12" MinHeight="32" Padding="8,5"/>
+                        <Button Style="{StaticResource StudyDesk.SecondaryButton}" x:Name="CancelSyncButton" Content="{Binding [toolbar.cancelSync], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" Click="CancelSyncClicked" Visibility="Collapsed" FontSize="12" MinHeight="32" Padding="8,5"/>
+                      </Grid>
+                    </StackPanel>
+                  </Border>
+                  <Grid Margin="4,12,0,0">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="*"/>
+                      <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{Binding [workspace.private], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" FontSize="11" Foreground="{DynamicResource StudyDesk.MutedTextBrush}" VerticalAlignment="Center"/>
+                    <Button Grid.Column="1" Content="?" Click="ReportIssueClicked" Style="{StaticResource StudyDesk.IconButton}" Width="28" Height="28" MinHeight="28" AutomationProperties.Name="{Binding [toolbar.reportIssueAccessible], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" ToolTip="{Binding [toolbar.reportIssueAccessible], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}"/>
+                  </Grid>
+                </StackPanel>
+              </ContentControl>
+            </Grid>
+            </ScrollViewer>
+        </Border>
+        <Grid Grid.Column="1" Background="{DynamicResource StudyDesk.WindowBrush}">
+          <Grid Background="{DynamicResource StudyDesk.PanelBrush}" x:Name="DocumentWorkspace" Visibility="Visible">
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto"/>
+              <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+            <Grid Margin="24,16,24,12" MaxWidth="1500" HorizontalAlignment="Stretch">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+              </Grid.ColumnDefinitions>
+              <StackPanel Margin="0,0,16,0">
+                <TextBlock x:Name="CurrentSpaceText" Text="{Binding [workspace.default], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" FontSize="11" Foreground="{DynamicResource StudyDesk.MutedTextBrush}" Margin="0,0,0,5" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+                <TextBox x:Name="TitleBox" Text="{Binding [empty.title], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" FontSize="20" FontWeight="SemiBold" IsReadOnly="True" TextChanged="TitleChanged" AutomationProperties.Name="{Binding [dialog.noteTitle], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" MaxWidth="1180" MinWidth="0">
+                  <TextBox.Style>
+                    <Style TargetType="TextBox" BasedOn="{StaticResource StudyDesk.TextBox}">
+                      <Style.Triggers>
+                        <Trigger Property="IsReadOnly" Value="True">
+                          <Setter Property="Background" Value="Transparent"/>
+                          <Setter Property="BorderThickness" Value="0"/>
+                          <Setter Property="Padding" Value="0,1"/>
+                        </Trigger>
+                      </Style.Triggers>
+                    </Style>
+                  </TextBox.Style>
+                </TextBox>
+                <TextBlock x:Name="PageSummary" Text="{Binding [empty.summary], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" Foreground="{DynamicResource StudyDesk.MutedTextBrush}" FontSize="12" Margin="0,4,0,0" TextTrimming="CharacterEllipsis"/>
+              </StackPanel>
+              <StackPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Right" MaxWidth="240">
+                <Button Style="{StaticResource StudyDesk.SecondaryButton}" x:Name="EditButton" Content="{Binding [actions.edit], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" IsEnabled="False" Click="EditClicked" Visibility="Collapsed" MinHeight="34" FontSize="12"/>
+                <TextBlock x:Name="SaveStatus" Text="{Binding [status.openingYourWorkspace], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" FontSize="12" TextTrimming="CharacterEllipsis" Margin="0,7,0,0" Foreground="{DynamicResource StudyDesk.MutedTextBrush}" AutomationProperties.LiveSetting="Polite" HorizontalAlignment="Right" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+              </StackPanel>
+            </Grid>
+            <TabControl x:Name="Sections" Grid.Row="1" SelectionChanged="SectionSelectionChanged">
+              <TabItem Header="{Binding [tabs.editor], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" AutomationProperties.Name="{Binding [tabs.editor], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}">
+                <Grid>
+                  <editor:PackagedEditorBrowser x:Name="EditorBrowser" AutomationProperties.Name="{Binding [editor.accessibleName], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}"/>
+                  <Border x:Name="EmptyNoteState" Background="{DynamicResource StudyDesk.WindowBrush}">
+                    <StackPanel MaxWidth="430" Margin="36" HorizontalAlignment="Center" VerticalAlignment="Center">
+                      <Border Width="64" Height="64" Background="{DynamicResource StudyDesk.SelectionBrush}" CornerRadius="18" HorizontalAlignment="Left" Margin="0,0,0,24">
+                        <Viewbox Margin="17">
+                          <Path Data="{StaticResource BookIcon}" Stroke="{DynamicResource StudyDesk.AccentBrush}" StrokeThickness="1.5" Fill="Transparent"/>
+                        </Viewbox>
+                      </Border>
+                      <TextBlock x:Name="EmptyStateHeading" Text="{Binding [empty.heading], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" FontSize="28" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,12"/>
+                      <TextBlock x:Name="EmptyStateBody" Text="{Binding [empty.body], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" Foreground="{DynamicResource StudyDesk.MutedTextBrush}" TextWrapping="Wrap" LineHeight="23" Margin="0,0,0,24"/>
+                      <Button x:Name="EmptyStateAction" Content="{Binding [empty.createSpace], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" Style="{StaticResource StudyDesk.PrimaryButton}" Click="EmptyStateActionClicked" IsEnabled="False" HorizontalAlignment="Left"/>
+                    </StackPanel>
+                  </Border>
+                </Grid>
+              </TabItem>
+              <TabItem Header="{Binding [tabs.details], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" AutomationProperties.Name="{Binding [tabs.details], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Background="{DynamicResource StudyDesk.WindowBrush}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Top">
+                  <Border Style="{StaticResource WorkspaceCard}" Margin="24" MaxWidth="1040" HorizontalAlignment="Stretch" MinWidth="480" VerticalAlignment="Top">
+                    <StackPanel>
+                      <TextBlock Text="{Binding [details.heading], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" FontSize="22" FontWeight="SemiBold" Margin="0,0,0,20"/>
+                      <TextBlock x:Name="DetailsText" Text="{Binding [details.empty], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" TextWrapping="Wrap" LineHeight="28" FontSize="15"/>
+                    </StackPanel>
+                  </Border>
+                </ScrollViewer>
+              </TabItem>
+              <TabItem x:Name="ProgressTab" Header="{Binding [tabs.progress], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" AutomationProperties.Name="{Binding [tabs.progress], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" IsEnabled="False">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Background="{DynamicResource StudyDesk.WindowBrush}" Padding="24" HorizontalContentAlignment="Stretch">
+                  <StackPanel MaxWidth="820" HorizontalAlignment="Stretch" VerticalAlignment="Top">
+                    <TextBlock Text="{Binding [study.progressHeading], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                    <TextBlock Text="{Binding [study.progressDescription], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" TextWrapping="Wrap" Foreground="{DynamicResource StudyDesk.MutedTextBrush}" Margin="0,0,0,24"/>
+                    <Border Style="{StaticResource WorkspaceCard}" VerticalAlignment="Top">
+                      <StackPanel x:Name="ProgressForm">
+                        <TextBlock Text="{Binding [study.status], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                        <ComboBox x:Name="ProgressStatusPicker" SelectionChanged="StudyProgressChanged" AutomationProperties.Name="{Binding [study.status], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" Margin="0,0,0,24">
+                          <ComboBoxItem Tag="not_started" Content="{Binding [study.not_started], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}"/>
+                          <ComboBoxItem Tag="in_progress" Content="{Binding [study.in_progress], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}"/>
+                          <ComboBoxItem Tag="to_review" Content="{Binding [study.to_review], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}"/>
+                          <ComboBoxItem Tag="completed" Content="{Binding [study.completed], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}"/>
+                        </ComboBox>
+                        <Grid Margin="0,0,0,8">
+                          <TextBlock Text="{Binding [study.percent], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" FontSize="12" FontWeight="SemiBold"/>
+                          <TextBlock x:Name="ProgressPercentText" Text="0%" HorizontalAlignment="Right" Foreground="{DynamicResource StudyDesk.AccentBrush}" FontSize="22" FontWeight="SemiBold"/>
+                        </Grid>
+                        <Slider x:Name="ProgressSlider" Minimum="0" Maximum="100" TickFrequency="1" IsSnapToTickEnabled="True" SmallChange="1" LargeChange="10" MinHeight="38" ValueChanged="StudyProgressChanged" AutomationProperties.Name="{Binding [study.percent], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" FocusVisualStyle="{StaticResource StudyDesk.FocusVisual}" Margin="0,0,0,24"/>
+                        <TextBlock Text="{Binding [study.nextReview], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                        <WrapPanel Margin="0,0,0,24">
+                          <study:StudyDateInput x:Name="NextReviewPicker" Width="220" SelectedDateChanged="StudyProgressChanged" AutomationProperties.Name="{Binding [study.nextReview], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}"/>
+                          <Button Style="{StaticResource StudyDesk.SecondaryButton}" x:Name="ClearReviewDateButton" Content="{Binding [study.clearDate], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" Click="ClearReviewDateClicked" Margin="10,0,0,0"/>
+                        </WrapPanel>
+                        <Border Background="{DynamicResource StudyDesk.WindowBrush}" CornerRadius="8" Padding="16">
+                          <StackPanel>
+                            <TextBlock Text="{Binding [study.lastReviewed], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" FontSize="12" Foreground="{DynamicResource StudyDesk.MutedTextBrush}"/>
+                            <TextBlock x:Name="LastReviewedText" Text="{Binding [study.neverReviewed], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" FontWeight="SemiBold" Margin="0,6,0,14"/>
+                            <Button Style="{StaticResource StudyDesk.SecondaryButton}" x:Name="MarkReviewedButton" Content="{Binding [study.markReviewed], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" Click="MarkReviewedClicked" HorizontalAlignment="Left"/>
+                          </StackPanel>
+                        </Border>
+                      </StackPanel>
+                    </Border>
+                    <TextBlock x:Name="StudyStatusText" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource StudyDesk.MutedTextBrush}" Margin="0,16,0,0" AutomationProperties.LiveSetting="Polite"/>
+                  </StackPanel>
+                </ScrollViewer>
+              </TabItem>
+              <TabItem x:Name="SourcesTab" Header="{Binding [tabs.sources], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" AutomationProperties.Name="{Binding [tabs.sources], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" IsEnabled="False">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Background="{DynamicResource StudyDesk.WindowBrush}" Padding="24" HorizontalContentAlignment="Stretch">
+                  <StackPanel MaxWidth="1120" HorizontalAlignment="Stretch" VerticalAlignment="Top">
+                    <TextBlock Text="{Binding [sources.heading], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                    <TextBlock Text="{Binding [sources.description], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" TextWrapping="Wrap" Foreground="{DynamicResource StudyDesk.MutedTextBrush}" Margin="0,0,0,20"/>
+                    <WrapPanel Margin="0,0,0,18">
+                      <Button x:Name="AddSourceButton" Content="{Binding [sources.add], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" Click="AddSourceClicked" Style="{StaticResource StudyDesk.PrimaryButton}" Margin="0,0,10,6"/>
+                      <Button Style="{StaticResource StudyDesk.SecondaryButton}" x:Name="CopyBibliographyButton" Content="{Binding [sources.copyAll], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" Click="CopyBibliographyClicked" Margin="0,0,0,6"/>
+                    </WrapPanel>
+                    <Border Style="{StaticResource WorkspaceCard}" Padding="12" Margin="0,0,0,16">
+                      <Grid>
+                        <ListBox x:Name="SourcesList" MinHeight="110" MaxHeight="280" SelectionChanged="SourceSelectionChanged" AutomationProperties.Name="{Binding [sources.heading], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}">
+                          <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem" BasedOn="{StaticResource StudyDesk.ListBoxItem}">
+                              <Setter Property="AutomationProperties.Name" Value="{Binding Label, Mode=OneWay}"/>
+                            </Style>
+                          </ListBox.ItemContainerStyle>
+                          <ListBox.ItemTemplate>
+                            <DataTemplate>
+                              <StackPanel>
+                                <TextBlock Text="{Binding Label}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock Text="{Binding Citation}" Foreground="{DynamicResource StudyDesk.MutedTextBrush}" FontSize="12" TextTrimming="CharacterEllipsis" Margin="0,5,0,0"/>
+                              </StackPanel>
+                            </DataTemplate>
+                          </ListBox.ItemTemplate>
+                        </ListBox>
+                        <TextBlock Text="{Binding [sources.empty], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" Margin="16" VerticalAlignment="Center" TextWrapping="Wrap" Foreground="{DynamicResource StudyDesk.MutedTextBrush}" IsHitTestVisible="False">
+                          <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                              <Setter Property="Visibility" Value="Collapsed"/>
+                              <Style.Triggers>
+                                <DataTrigger Binding="{Binding Items.Count, ElementName=SourcesList}" Value="0">
+                                  <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                              </Style.Triggers>
+                            </Style>
+                          </TextBlock.Style>
+                        </TextBlock>
+                      </Grid>
+                    </Border>
+                    <Border Style="{StaticResource WorkspaceCard}" x:Name="SourcePreviewCard" Visibility="Collapsed">
+                      <StackPanel>
+                        <TextBox x:Name="SourcePreview" IsReadOnly="True" Text="{Binding [sources.select], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" TextWrapping="Wrap" AcceptsReturn="True" MinHeight="100" MaxHeight="220" VerticalScrollBarVisibility="Auto" AutomationProperties.Name="{Binding [sources.heading], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}"/>
+                        <WrapPanel Margin="0,16,0,0">
+                          <Button Style="{StaticResource StudyDesk.SecondaryButton}" x:Name="EditSourceButton" Content="{Binding [sources.edit], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" Click="EditSourceClicked" Margin="0,0,8,6"/>
+                          <Button Style="{StaticResource StudyDesk.SecondaryButton}" x:Name="OpenSourceButton" Content="{Binding [sources.open], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" Click="OpenSourceClicked" Margin="0,0,8,6"/>
+                          <Button Style="{StaticResource StudyDesk.SecondaryButton}" x:Name="CopySourceButton" Content="{Binding [sources.copy], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" Click="CopySourceClicked" Margin="0,0,8,6"/>
+                          <Button Style="{StaticResource StudyDesk.SecondaryButton}" x:Name="RemoveSourceButton" Content="{Binding [sources.remove], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" Click="RemoveSourceClicked" Foreground="{DynamicResource StudyDesk.TextBrush}" Margin="0,0,0,6"/>
+                        </WrapPanel>
+                      </StackPanel>
+                    </Border>
+                    <TextBlock x:Name="SourcesStatusText" TextWrapping="Wrap" Foreground="{DynamicResource StudyDesk.MutedTextBrush}" FontSize="12" Margin="0,16,0,0" AutomationProperties.LiveSetting="Polite"/>
+                  </StackPanel>
+                </ScrollViewer>
+              </TabItem>
+              <TabItem Header="{Binding [tabs.actions], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="24,16,24,24">
+                  <StackPanel MaxWidth="1120" HorizontalAlignment="Stretch" VerticalAlignment="Top">
+                    <Grid Margin="0,0,0,16">
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="16"/>
+                        <ColumnDefinition Width="*"/>
+                      </Grid.ColumnDefinitions>
+                      <Border Grid.Column="0" Style="{StaticResource WorkspaceCard}">
+                        <StackPanel>
+                          <TextBlock Text="{Binding [actions.workHeading], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                          <TextBlock Text="{Binding [actions.workDescription], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" Foreground="{DynamicResource StudyDesk.MutedTextBrush}" TextWrapping="Wrap" Margin="0,0,0,16"/>
+                          <Button Style="{StaticResource StudyDesk.SecondaryButton}" x:Name="SaveNowButton" Content="{Binding [actions.save], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" Click="SaveNowClicked" IsEnabled="False" HorizontalAlignment="Left" Margin="0,0,0,8"/>
+                          <Button x:Name="RevisionHistoryButton" Style="{StaticResource StudyDesk.SecondaryButton}" Content="{Binding [history.open], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" AutomationProperties.Name="{Binding [history.open], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" ToolTip="{Binding [history.description], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" Click="RevisionHistoryClicked" IsEnabled="False" HorizontalAlignment="Left" Margin="0,0,0,8"/>
+                          <Button Style="{StaticResource StudyDesk.SecondaryButton}" x:Name="ImageButton" Content="{Binding [actions.insertImage], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" Click="InsertImageClicked" IsEnabled="False" HorizontalAlignment="Left" Margin="0,0,0,8" ToolTip="{Binding [actions.imageHint], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}"/>
+                          <Button x:Name="NoteLinkButton" Style="{StaticResource StudyDesk.SecondaryButton}" Content="{Binding [noteLink.insert], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" Click="InsertNoteLinkClicked" IsEnabled="False" HorizontalAlignment="Left" Margin="0,0,0,8"/>
+                        </StackPanel>
+                      </Border>
+                      <Border Grid.Column="2" Style="{StaticResource WorkspaceCard}">
+                        <StackPanel>
+                          <TextBlock Text="{Binding [actions.exportHeading], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                          <TextBlock Text="{Binding [actions.exportDescription], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" Foreground="{DynamicResource StudyDesk.MutedTextBrush}" TextWrapping="Wrap" Margin="0,0,0,16"/>
+                          <Button Style="{StaticResource StudyDesk.SecondaryButton}" x:Name="PdfButton" Content="{Binding [actions.exportPdf], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" Click="PdfClicked" IsEnabled="False" HorizontalAlignment="Left" Margin="0,0,0,8"/>
+                          <Button Style="{StaticResource StudyDesk.SecondaryButton}" x:Name="ExportButton" Content="{Binding [actions.exportJson], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" Click="ExportClicked" IsEnabled="False" HorizontalAlignment="Left" Margin="0,0,0,8"/>
+                          <Button x:Name="MarkdownExportButton" Style="{StaticResource StudyDesk.SecondaryButton}" Content="{Binding [documentExport.markdown], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" AutomationProperties.Name="{Binding [documentExport.markdown], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" Click="MarkdownExportClicked" IsEnabled="False" HorizontalAlignment="Left" Margin="0,0,0,8"/>
+                          <Button x:Name="HtmlExportButton" Style="{StaticResource StudyDesk.SecondaryButton}" Content="{Binding [documentExport.html], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" AutomationProperties.Name="{Binding [documentExport.html], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" Click="HtmlExportClicked" IsEnabled="False" HorizontalAlignment="Left" Margin="0,0,0,8"/>
+                          <Button x:Name="DocxExportButton" Style="{StaticResource StudyDesk.SecondaryButton}" Content="{Binding [documentExport.docx], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" AutomationProperties.Name="{Binding [documentExport.docx], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" Click="DocxExportClicked" IsEnabled="False" HorizontalAlignment="Left" Margin="0,0,0,8"/>
+                        </StackPanel>
+                      </Border>
+                    </Grid>
+                    <Border Style="{StaticResource WorkspaceCard}" Margin="0,0,0,16">
+                      <StackPanel>
+                        <TextBlock Text="{Binding [issues.heading], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                        <TextBlock x:Name="IssuesStatus" Text="{Binding [issues.none], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" TextWrapping="Wrap" Foreground="{DynamicResource StudyDesk.MutedTextBrush}" Margin="0,0,0,16"/>
+                        <ListBox x:Name="IssuesList" DisplayMemberPath="Label" Height="108" SelectionChanged="IssueSelectionChanged" AutomationProperties.Name="{Binding [issues.heading], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}">
+                          <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem" BasedOn="{StaticResource StudyDesk.ListBoxItem}">
+                              <Setter Property="AutomationProperties.Name" Value="{Binding Label, Mode=OneWay}"/>
+                            </Style>
+                          </ListBox.ItemContainerStyle>
+                        </ListBox>
+                        <WrapPanel Margin="0,12,0,0">
+                          <Button Style="{StaticResource StudyDesk.SecondaryButton}" Content="{Binding [issues.refresh], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" Click="RefreshIssuesClicked" Margin="0,0,8,8"/>
+                          <Button Style="{StaticResource StudyDesk.SecondaryButton}" x:Name="RetryDraftButton" Content="{Binding [issues.retryDraft], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" IsEnabled="False" Click="RetryDraftClicked" Margin="0,0,8,8"/>
+                          <Button Style="{StaticResource StudyDesk.SecondaryButton}" x:Name="UseServerButton" Content="{Binding [issues.useServer], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" IsEnabled="False" Click="UseServerClicked" Margin="0,0,0,8"/>
+                        </WrapPanel>
+                      </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource WorkspaceCard}">
+                      <Grid>
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="*"/>
+                          <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Margin="0,0,16,0">
+                          <TextBlock Text="{Binding [actions.trashHeading], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                          <TextBlock Text="{Binding [actions.trashDescription], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" Foreground="{DynamicResource StudyDesk.MutedTextBrush}" FontSize="12" TextWrapping="Wrap"/>
+                        </StackPanel>
+                        <Button Style="{StaticResource StudyDesk.SecondaryButton}" x:Name="TrashButton" Grid.Column="1" Content="{Binding [actions.trash], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" Click="TrashClicked" IsEnabled="False" VerticalAlignment="Center"/>
+                      </Grid>
+                    </Border>
+                  </StackPanel>
+                </ScrollViewer>
+              </TabItem>
+            </TabControl>
           </Grid>
-          <TabControl x:Name="Sections" Grid.Row="1" SelectionChanged="SectionSelectionChanged">
-            <TabItem Header="{Binding [tabs.editor], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" AutomationProperties.Name="{Binding [tabs.editor], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}">
-              <Grid>
-                <editor:PackagedEditorBrowser x:Name="EditorBrowser" AutomationProperties.Name="{Binding [editor.accessibleName], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" />
-                <Border x:Name="EmptyNoteState" Background="{StaticResource StudyDesk.WindowBrush}">
-                  <StackPanel Width="360" HorizontalAlignment="Center" VerticalAlignment="Center">
-                    <Border Width="56" Height="56" Background="#263E3B" CornerRadius="16" HorizontalAlignment="Left" Margin="0,0,0,20"><Viewbox Margin="15"><Path Data="M 1,2 L 8,2 L 10,4 L 12,2 L 19,2 L 19,17 L 12,17 L 10,19 L 8,17 L 1,17 Z M 10,4 L 10,19" Stroke="{StaticResource StudyDesk.AccentBrush}" StrokeThickness="1.7" Fill="Transparent" /></Viewbox></Border>
-                    <TextBlock x:Name="EmptyStateHeading" Text="{Binding [empty.heading], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" FontSize="25" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,12" />
-                    <TextBlock x:Name="EmptyStateBody" Text="{Binding [empty.body], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" Foreground="{StaticResource StudyDesk.MutedTextBrush}" TextWrapping="Wrap" LineHeight="23" Margin="0,0,0,24" />
-                    <Button x:Name="EmptyStateAction" Content="{Binding [empty.createSpace], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" Style="{StaticResource StudyDesk.PrimaryButton}" Click="EmptyStateActionClicked" IsEnabled="False" HorizontalAlignment="Left" />
+          <Grid x:Name="LibraryWorkspace" Visibility="Hidden" Margin="28" MaxWidth="1560" HorizontalAlignment="Stretch">
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto"/>
+              <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+            <StackPanel Margin="0,0,0,22">
+              <TextBlock x:Name="LibraryHeading" Text="{Binding [nav.allNotes], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" FontSize="26" FontWeight="SemiBold"/>
+              <TextBlock x:Name="LibrarySummary" FontSize="14" Foreground="{DynamicResource StudyDesk.MutedTextBrush}" Margin="0,9,0,0"/>
+            </StackPanel>
+            <Grid Grid.Row="1">
+              <ListBox x:Name="LibraryPageList" Background="Transparent" BorderThickness="0" SelectionChanged="LibraryPageSelected" IsSynchronizedWithCurrentItem="False" AutomationProperties.Name="{Binding [nav.allNotes], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}">
+                <ListBox.ItemContainerStyle>
+                  <Style TargetType="ListBoxItem" BasedOn="{StaticResource StudyDesk.ListBoxItem}">
+                    <Setter Property="AutomationProperties.Name" Value="{Binding Title}"/>
+                  </Style>
+                </ListBox.ItemContainerStyle>
+                <ListBox.ItemTemplate>
+                  <DataTemplate>
+                    <Grid Margin="6,7">
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="36"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="180"/>
+                      </Grid.ColumnDefinitions>
+                      <Viewbox Width="20" Height="23" HorizontalAlignment="Left">
+                        <Path Data="{StaticResource NoteIcon}" Stroke="{DynamicResource StudyDesk.AccentBrush}" StrokeThickness="1.5" Fill="Transparent"/>
+                      </Viewbox>
+                      <StackPanel Grid.Column="1">
+                        <TextBlock Text="{Binding Title}" FontSize="16" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip="{Binding Title}"/>
+                        <TextBlock Text="{Binding KindLabel}" FontSize="13" Foreground="{DynamicResource StudyDesk.MutedTextBrush}" Margin="0,6,0,0"/>
+                      </StackPanel>
+                      <TextBlock Grid.Column="2" Text="{Binding UpdatedLabel}" FontSize="13" Foreground="{DynamicResource StudyDesk.MutedTextBrush}" VerticalAlignment="Center" HorizontalAlignment="Right"/>
+                    </Grid>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+              <StackPanel x:Name="LibraryEmptyState" MaxWidth="520" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <TextBlock x:Name="LibraryEmptyHeading" FontSize="22" FontWeight="SemiBold" Margin="0,0,0,12" TextWrapping="Wrap"/>
+                <TextBlock x:Name="LibraryEmptyBody" FontSize="14" Foreground="{DynamicResource StudyDesk.MutedTextBrush}" Margin="0,0,0,20" TextWrapping="Wrap"/>
+                <Button x:Name="LibraryEmptyAction" Click="LibraryEmptyActionClicked" Style="{StaticResource StudyDesk.PrimaryButton}" HorizontalAlignment="Left"/>
+              </StackPanel>
+            </Grid>
+          </Grid>
+          <ScrollViewer x:Name="HomeWorkspace" Visibility="Hidden" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" HorizontalContentAlignment="Stretch" Background="{DynamicResource StudyDesk.WindowBrush}">
+            <StackPanel Margin="28" MaxWidth="1560" HorizontalAlignment="Stretch">
+              <TextBlock Text="{Binding [home.eyebrow], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource StudyDesk.AccentBrush}" Margin="0,0,0,8"/>
+              <TextBlock Text="{Binding [home.heading], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" TextWrapping="Wrap" FontSize="28" FontWeight="SemiBold" Margin="0,0,0,9"/>
+              <TextBlock Text="{Binding [home.description], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" FontSize="14" Foreground="{DynamicResource StudyDesk.MutedTextBrush}" TextWrapping="Wrap" Margin="0,0,0,24"/>
+              <UniformGrid x:Name="DashboardStatistics" Columns="{Binding ActualWidth, RelativeSource={RelativeSource Self}, Converter={StaticResource DashboardStatisticsColumns}}" Margin="0,0,-12,24">
+                <Border Style="{StaticResource WorkspaceCard}" Margin="0,0,12,12">
+                  <StackPanel>
+                    <TextBlock TextWrapping="Wrap" Text="{Binding [home.notes], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" FontSize="13" Foreground="{DynamicResource StudyDesk.MutedTextBrush}"/>
+                    <TextBlock TextWrapping="Wrap" x:Name="DashboardNotesCount" Text="—" FontSize="30" FontWeight="SemiBold" Margin="0,10,0,0"/>
                   </StackPanel>
                 </Border>
+                <Border Style="{StaticResource WorkspaceCard}" Margin="0,0,12,12">
+                  <StackPanel>
+                    <TextBlock TextWrapping="Wrap" Text="{Binding [nav.spaces], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" FontSize="13" Foreground="{DynamicResource StudyDesk.MutedTextBrush}"/>
+                    <TextBlock TextWrapping="Wrap" x:Name="DashboardSpacesCount" Text="—" FontSize="30" FontWeight="SemiBold" Margin="0,10,0,0"/>
+                  </StackPanel>
+                </Border>
+                <Border Style="{StaticResource WorkspaceCard}" Margin="0,0,12,12" ToolTip="{Binding [home.reviewHint], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}">
+                  <StackPanel>
+                    <TextBlock TextWrapping="Wrap" Text="{Binding [home.reviews], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" FontSize="13" Foreground="{DynamicResource StudyDesk.MutedTextBrush}"/>
+                    <TextBlock TextWrapping="Wrap" x:Name="DashboardReviewsCount" Text="—" FontSize="30" FontWeight="SemiBold" Foreground="{DynamicResource StudyDesk.AccentBrush}" Margin="0,10,0,0"/>
+                  </StackPanel>
+                </Border>
+                <Border Style="{StaticResource WorkspaceCard}" Margin="0,0,12,12">
+                  <StackPanel>
+                    <TextBlock TextWrapping="Wrap" Text="{Binding [study.completed], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" FontSize="13" Foreground="{DynamicResource StudyDesk.MutedTextBrush}"/>
+                    <TextBlock TextWrapping="Wrap" x:Name="DashboardCompletedCount" Text="—" FontSize="30" FontWeight="SemiBold" Margin="0,10,0,0"/>
+                  </StackPanel>
+                </Border>
+              </UniformGrid>
+              <TextBlock x:Name="DashboardStatus" Text="{Binding [home.loading], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" FontSize="13" Foreground="{DynamicResource StudyDesk.MutedTextBrush}" TextWrapping="Wrap" Margin="0,0,0,18"/>
+              <Grid x:Name="DashboardBody" SizeChanged="DashboardSizeChanged">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="3*"/>
+                  <ColumnDefinition Width="2*"/>
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                  <RowDefinition Height="Auto"/>
+                  <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <StackPanel x:Name="RecentNotesPanel" Grid.Column="0">
+                  <Grid Margin="0,0,0,14">
+                    <TextBlock Text="{Binding [home.recent], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" FontSize="20" FontWeight="SemiBold"/>
+                    <Button Content="{Binding [home.viewAll], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" Click="AllNotesClicked" Style="{StaticResource StudyDesk.SecondaryButton}" HorizontalAlignment="Right"/>
+                  </Grid>
+                  <ItemsControl x:Name="RecentPagesList">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate>
+                        <Button Style="{StaticResource DashboardRowButton}" Click="DashboardPageClicked" AutomationProperties.Name="{Binding Title}" ToolTip="{Binding Title}">
+                          <Grid>
+                            <Grid.ColumnDefinitions>
+                              <ColumnDefinition Width="30"/>
+                              <ColumnDefinition Width="*"/>
+                              <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <Viewbox Width="18" Height="20" VerticalAlignment="Center" HorizontalAlignment="Left">
+                              <Path Data="{StaticResource NoteIcon}" Stroke="{DynamicResource StudyDesk.AccentBrush}" StrokeThickness="1.4" Fill="Transparent"/>
+                            </Viewbox>
+                            <StackPanel Grid.Column="1">
+                              <TextBlock Text="{Binding Title}" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                              <TextBlock Text="{Binding SpaceTitle}" FontSize="12" Foreground="{DynamicResource StudyDesk.MutedTextBrush}" Margin="0,5,0,0"/>
+                            </StackPanel>
+                            <TextBlock Grid.Column="2" Text="{Binding UpdatedLabel}" FontSize="12" Foreground="{DynamicResource StudyDesk.MutedTextBrush}" VerticalAlignment="Center" Margin="16,0,0,0"/>
+                          </Grid>
+                        </Button>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <StackPanel x:Name="RecentNotesEmpty" Margin="0,12,0,0">
+                    <TextBlock Text="{Binding [home.noRecent], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" FontSize="14" TextWrapping="Wrap" Foreground="{DynamicResource StudyDesk.MutedTextBrush}" Margin="0,0,0,14"/>
+                    <Button Content="{Binding [toolbar.newNoteWithIcon], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" Click="HomeEmptyCreateClicked" IsEnabled="{Binding IsEnabled, ElementName=NewNoteButton}" Style="{StaticResource StudyDesk.PrimaryButton}" HorizontalAlignment="Left" x:Name="RecentEmptyAction"/>
+                  </StackPanel>
+                </StackPanel>
+                <StackPanel x:Name="DashboardSpacesPanel" Grid.Column="1" Margin="24,0,0,0">
+                  <TextBlock Text="{Binding [home.yourSpaces], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,18"/>
+                  <ItemsControl x:Name="DashboardSpacesList">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate>
+                        <Button Style="{StaticResource DashboardRowButton}" Click="DashboardSpaceClicked" AutomationProperties.Name="{Binding Title}" ToolTip="{Binding Title}">
+                          <Grid>
+                            <Grid.ColumnDefinitions>
+                              <ColumnDefinition Width="36"/>
+                              <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Viewbox Width="22" Height="22" HorizontalAlignment="Left" VerticalAlignment="Center">
+                              <Path Data="{StaticResource BookIcon}" Stroke="{DynamicResource StudyDesk.AccentBrush}" StrokeThickness="1.5" Fill="Transparent"/>
+                            </Viewbox>
+                            <StackPanel Grid.Column="1">
+                              <TextBlock Text="{Binding Title}" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                              <TextBlock Text="{Binding Subtitle}" FontSize="13" Foreground="{DynamicResource StudyDesk.MutedTextBrush}" Margin="0,6,0,0"/>
+                            </StackPanel>
+                          </Grid>
+                        </Button>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <TextBlock x:Name="DashboardSpacesEmpty" Text="{Binding [home.noSpaces], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" TextWrapping="Wrap" Foreground="{DynamicResource StudyDesk.MutedTextBrush}" FontSize="14" Margin="0,4,0,16"/>
+                  <Button Content="{Binding [toolbar.newSpace], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" Click="NewSpaceClicked" IsEnabled="{Binding IsEnabled, ElementName=NewSpaceButton}" Style="{StaticResource StudyDesk.SecondaryButton}" HorizontalAlignment="Left" Margin="0,12,0,0"/>
+                </StackPanel>
               </Grid>
-            </TabItem>
-            <TabItem Header="{Binding [tabs.details], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}"><ScrollViewer VerticalScrollBarVisibility="Auto"><Border Style="{StaticResource WorkspaceCard}" Margin="0,16,0,0"><StackPanel><TextBlock Text="{Binding [details.heading], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,16" /><TextBlock x:Name="DetailsText" Text="{Binding [details.empty], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" TextWrapping="Wrap" LineHeight="24" /></StackPanel></Border></ScrollViewer></TabItem>
-            <TabItem Header="{Binding [tabs.progress], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" IsEnabled="False" ToolTip="{Binding [tabs.progressUnavailable], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" />
-            <TabItem Header="{Binding [tabs.sources], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" IsEnabled="False" ToolTip="{Binding [tabs.sourcesUnavailable], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" />
-            <TabItem Header="{Binding [tabs.actions], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}">
-              <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,16,8,0"><StackPanel>
-                <Grid Margin="0,0,0,16"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="16" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                  <Border Grid.Column="0" Style="{StaticResource WorkspaceCard}"><StackPanel><TextBlock Text="{Binding [actions.workHeading], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,8" /><TextBlock Text="{Binding [actions.workDescription], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" Foreground="{StaticResource StudyDesk.MutedTextBrush}" TextWrapping="Wrap" Margin="0,0,0,16" /><Button x:Name="SaveNowButton" Content="{Binding [actions.save], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" Click="SaveNowClicked" IsEnabled="False" HorizontalAlignment="Left" Margin="0,0,0,8" /><Button x:Name="ImageButton" Content="{Binding [actions.insertImage], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" Click="InsertImageClicked" IsEnabled="False" HorizontalAlignment="Left" ToolTip="{Binding [actions.imageHint], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" /></StackPanel></Border>
-                  <Border Grid.Column="2" Style="{StaticResource WorkspaceCard}"><StackPanel><TextBlock Text="{Binding [actions.exportHeading], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,8" /><TextBlock Text="{Binding [actions.exportDescription], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" Foreground="{StaticResource StudyDesk.MutedTextBrush}" TextWrapping="Wrap" Margin="0,0,0,16" /><Button x:Name="PdfButton" Content="{Binding [actions.exportPdf], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" Click="PdfClicked" IsEnabled="False" HorizontalAlignment="Left" Margin="0,0,0,8" /><Button x:Name="ExportButton" Content="{Binding [actions.exportJson], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" Click="ExportClicked" IsEnabled="False" HorizontalAlignment="Left" /></StackPanel></Border>
-                </Grid>
-                <Border Style="{StaticResource WorkspaceCard}" Margin="0,0,0,16"><StackPanel><TextBlock Text="{Binding [issues.heading], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,8" /><TextBlock x:Name="IssuesStatus" Text="{Binding [issues.none], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" TextWrapping="Wrap" Foreground="{StaticResource StudyDesk.MutedTextBrush}" Margin="0,0,0,16" /><ListBox x:Name="IssuesList" DisplayMemberPath="Label" Height="108" SelectionChanged="IssueSelectionChanged" AutomationProperties.Name="{Binding [issues.heading], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}"><ListBox.ItemContainerStyle><Style TargetType="ListBoxItem" BasedOn="{StaticResource StudyDesk.ListBoxItem}"><Setter Property="AutomationProperties.Name" Value="{Binding Label, Mode=OneWay}" /></Style></ListBox.ItemContainerStyle></ListBox><WrapPanel Margin="0,12,0,0"><Button Content="{Binding [issues.refresh], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" Click="RefreshIssuesClicked" Margin="0,0,8,8" /><Button x:Name="RetryDraftButton" Content="{Binding [issues.retryDraft], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" IsEnabled="False" Click="RetryDraftClicked" Margin="0,0,8,8" /><Button x:Name="UseServerButton" Content="{Binding [issues.useServer], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" IsEnabled="False" Click="UseServerClicked" Margin="0,0,0,8" /></WrapPanel></StackPanel></Border>
-                <Border Style="{StaticResource WorkspaceCard}"><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions><StackPanel Margin="0,0,16,0"><TextBlock Text="{Binding [actions.trashHeading], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" FontWeight="SemiBold" Margin="0,0,0,6" /><TextBlock Text="{Binding [actions.trashDescription], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" Foreground="{StaticResource StudyDesk.MutedTextBrush}" FontSize="12" TextWrapping="Wrap" /></StackPanel><Button x:Name="TrashButton" Grid.Column="1" Content="{Binding [actions.trash], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" Click="TrashClicked" IsEnabled="False" VerticalAlignment="Center" /></Grid></Border>
-              </StackPanel></ScrollViewer>
-            </TabItem>
-          </TabControl>
+            </StackPanel>
+          </ScrollViewer>
+          <Grid x:Name="FolderWorkspace" Visibility="Hidden" Margin="28" MaxWidth="1560" HorizontalAlignment="Stretch">
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto"/>
+              <RowDefinition Height="*"/>
+              <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <Grid Margin="0,0,0,22">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+              </Grid.ColumnDefinitions>
+              <StackPanel Margin="0,0,16,0">
+                <TextBlock x:Name="FolderLocation" Foreground="{DynamicResource StudyDesk.MutedTextBrush}" FontSize="13" TextTrimming="CharacterEllipsis"/>
+                <TextBlock x:Name="FolderTitle" FontSize="25" FontWeight="SemiBold" Margin="0,7,0,8" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+                <TextBlock Text="{Binding [folder.containerHint], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" FontSize="14" Foreground="{DynamicResource StudyDesk.MutedTextBrush}" TextWrapping="Wrap"/>
+                <TextBlock x:Name="FolderCount" FontSize="13" Margin="0,12,0,0"/>
+              </StackPanel>
+              <Button Grid.Column="1" x:Name="FolderCreateButton" Style="{StaticResource StudyDesk.PrimaryButton}" Content="{Binding [nav.newElement], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" Click="FolderCreateClicked" VerticalAlignment="Top"/>
+            </Grid>
+            <Grid Grid.Row="1">
+              <ListBox x:Name="FolderChildrenList" Background="Transparent" BorderThickness="0" SelectionChanged="FolderChildSelected" AutomationProperties.Name="{Binding [folder.childrenAccessible], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}">
+                <ListBox.ItemContainerStyle>
+                  <Style TargetType="ListBoxItem" BasedOn="{StaticResource StudyDesk.ListBoxItem}">
+                    <Setter Property="AutomationProperties.Name" Value="{Binding Title, Mode=OneWay}"/>
+                  </Style>
+                </ListBox.ItemContainerStyle>
+                <ListBox.ItemTemplate>
+                  <DataTemplate>
+                    <Grid Margin="4,7">
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="30"/>
+                        <ColumnDefinition Width="*"/>
+                      </Grid.ColumnDefinitions>
+                      <Viewbox Width="18" Height="20" HorizontalAlignment="Left">
+                        <Path Data="{Binding IconPath}" Stroke="{DynamicResource StudyDesk.AccentBrush}" StrokeThickness="1.5" Fill="Transparent"/>
+                      </Viewbox>
+                      <StackPanel Grid.Column="1">
+                        <TextBlock Text="{Binding Title}" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip="{Binding Title}"/>
+                        <TextBlock Text="{Binding KindLabel}" FontSize="13" Foreground="{DynamicResource StudyDesk.MutedTextBrush}" Margin="0,5,0,0"/>
+                      </StackPanel>
+                    </Grid>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+              <StackPanel x:Name="FolderEmptyState" HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="460" Margin="24" IsHitTestVisible="False">
+                <TextBlock Text="{Binding [folder.emptyHeading], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" FontSize="23" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                <TextBlock Text="{Binding [folder.emptyBody], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" FontSize="14" Foreground="{DynamicResource StudyDesk.MutedTextBrush}" TextWrapping="Wrap" Margin="0,10,0,0"/>
+              </StackPanel>
+            </Grid>
+            <Border Grid.Row="2" BorderBrush="{DynamicResource StudyDesk.BorderBrush}" BorderThickness="0,1,0,0" Padding="0,16,0,0" Margin="0,18,0,0">
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*"/>
+                  <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock x:Name="FolderTrashHint" TextWrapping="Wrap" FontSize="13" Foreground="{DynamicResource StudyDesk.MutedTextBrush}" VerticalAlignment="Center" Margin="0,0,16,0"/>
+                <Button x:Name="FolderTrashButton" Grid.Column="1" Content="{Binding [actions.trash], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" Click="FolderTrashClicked" Style="{StaticResource StudyDesk.SecondaryButton}"/>
+              </Grid>
+            </Border>
+          </Grid>
+          <Grid x:Name="GraphWorkspace" Visibility="Hidden">
+            <graph:GraphView x:Name="WorkspaceGraph" PageRequested="GraphPageRequested"/>
+          </Grid>
+          <Grid x:Name="PersonalWorkspace" Visibility="Hidden">
+            <ContentControl x:Name="PersonalContent"/>
+          </Grid>
         </Grid>
       </Grid>
-      <Border Grid.Row="4" BorderBrush="{StaticResource StudyDesk.BorderBrush}" BorderThickness="0,1,0,0" Padding="18,0"><Grid><TextBlock x:Name="SaveStatus" Text="{Binding [status.openingYourWorkspace], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" FontSize="11" VerticalAlignment="Center" Foreground="{StaticResource StudyDesk.MutedTextBrush}" AutomationProperties.LiveSetting="Polite" /><TextBlock Text="{Binding [workspace.private], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" FontSize="10" Foreground="{StaticResource StudyDesk.MutedTextBrush}" HorizontalAlignment="Right" VerticalAlignment="Center" /></Grid></Border>
+      <Border Grid.Row="3" BorderBrush="{DynamicResource StudyDesk.BorderBrush}" BorderThickness="0,1,0,0" Background="{DynamicResource StudyDesk.PanelBrush}" Padding="14,0">
+        <Grid>
+          <TextBlock Text="{Binding Text, ElementName=SaveStatus}" FontSize="12" Foreground="{DynamicResource StudyDesk.MutedTextBrush}" VerticalAlignment="Center"/>
+          <TextBlock Text="{Binding [workspace.private], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" FontSize="11" Foreground="{DynamicResource StudyDesk.MutedTextBrush}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+        </Grid>
+      </Border>
     </Grid>
   </Border>
 </Window>

@@ -159,7 +159,7 @@ public sealed class SnapshotChunkTests
                 var id = Guid.NewGuid();
                 await using var command = connection.CreateCommand();
                 command.Transaction = transaction;
-                command.CommandText = "INSERT INTO pages VALUES($id,$space,$parent,$title,$content,1,$trash,$stamp);";
+                command.CommandText = "INSERT INTO pages(id,space_id,parent_id,title,content_json,version,is_trashed,updated_at) VALUES($id,$space,$parent,$title,$content,1,$trash,$stamp);";
                 command.Parameters.AddWithValue("$id", id.ToString("D", CultureInfo.InvariantCulture));
                 command.Parameters.AddWithValue("$space", spaceIds[0].ToString("D", CultureInfo.InvariantCulture));
                 command.Parameters.AddWithValue("$parent", parent is { } parentId ? parentId.ToString("D", CultureInfo.InvariantCulture) : DBNull.Value);

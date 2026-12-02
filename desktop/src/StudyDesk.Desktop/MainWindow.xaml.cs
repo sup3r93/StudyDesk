@@ -7,13 +7,13 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Threading;
 using CefSharp;
-using Microsoft.Data.Sqlite;
 using StudyDesk.Contracts;
 using StudyDesk.Desktop.Configuration;
 using StudyDesk.Desktop.Core.Storage;
 using StudyDesk.Desktop.Dialogs;
 using StudyDesk.Desktop.Editor;
 using StudyDesk.Desktop.Localization;
+using StudyDesk.Desktop.Recovery;
 using StudyDesk.Desktop.Synchronization;
 
 namespace StudyDesk.Desktop;
@@ -60,6 +60,7 @@ public partial class MainWindow : Window, IDisposable
     private string contentJson = EmptyDocument;
     private string sessionId = string.Empty;
     private long sequence;
+    private long lastImageRequestSequence;
     private long revision;
     private long savedRevision;
     private bool initialized;
@@ -78,9 +79,11 @@ public partial class MainWindow : Window, IDisposable
         LocalizationService.Instance.SetLanguage(settings.EffectiveLanguage);
         store = new SqliteLocalWorkspaceStore(settings.DataDirectory);
         connections = new ConnectionStore(settings);
+        Appearance.AppearanceService.Instance.Apply(settings.Theme);
         InitializeComponent();
         ApplyInitialWindowBounds();
         InitializeLanguageSelection();
+        InitializeAppearanceSelection();
         TitleBox.MaxLength = 200;
         EditorBrowser.RequestHandler = new LocalEditorRequestHandler();
         EditorBrowser.MenuHandler = new LocalizedEditorMenuHandler();
@@ -132,11 +135,14 @@ public partial class MainWindow : Window, IDisposable
             EditorBrowser.Address = LocalEditorPolicy.EntryPoint;
             await WaitForEditorHandshakeAsync();
             await ApplyEditorLanguageAsync();
+            await ApplyEditorAppearanceAsync();
             // Browser and host wrappers share the control's lifetime and must not be disposed here.
             EditorBrowser.GetBrowser().GetHost().SetAccessibilityState(CefState.Enabled);
 
             initialized = true;
             await ReloadSpacesAsync();
+            await RefreshDashboardAsync();
+            ShowWorkspaceScreen(WorkspaceScreen.Home);
             try
             {
                 connection = connections.LoadConnection();
@@ -308,16 +314,28 @@ public partial class MainWindow : Window, IDisposable
             }
 
             if (kind.ValueKind == JsonValueKind.String && kind.GetString() == "editorReady")
-
             {
-
                 readyTypeMessages++;
-
             }
             if (kind.GetString() == "editorReady" && EditorProtocol.IsReadyAcknowledgement(root, bridgeChallenge))
             {
                 acknowledgedReadyEvents++;
                 editorReady.TrySetResult();
+                return;
+            }
+
+            if (kind.GetString() == "requestImage")
+            {
+                if (current is null || !EditorProtocol.IsMatchingChannel(root, bridgeChallenge)
+                    || !EditorImageRequestPolicy.TryRead(root, bridgeChallenge, current.Id, sessionId, lastImageRequestSequence, out long requestSequence))
+                {
+                    return;
+                }
+                // Consume the accepted native counter before any modal can run a nested dispatcher loop.
+                lastImageRequestSequence = requestSequence;
+                Guid requestedPage = current.Id;
+                string requestedSession = sessionId;
+                _ = RunSafelyAsync(() => InsertImageAsync(requestedPage, requestedSession));
                 return;
             }
 
@@ -335,107 +353,117 @@ public partial class MainWindow : Window, IDisposable
     }
 
     /// <summary>Rejects stale page sessions and keeps pagination artifacts out of stored content.</summary>
-    private void AcceptSnapshot(JsonElement snapshot)
+    private bool AcceptSnapshot(JsonElement snapshot)
     {
-        if (current is null || !EditorProtocol.IsMatchingChannel(snapshot, bridgeChallenge) || !snapshot.TryGetProperty("pageId", out JsonElement page) || !Guid.TryParse(page.GetString(), out Guid pageId) || pageId != current.Id
-            || !snapshot.TryGetProperty("sessionId", out JsonElement session) || session.GetString() != sessionId
-            || !snapshot.TryGetProperty("sequence", out JsonElement counter) || !counter.TryGetInt64(out long next) || next < sequence
-            || !snapshot.TryGetProperty("content", out JsonElement content) || content.ValueKind != JsonValueKind.Object
-            || !content.TryGetProperty("type", out JsonElement type) || type.GetString() != "doc")
+        if (disposed || current is null || !EditorSnapshotSelection.TryRead(snapshot, bridgeChallenge, current.Id,
+            sessionId, sequence, out long next, out string value))
         {
-            return;
+            return false;
         }
-
-        string value = content.GetRawText();
         DocumentPolicy.Validate(value);
-
         sequence = next;
-        if (!string.Equals(value, contentJson, StringComparison.Ordinal))
+        if (!SnapshotContentUnchanged(value, contentJson))
         {
             contentJson = value;
             revision++;
             SaveStatus.Text = LocalizationService.Instance["status.unsaved"];
+            UpdateTextConflictState();
         }
+        return true;
     }
+
+    /// <summary>Ignores only legal JSON whitespace outside an otherwise byte-identical document object.</summary>
+    internal static bool SnapshotContentUnchanged(string snapshot, string stored) =>
+        string.Equals(snapshot, stored, StringComparison.Ordinal)
+        || string.Equals(snapshot, stored.Trim(' ', '\t', '\r', '\n'), StringComparison.Ordinal);
 
     /// <summary>Reads a final renderer snapshot before navigation, export or shutdown.</summary>
     private async Task CaptureEditorAsync()
     {
-        if (current is null || !editorReady.Task.IsCompletedSuccessfully)
-        {
-            return;
-        }
-
+        // Home and empty/container workspaces legitimately have no retained document to capture.
+        if (current is null) { return; }
+        if (disposed || !editorReady.Task.IsCompletedSuccessfully)
+        { throw new InvalidOperationException("The retained editor is not ready to capture its draft."); }
+        Guid pageId = current.Id;
+        string expectedSession = sessionId;
         JavascriptResponse response = await EditorBrowser.EvaluateScriptAsync("window.studyDesk.snapshot()");
-        if (!response.Success)
-        {
-            throw new InvalidOperationException("The editor snapshot could not be read.");
-        }
-
-        if (response.Result is string value)
-        {
-            using JsonDocument document = JsonDocument.Parse(value, new JsonDocumentOptions { MaxDepth = 64 });
-            AcceptSnapshot(document.RootElement);
-            capturedSnapshots++;
-        }
+        RequireCurrentEditorSelection(pageId, expectedSession);
+        if (!response.Success || response.Result is not string value)
+        { throw new InvalidOperationException("The editor snapshot could not be read."); }
+        using JsonDocument document = JsonDocument.Parse(value, new JsonDocumentOptions { MaxDepth = 64 });
+        if (!AcceptSnapshot(document.RootElement))
+        { throw new InvalidOperationException("The editor returned a stale or invalid draft snapshot."); }
+        capturedSnapshots++;
     }
 
-    /// <summary>Commits a revision to SQLite and only then acknowledges that it is saved.</summary>
-    private async Task SaveCurrentAsync(bool capture)
+    /// <summary>Commits against the text actually loaded, acknowledging only this transaction's returned DTO.</summary>
+    private async Task SaveCurrentAsync(bool capture, bool requireValidStudyDate = true)
     {
-        await saveGate.WaitAsync();
+        await Backup.BackupDraftCapturePolicy.WaitForSaveAsync(saveGate,
+            () => History.RevisionHistoryEntryPolicy.IsSaveReserved(backupReserved, historyReserved));
         try
         {
-            if (capture)
-            {
-                await CaptureEditorAsync();
-            }
-
-            if (current is null || savedRevision == revision)
-            {
-                return;
-            }
+            if (capture) { await CaptureEditorAsync(); }
+            if (current is null) { return; }
+            Guid pageId = current.Id;
+            string expectedSession = sessionId;
+            RequireCurrentEditorSelection(pageId, expectedSession);
+            if (textSaveState.HasConflict) { throw new LocalPageContentConflictException(pageId); }
+            await SaveStudyDataCoreAsync(requireValidStudyDate);
+            RequireCurrentEditorSelection(pageId, expectedSession);
+            if (savedRevision == revision) { return; }
 
             string title = TitleBox.Text.Trim();
             if (title.Length == 0)
-            {
-                throw new InvalidOperationException("Enter a note title before saving.");
-            }
-
-            PageDto target = current;
-            long saved = revision;
+            { throw new InvalidOperationException("Enter a note title before saving."); }
+            PageDto expected = textSaveState.Baseline!;
+            long savingRevision = revision;
             string body = contentJson;
-            await store.SavePageAsync(target.Id, target.SpaceId, target.ParentId, title, body);
-            PageDto? updated = await store.GetPageAsync(target.Id);
-            if (current?.Id == target.Id)
+            PageDto committed;
+            try
             {
-                current = updated ?? target;
-                savedRevision = saved;
-                SaveStatus.Text = savedRevision == revision ? LocalizationService.Instance["status.saved"] : LocalizationService.Instance["status.unsaved"];
+                committed = await store.SavePageContentAsync(expected, title, body);
+            }
+            catch (LocalPageContentConflictException)
+            {
+                if (IsCurrentEditorSelection(pageId, expectedSession))
+                {
+                    textSaveState.MarkConflict(pageId, expectedSession);
+                    autosave.Stop();
+                    UpdateTextConflictState();
+                }
+                throw;
+            }
+            RequireCurrentEditorSelection(pageId, expectedSession);
+            if (textSaveState.Acknowledge(committed, expectedSession))
+            {
+                current = committed;
+                UpdateLibraryPageCache(committed);
+                savedRevision = savingRevision;
+                SaveStatus.Text = savedRevision == revision && studyRevision == savedStudyRevision && NextReviewPicker.TryGetDate(out _)
+                    ? LocalizationService.Instance["status.saved"] : LocalizationService.Instance["status.unsaved"];
                 UpdateDetails();
                 committedSaves++;
                 WriteEditorDiagnostics();
             }
         }
-        finally
-        {
-            saveGate.Release();
-        }
+        finally { saveGate.Release(); }
     }
 
     /// <summary>Debounces changes without treating the server as a prerequisite for saving.</summary>
     private async void AutosaveTick(object? sender, EventArgs e)
     {
-        if (initialized && !busy && !navigating && !closePending && (editing || revision != savedRevision))
+        if (initialized && !busy && !navigating && !closePending && !textSaveState.HasConflict && (editing || revision != savedRevision || studyRevision != savedStudyRevision))
         {
             try
             {
-                await SaveCurrentAsync(editing);
+                await SaveCurrentAsync(editing, requireValidStudyDate: false);
             }
             catch (Exception error) when (IsExpectedError(error))
             {
                 autosave.Stop();
                 SaveStatus.Text = LocalizationService.Instance["status.autosavePaused"];
+                UpdateTextConflictState();
             }
         }
     }
@@ -447,75 +475,35 @@ public partial class MainWindow : Window, IDisposable
         {
             revision++;
             SaveStatus.Text = LocalizationService.Instance["status.unsaved"];
+            UpdateTextConflictState();
         }
     }
 
-    /// <summary>Refreshes spaces while preserving the user's current selection where possible.</summary>
+    /// <summary>Refreshes the actual space/tree cache while preserving its selected destination.</summary>
     private async Task ReloadSpacesAsync(Guid? selected = null)
     {
-        Guid? requested = selected ?? (SpacePicker.SelectedItem as SpaceDto)?.Id;
-        var spaces = (await store.GetSpacesAsync()).Where(space => !space.IsTrashed).OrderBy(space => space.Title, StringComparer.CurrentCultureIgnoreCase).ToArray();
-        loading = true;
-        SpacePicker.ItemsSource = spaces;
-        SpacePicker.SelectedItem = spaces.FirstOrDefault(space => space.Id == requested) ?? spaces.FirstOrDefault();
-        loading = false;
-        CurrentSpaceText.Text = (SpacePicker.SelectedItem as SpaceDto)?.Title ?? LocalizationService.Instance["workspace.default"];
+        Guid? requested = selected ?? selectedSpace?.Id;
+        await RefreshDashboardAsync();
+        selectedSpace = workspaceSpaces.FirstOrDefault(space => space.Id == requested) ?? workspaceSpaces.FirstOrDefault();
+        CurrentSpaceText.Text = selectedSpace?.Title ?? LocalizationService.Instance["workspace.default"];
         await ReloadPagesAsync();
     }
 
     /// <summary>Refreshes the visible notes without mutating the document currently being edited.</summary>
     private async Task ReloadPagesAsync()
     {
-        PageDto[] pages = SpacePicker.SelectedItem is SpaceDto space
-            ? (await store.GetPagesAsync(space.Id)).Where(page => page.IsTrashed == (ShowTrash.IsChecked == true)).OrderBy(page => page.Title, StringComparer.CurrentCultureIgnoreCase).ToArray()
-            : [];
-        if (current is not null && !pages.Any(page => page.Id == current.Id))
-        {
-            await ClearPageAsync();
-        }
-
-        loading = true;
-        PageList.ItemsSource = pages;
-        PageList.SelectedItem = pages.FirstOrDefault(page => page.Id == current?.Id);
-        loading = false;
-        UpdateEmptyState();
+        PageDto[] pages = await ReadLibraryPagesAsync();
+        libraryPages = pages;
+        await RefreshLibrarySearchAsync(debounce: false);
     }
 
     /// <summary>Saves the previous document before loading a newly selected note.</summary>
     private async void PageSelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (loading || navigating || busy || !initialized || PageList.SelectedItem is not PageDto selected || selected.Id == current?.Id)
+        if (!loading && !navigating && !busy && initialized && PageList.SelectedItem is PageDto selected)
         {
-            return;
+            await NavigateToPageAsync(selected);
         }
-
-        navigating = true;
-        await RunExclusiveAsync(async () =>
-        {
-            await SaveCurrentAsync(true);
-            await OpenPageAsync(selected, false);
-        });
-        navigating = false;
-        UpdateActions();
-    }
-
-    /// <summary>Saves pending local work before switching the visible space.</summary>
-    private async void SpaceSelectionChanged(object sender, SelectionChangedEventArgs e)
-    {
-        if (!initialized || loading || navigating || busy)
-        {
-            return;
-        }
-
-        navigating = true;
-        await RunExclusiveAsync(async () =>
-        {
-            await SaveCurrentAsync(true);
-            CurrentSpaceText.Text = (SpacePicker.SelectedItem as SpaceDto)?.Title ?? LocalizationService.Instance["workspace.default"];
-            await ReloadPagesAsync();
-        });
-        navigating = false;
-        UpdateActions();
     }
 
     /// <summary>Filters existing notes without deleting any content.</summary>
@@ -523,13 +511,17 @@ public partial class MainWindow : Window, IDisposable
     {
         if (initialized && !loading && !busy)
         {
-            await RunExclusiveAsync(async () => { await SaveCurrentAsync(true); await ReloadPagesAsync(); });
+            await RunExclusiveAsync(async () => { await SaveCurrentAsync(true); libraryScope = ShowTrash.IsChecked == true ? LibraryScope.Trash : LibraryScope.Space; await ReloadPagesAsync(); });
         }
     }
 
     /// <summary>Loads one note with an unpredictable session identifier and viewing as the default.</summary>
     private async Task OpenPageAsync(PageDto page, bool enableEditing)
     {
+        if (page.ItemKind == PageItemKinds.Folder)
+        {
+            throw new InvalidOperationException("A folder is a container and cannot be loaded into the text editor.");
+        }
         DocumentPolicy.Validate(page.ContentJson);
         await editorReady.Task.WaitAsync(TimeSpan.FromSeconds(25));
         string newSession = Guid.NewGuid().ToString("N");
@@ -540,30 +532,39 @@ public partial class MainWindow : Window, IDisposable
             throw new InvalidOperationException("This note could not be opened by the editor. Its saved content is preserved.");
         }
 
+        if (disposed) { throw new OperationCanceledException("The editor window has closed."); }
         current = page;
+        ShowWorkspaceScreen(WorkspaceScreen.Document);
+        AlignLibrarySelection();
+        LoadStudyData(page);
         contentJson = page.ContentJson;
         sessionId = newSession;
+        textSaveState.Loaded(page, newSession);
+        lastImageRequestSequence = 0;
         sequence = 0;
         revision = 0;
         savedRevision = 0;
         loading = true;
         TitleBox.Text = page.Title;
         loading = false;
-        editing = enableEditing && !page.IsTrashed;
+        editing = enableEditing && Study.ItemCreationModel.CanEditDocument(page);
         UpdateActions();
         await SetEditorReadOnlyAsync(!editing);
         Sections.SelectedIndex = 0;
         SaveStatus.Text = LocalizationService.Instance["status.saved"];
         UpdateDetails();
+        CurrentSpaceText.Text = CreateDashboardPageRow(page).SpaceTitle;
     }
 
     /// <summary>Creates a titled local space without server connectivity.</summary>
     private async void NewSpaceClicked(object sender, RoutedEventArgs e)
     {
-        if (!initialized || busy || navigating)
+        if (!initialized || busy || navigating || closePending || disposed)
         {
             return;
         }
+        using IDisposable personalPause = await personalSynchronization.PauseAsync();
+        if (!initialized || busy || navigating || closePending || disposed) { return; }
         TextPrompt prompt = new(this, LocalizationService.Instance["dialog.newSpaceTitle"], LocalizationService.Instance["dialog.spaceTitle"]);
         if (prompt.ShowDialog() != true)
         {
@@ -574,41 +575,15 @@ public partial class MainWindow : Window, IDisposable
             await SaveCurrentAsync(true);
             Guid id = Guid.NewGuid();
             await store.SaveSpaceAsync(id, prompt.Value);
+            libraryScope = LibraryScope.Space;
             await ReloadSpacesAsync(id);
+            await RefreshDashboardAsync();
+            ShowWorkspaceScreen(WorkspaceScreen.Library);
         });
     }
 
-    /// <summary>Creates and durably stores an empty Tiptap note before editing starts.</summary>
-    private async void NewNoteClicked(object sender, RoutedEventArgs e)
-    {
-        if (!initialized || busy || navigating)
-        {
-            return;
-        }
-        if (SpacePicker.SelectedItem is not SpaceDto space)
-        {
-            MessageBox.Show(this, LocalizationService.Instance["error.createSpaceFirst"], LocalizationService.Instance["app.title"], MessageBoxButton.OK, MessageBoxImage.Information);
-            return;
-        }
-
-        TextPrompt prompt = new(this, LocalizationService.Instance["dialog.newNoteTitle"], LocalizationService.Instance["dialog.noteTitle"]);
-        if (prompt.ShowDialog() != true)
-        {
-            return;
-        }
-        await RunExclusiveAsync(async () =>
-        {
-            await SaveCurrentAsync(true);
-            loading = true;
-            ShowTrash.IsChecked = false;
-            loading = false;
-            Guid id = Guid.NewGuid();
-            await store.SavePageAsync(id, space.Id, null, prompt.Value, EmptyDocument);
-            PageDto page = await store.GetPageAsync(id) ?? throw new InvalidOperationException("The new note could not be read.");
-            await OpenPageAsync(page, true);
-            await ReloadPagesAsync();
-        });
-    }
+    /// <summary>Opens the complete item form with a note selected; nothing is persisted before approval.</summary>
+    private async void NewNoteClicked(object sender, RoutedEventArgs e) => await CreateFromTopBarAsync();
 
     /// <summary>Toggles the explicit edit mode after preserving the current draft.</summary>
     private async void EditClicked(object sender, RoutedEventArgs e)
@@ -632,27 +607,38 @@ public partial class MainWindow : Window, IDisposable
         NewSpaceButton.IsEnabled = initialized && !busy && !navigating;
         NewNoteButton.IsEnabled = initialized && !busy && !navigating;
         PairServerButton.IsEnabled = initialized && !busy && !navigating;
-        SpacePicker.IsEnabled = initialized && !busy && !navigating;
+        BackupButton.IsEnabled = CanOpenBackup;
+        RevisionHistoryButton.IsEnabled = CanOpenRevisionHistory;
+        LibraryTree.IsEnabled = initialized && !busy && !navigating;
         PageList.IsEnabled = initialized && !busy && !navigating;
         ShowTrash.IsEnabled = initialized && !busy && !navigating;
         UpdateIssueActions();
+        UpdateStudyActions();
+        UpdateNavigationActions();
         UpdateEmptyState();
         bool hasPage = current is not null;
         EmptyNoteState.Visibility = hasPage ? Visibility.Collapsed : Visibility.Visible;
         EditButton.Visibility = hasPage ? Visibility.Visible : Visibility.Collapsed;
-        EditorBrowser.IsTabStop = hasPage;
+        EditorBrowser.IsTabStop = hasPage && workspaceScreen == WorkspaceScreen.Document;
         TitleBox.Focusable = editing;
         EditButton.SetResourceReference(StyleProperty, editing ? "StudyDesk.PrimaryButton" : "StudyDesk.SecondaryButton");
         TitleBox.IsReadOnly = !editing || busy;
-        EditButton.IsEnabled = hasPage && current?.IsTrashed == false && !busy;
+        EditButton.IsEnabled = current is not null && Study.ItemCreationModel.CanEditDocument(current) && !busy;
         EditButton.Content = editing ? LocalizationService.Instance["actions.finishEditing"] : LocalizationService.Instance["actions.edit"];
+        PageSummary.Text = WorkspaceContextPresentation.EditorSummary(hasPage, current?.IsTrashed == true, editing, LocalizationService.Instance);
         SaveNowButton.IsEnabled = hasPage && !busy;
         ImageButton.IsEnabled = hasPage && editing && !busy;
+        NoteLinkButton.IsEnabled = current is not null && CanInsertNoteLink(current.Id, sessionId);
+        MarkdownExportButton.IsEnabled = current is not null && CanExportReadableDocument(current.Id, sessionId);
+        HtmlExportButton.IsEnabled = MarkdownExportButton.IsEnabled;
+        DocxExportButton.IsEnabled = MarkdownExportButton.IsEnabled;
         ExportButton.IsEnabled = hasPage && !busy;
         PdfButton.IsEnabled = hasPage && !busy;
         TrashButton.IsEnabled = hasPage && !busy;
         TrashButton.Content = current?.IsTrashed == true ? LocalizationService.Instance["actions.restore"] : LocalizationService.Instance["actions.trash"];
         SyncButton.IsEnabled = connection is not null && initialized && !busy;
+        UpdateTextConflictState();
+        UpdatePersonalSyncActions();
     }
 
     /// <summary>Displays only the local metadata of the selected note.</summary>
@@ -663,7 +649,7 @@ public partial class MainWindow : Window, IDisposable
             return;
         }
         PageSummary.Text = LocalizationService.Instance.Format("details.summary", page.IsTrashed ? LocalizationService.Instance["state.trashed"] : editing ? LocalizationService.Instance["state.editing"] : LocalizationService.Instance["state.viewing"]);
-        string space = (SpacePicker.ItemsSource as IEnumerable<SpaceDto>)?.FirstOrDefault(item => item.Id == page.SpaceId)?.Title ?? LocalizationService.Instance["details.localSpace"];
+        string space = workspaceSpaces.FirstOrDefault(item => item.Id == page.SpaceId)?.Title ?? LocalizationService.Instance["details.localSpace"];
         DetailsText.Text = LocalizationService.Instance.Format("details.template", page.Title, space, page.UpdatedAt.LocalDateTime, page.Version);
     }
 
@@ -692,12 +678,20 @@ public partial class MainWindow : Window, IDisposable
     /// <summary>Provides an explicit save action using the same SQLite transaction as autosave.</summary>
     private async void SaveNowClicked(object sender, RoutedEventArgs e)
     {
+        if (busy || backupReserved || closePending || disposed) { return; }
         await RunSafelyAsync(() => SaveCurrentAsync(true));
     }
 
     /// <summary>Supports the standard keyboard save gesture.</summary>
     private async void WindowPreviewKeyDown(object sender, KeyEventArgs e)
     {
+        if (e.Key == Key.K && Keyboard.Modifiers.HasFlag(ModifierKeys.Control))
+        {
+            e.Handled = true;
+            LibrarySearchBox.Focus();
+            LibrarySearchBox.SelectAll();
+            return;
+        }
         if (e.Key == Key.N && Keyboard.Modifiers.HasFlag(ModifierKeys.Control))
         {
             e.Handled = true;
@@ -714,6 +708,7 @@ public partial class MainWindow : Window, IDisposable
         if (e.Key == Key.S && Keyboard.Modifiers.HasFlag(ModifierKeys.Control))
         {
             e.Handled = true;
+            if (busy || backupReserved || closePending || disposed) { return; }
             await RunSafelyAsync(() => SaveCurrentAsync(true));
         }
     }
@@ -721,6 +716,7 @@ public partial class MainWindow : Window, IDisposable
     /// <summary>Blocks shutdown until the last renderer snapshot has been durably saved.</summary>
     private async void WindowClosing(object? sender, CancelEventArgs e)
     {
+        if (backupReserved || historyReserved || personalSyncModalReserved) { e.Cancel = true; return; }
         if (closeApproved || !initialized)
         {
             return;
@@ -735,17 +731,19 @@ public partial class MainWindow : Window, IDisposable
         autosave.Stop();
         try
         {
+            using IDisposable personalPause = await personalSynchronization.PauseAsync();
             await SetEditorReadOnlyAsync(true);
             await SaveCurrentAsync(true);
+            await personalSynchronization.StopAsync();
             closeApproved = true;
             Close();
         }
         catch (Exception error) when (IsExpectedError(error))
         {
-            ShowFailure();
+            ShowFailure(error);
             await SetEditorReadOnlyAsync(!editing);
             closePending = false;
-            autosave.Start();
+            if (!textSaveState.HasConflict) { autosave.Start(); }
         }
     }
 
@@ -763,13 +761,21 @@ public partial class MainWindow : Window, IDisposable
             return;
         }
 
+        personalSynchronization.CompleteIdleShutdown();
         disposed = true;
         WriteEditorDiagnostics();
         autosave.Stop();
+        StopAppearanceUpdates();
+        dashboardLoad?.Cancel();
+        dashboardLoad?.Dispose();
+        librarySearch?.Cancel();
+        librarySearch?.Dispose();
         EditorBrowser.PackagedMessageReceived -= EditorMessageReceived;
         EditorBrowser.Dispose();
         synchronization?.Cancel();
         synchronization?.Dispose();
+        if (personalView is not null) { personalView.CommandRequested -= PersonalCommandRequested; }
+        personalStore?.Dispose();
         store.Dispose();
         saveGate.Dispose();
         GC.SuppressFinalize(this);
@@ -778,27 +784,33 @@ public partial class MainWindow : Window, IDisposable
     /// <summary>Stabilizes the renderer while a native operation saves or replaces the selected document.</summary>
     private async Task RunExclusiveAsync(Func<Task> action)
     {
-        if (busy)
+        if (busy || closePending || disposed)
         {
             return;
         }
 
+        IDisposable? personalPause = null;
         busy = true;
         UpdateActions();
         try
         {
+            personalPause = await personalSynchronization.PauseAsync();
             await SetEditorReadOnlyAsync(true);
             await action();
         }
         catch (Exception error) when (IsExpectedError(error))
         {
-            ShowFailure();
+            ShowFailure(error);
         }
         finally
         {
-            busy = false;
-            UpdateActions();
-            await RunSafelyAsync(() => SetEditorReadOnlyAsync(!editing));
+            try
+            {
+                busy = false;
+                UpdateActions();
+                await RunSafelyAsync(() => SetEditorReadOnlyAsync(!editing));
+            }
+            finally { personalPause?.Dispose(); }
         }
     }
 
@@ -808,28 +820,33 @@ public partial class MainWindow : Window, IDisposable
         try
         {
             await action();
-            if (initialized && !closePending && !busy)
+            if (initialized && !closePending && !busy && !textSaveState.HasConflict)
             {
                 autosave.Start();
             }
         }
         catch (Exception error) when (IsExpectedError(error))
         {
-            ShowFailure();
+            ShowFailure(error);
         }
     }
 
     /// <summary>Recognizes recoverable storage, renderer and transport errors without revealing secrets.</summary>
     private static bool IsExpectedError(Exception error)
     {
-        return error is IOException or UnauthorizedAccessException or InvalidOperationException or ArgumentException or JsonException
-            or SqliteException or System.Net.Http.HttpRequestException or System.Security.Cryptography.CryptographicException or OperationCanceledException or TimeoutException;
+        return Personal.PersonalFailurePolicy.IsExpected(error) || error is JsonException or System.Net.Http.HttpRequestException
+            or System.Security.Cryptography.CryptographicException or TimeoutException;
     }
 
     /// <summary>Reports failure honestly; a failed save is never labelled as durable.</summary>
-    private void ShowFailure()
+    private void ShowFailure(Exception? error = null)
     {
+        if (error is LocalPageContentConflictException)
+        {
+            UpdateTextConflictState();
+            return;
+        }
         SaveStatus.Text = LocalizationService.Instance["error.actionStatus"];
-        MessageBox.Show(this, LocalizationService.Instance["error.actionMessage"], LocalizationService.Instance["app.title"], MessageBoxButton.OK, MessageBoxImage.Warning);
+        MessageBox.Show(this, LocalizationService.Instance[error is StudyDateValidationException ? "study.invalidDate" : "error.actionMessage"], LocalizationService.Instance["app.title"], MessageBoxButton.OK, MessageBoxImage.Warning);
     }
 }

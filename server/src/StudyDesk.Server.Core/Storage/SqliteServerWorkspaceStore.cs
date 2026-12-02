@@ -13,7 +13,7 @@ public sealed class SqliteServerWorkspaceStore : IServerWorkspaceStore, IDisposa
 {
     private const int MaximumContentBytes = 2 * 1024 * 1024;
     // An outer JSON string may escape each content byte into up to six ASCII bytes.
-    private const int MaximumPayloadBytes = MaximumContentBytes * 6 + 8192;
+    private const int MaximumPayloadBytes = (MaximumContentBytes + StudyDataCodec.MaximumUtf8Bytes) * 6 + 8192;
     private const int MaximumOperations = 100;
     private readonly string _databasePath;
     private readonly SemaphoreSlim _gate = new(1, 1);
@@ -52,7 +52,7 @@ public sealed class SqliteServerWorkspaceStore : IServerWorkspaceStore, IDisposa
                     id TEXT PRIMARY KEY, space_id TEXT NOT NULL REFERENCES spaces(id),
                     parent_id TEXT REFERENCES pages(id), title TEXT NOT NULL, content_json TEXT NOT NULL,
                     version INTEGER NOT NULL CHECK(version>0), is_trashed INTEGER NOT NULL CHECK(is_trashed IN(0,1)),
-                    updated_at TEXT NOT NULL);
+                    updated_at TEXT NOT NULL, study_data_json TEXT NOT NULL DEFAULT '{}', item_kind TEXT NOT NULL DEFAULT 'note');
                 CREATE INDEX IF NOT EXISTS ix_pages_space ON pages(space_id);
                 CREATE TABLE IF NOT EXISTS receipts (
                     device_id TEXT NOT NULL, operation_id TEXT NOT NULL, digest TEXT NOT NULL,
@@ -61,8 +61,10 @@ public sealed class SqliteServerWorkspaceStore : IServerWorkspaceStore, IDisposa
                     entity_id TEXT NOT NULL, version INTEGER NOT NULL, entity_json TEXT NOT NULL,
                     created_at TEXT NOT NULL, PRIMARY KEY(entity_id,version));
                 """, cancellationToken).ConfigureAwait(false);
+            await EnsureStudyDataColumnAsync(connection, transaction, cancellationToken).ConfigureAwait(false);
+            await EnsureItemKindColumnAsync(connection, transaction, cancellationToken).ConfigureAwait(false);
             await ExecuteAsync(connection, transaction,
-                "INSERT OR IGNORE INTO installation VALUES(1,$server,$generation,0);", cancellationToken,
+                "INSERT OR IGNORE INTO installation(singleton,server_id,generation,cursor) VALUES(1,$server,$generation,0);", cancellationToken,
                 ("$server", Key(Guid.NewGuid())), ("$generation", Key(Guid.NewGuid()))).ConfigureAwait(false);
             transaction.Commit();
             _initialized = true;
@@ -91,7 +93,7 @@ public sealed class SqliteServerWorkspaceStore : IServerWorkspaceStore, IDisposa
             }
 
             var pages = new List<PageDto>();
-            await using (var command = Command(connection, transaction, "SELECT id,space_id,parent_id,title,content_json,version,is_trashed,updated_at FROM pages ORDER BY id;"))
+            await using (var command = Command(connection, transaction, "SELECT id,space_id,parent_id,title,content_json,version,is_trashed,updated_at,study_data_json,item_kind FROM pages ORDER BY id;"))
             await using (var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false))
             {
                 while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
@@ -153,7 +155,7 @@ public sealed class SqliteServerWorkspaceStore : IServerWorkspaceStore, IDisposa
             {
                 var pageOffset = consumedOffset - spaceCount;
                 await using var command = Command(connection, transaction,
-                    "SELECT id,space_id,parent_id,title,content_json,version,is_trashed,updated_at FROM pages ORDER BY id LIMIT 1 OFFSET $offset;",
+                    "SELECT id,space_id,parent_id,title,content_json,version,is_trashed,updated_at,study_data_json,item_kind FROM pages ORDER BY id LIMIT 1 OFFSET $offset;",
                     ("$offset", pageOffset));
                 await using var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
                 if (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
@@ -219,7 +221,7 @@ public sealed class SqliteServerWorkspaceStore : IServerWorkspaceStore, IDisposa
                 }
 
                 await ExecuteAsync(connection, transaction,
-                    "INSERT INTO receipts VALUES($device,$operation,$digest,$receipt);", cancellationToken,
+                    "INSERT INTO receipts(device_id,operation_id,digest,receipt_json) VALUES($device,$operation,$digest,$receipt);", cancellationToken,
                     ("$device", Key(deviceId)), ("$operation", Key(operation.OperationId)), ("$digest", digest),
                     ("$receipt", JsonSerializer.Serialize(receipt, JsonSerializerOptions.Web))).ConfigureAwait(false);
                 receipts.Add(receipt);
@@ -269,7 +271,7 @@ public sealed class SqliteServerWorkspaceStore : IServerWorkspaceStore, IDisposa
 
                 var saved = proposed with { Title = proposed.Title.Trim(), Version = checked((current?.Version ?? 0) + 1), UpdatedAt = DateTimeOffset.UtcNow };
                 await ExecuteAsync(connection, transaction, """
-                    INSERT INTO spaces VALUES($id,$title,$version,0,$updated)
+                    INSERT INTO spaces(id,title,version,is_trashed,updated_at) VALUES($id,$title,$version,0,$updated)
                     ON CONFLICT(id) DO UPDATE SET title=excluded.title,version=excluded.version,updated_at=excluded.updated_at;
                     """, cancellationToken, ("$id", Key(saved.Id)), ("$title", saved.Title), ("$version", saved.Version),
                     ("$updated", Stamp(saved.UpdatedAt))).ConfigureAwait(false);
@@ -296,6 +298,36 @@ public sealed class SqliteServerWorkspaceStore : IServerWorkspaceStore, IDisposa
             {
                 return Conflict(operation, existing?.Version ?? 0, existing);
             }
+
+            if (!TryReadStudyData(operation.Payload, existing, out string studyData))
+            {
+                return Invalid(operation, "Invalid, ambiguous or unsupported study data.");
+            }
+
+            string itemKind;
+            try
+            {
+                itemKind = PageItemKinds.HasField(operation.Payload)
+                    ? PageItemKinds.ReadEnvelope(operation.Payload) : existing?.ItemKind ?? PageItemKinds.Note;
+                if (!PageItemKinds.IsKnown(itemKind) || (existing is not null && existing.ItemKind != itemKind))
+                { return Invalid(operation, "The item category is unsupported or cannot be changed."); }
+            }
+            catch (JsonException) { return Invalid(operation, "The item category is malformed or ambiguous."); }
+            page = page with { ItemKind = itemKind };
+            if (PageItemKinds.IsFolder(itemKind)
+                && (page.ContentJson != PageItemKinds.EmptyFolderContentJson || !StudyDataCodec.IsEmpty(studyData)))
+            { return Invalid(operation, "Folders cannot contain editable document content or study metadata."); }
+            if (existing is not null && !PageItemKinds.IsKnown(existing.ItemKind))
+            { return Invalid(operation, "A future item category cannot be changed."); }
+            if (page.ParentId is Guid requestedParent && (existing is null || existing.ParentId != page.ParentId))
+            {
+                PageDto? parent = await FindPageAsync(connection, transaction, requestedParent, cancellationToken).ConfigureAwait(false);
+                if (parent is null || !PageItemKinds.IsFolder(parent.ItemKind))
+                { return Invalid(operation, "A new parent must be an active folder in the same space."); }
+            }
+            if (operation.Kind == "trashPage" && PageItemKinds.IsFolder(itemKind)
+                && await HasActiveDescendantAsync(connection, transaction, page.Id, cancellationToken).ConfigureAwait(false))
+            { return Invalid(operation, "The folder has active descendants and cannot be trashed."); }
 
             if (existing is not null && existing.SpaceId != page.SpaceId)
             {
@@ -324,19 +356,137 @@ public sealed class SqliteServerWorkspaceStore : IServerWorkspaceStore, IDisposa
                 return Invalid(operation, "The page hierarchy is invalid, cyclic or unavailable.");
             }
 
-            var stored = page with { Title = page.Title.Trim(), Version = checked((existing?.Version ?? 0) + 1), UpdatedAt = DateTimeOffset.UtcNow };
+            var stored = page with
+            {
+                Title = page.Title.Trim(),
+                Version = checked((existing?.Version ?? 0) + 1),
+                UpdatedAt = DateTimeOffset.UtcNow,
+                StudyDataJson = studyData,
+                ItemKind = itemKind,
+            };
             await ExecuteAsync(connection, transaction, """
-                INSERT INTO pages VALUES($id,$space,$parent,$title,$content,$version,$trash,$updated)
+                INSERT INTO pages(id,space_id,parent_id,title,content_json,version,is_trashed,updated_at,study_data_json,item_kind)
+                VALUES($id,$space,$parent,$title,$content,$version,$trash,$updated,$study,$kind)
                 ON CONFLICT(id) DO UPDATE SET parent_id=excluded.parent_id,title=excluded.title,
-                    content_json=excluded.content_json,version=excluded.version,is_trashed=excluded.is_trashed,updated_at=excluded.updated_at;
+                    content_json=excluded.content_json,version=excluded.version,is_trashed=excluded.is_trashed,
+                    updated_at=excluded.updated_at,study_data_json=excluded.study_data_json,item_kind=excluded.item_kind;
                 """, cancellationToken, ("$id", Key(stored.Id)), ("$space", Key(stored.SpaceId)),
                 ("$parent", stored.ParentId is null ? null : Key(stored.ParentId.Value)), ("$title", stored.Title),
                 ("$content", stored.ContentJson), ("$version", stored.Version), ("$trash", stored.IsTrashed ? 1 : 0),
-                ("$updated", Stamp(stored.UpdatedAt))).ConfigureAwait(false);
+                ("$updated", Stamp(stored.UpdatedAt)), ("$study", stored.StudyDataJson), ("$kind", stored.ItemKind)).ConfigureAwait(false);
             return await RememberRevisionAsync(connection, transaction, operation, stored.Version, stored, cancellationToken).ConfigureAwait(false);
         }
         catch (JsonException) { return Invalid(operation, "Payload is not a compatible JSON entity."); }
         catch (OverflowException) { return Invalid(operation, "Entity revision limit was reached."); }
+    }
+
+    /// <summary>Adds the optional study-data column atomically without replacing existing tables or identities.</summary>
+    private static async Task EnsureStudyDataColumnAsync(SqliteConnection connection, SqliteTransaction transaction,
+        CancellationToken cancellationToken)
+    {
+        bool exists = false;
+        await using (var command = Command(connection, transaction, "PRAGMA table_info(pages);"))
+        await using (var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false))
+        {
+            while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
+            {
+                if (string.Equals(reader.GetString(1), "study_data_json", StringComparison.OrdinalIgnoreCase))
+                {
+                    exists = true;
+                }
+            }
+        }
+
+        if (!exists)
+        {
+            await ExecuteAsync(connection, transaction,
+                "ALTER TABLE pages ADD COLUMN study_data_json TEXT NOT NULL DEFAULT '{}';", cancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    /// <summary>Adds the item category without replacing identities, receipts, cursors or historical rows.</summary>
+    private static async Task EnsureItemKindColumnAsync(SqliteConnection connection, SqliteTransaction transaction,
+        CancellationToken cancellationToken)
+    {
+        bool exists = false;
+        await using (var command = Command(connection, transaction, "PRAGMA table_info(pages);"))
+        await using (var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false))
+        {
+            while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
+            { if (reader.GetString(1) == "item_kind") { exists = true; } }
+        }
+        if (!exists)
+        {
+            await ExecuteAsync(connection, transaction,
+                "ALTER TABLE pages ADD COLUMN item_kind TEXT NOT NULL DEFAULT 'note';", cancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    /// <summary>Rejects removal of a container with any active descendant within the same write transaction.</summary>
+    private static async Task<bool> HasActiveDescendantAsync(SqliteConnection connection, SqliteTransaction transaction,
+        Guid id, CancellationToken cancellationToken)
+    {
+        await using var command = Command(connection, transaction, """
+            WITH RECURSIVE descendants(id,is_trashed) AS (
+                SELECT id,is_trashed FROM pages WHERE parent_id=$id
+                UNION
+                SELECT p.id,p.is_trashed FROM pages p INNER JOIN descendants d ON p.parent_id=d.id)
+            SELECT EXISTS(SELECT 1 FROM descendants WHERE is_trashed=0);
+            """, ("$id", Key(id)));
+        return Convert.ToInt64(await command.ExecuteScalarAsync(cancellationToken).ConfigureAwait(false), CultureInfo.InvariantCulture) != 0;
+    }
+
+    /// <summary>Distinguishes omitted legacy data from an explicit update while rejecting duplicate property aliases.</summary>
+    private static bool TryReadStudyData(JsonElement payload, PageDto? existing, out string studyData)
+    {
+        studyData = existing?.StudyDataJson ?? "{}";
+        bool present = false;
+        JsonElement value = default;
+        foreach (JsonProperty property in payload.EnumerateObject())
+        {
+            if (!string.Equals(property.Name, "studyDataJson", StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            if (present)
+            {
+                return false;
+            }
+
+            present = true;
+            value = property.Value;
+        }
+
+        if (!present)
+        {
+            // Legacy text/trash updates must preserve even a future metadata format verbatim.
+            return true;
+        }
+
+        if (value.ValueKind != JsonValueKind.String)
+        {
+            return false;
+        }
+
+        try
+        {
+            string incoming = value.GetString()!;
+            if (existing is not null && string.Equals(incoming, existing.StudyDataJson, StringComparison.Ordinal))
+            {
+                // Called only after the page CAS in the same transaction; opaque data can only pass through unchanged.
+                StudyDataCodec.ValidateEnvelope(incoming);
+                studyData = incoming;
+                return true;
+            }
+
+            studyData = StudyDataCodec.Canonicalize(incoming);
+            return true;
+        }
+        catch (JsonException)
+        {
+            return false;
+        }
     }
 
     /// <summary>Ensures each ancestor exists in the same space and cannot form a cycle.</summary>
@@ -368,7 +518,7 @@ public sealed class SqliteServerWorkspaceStore : IServerWorkspaceStore, IDisposa
         SqliteTransaction transaction, SyncOperationDto operation, long version, T entity, CancellationToken cancellationToken)
     {
         var value = JsonSerializer.SerializeToElement(entity, JsonSerializerOptions.Web);
-        await ExecuteAsync(connection, transaction, "INSERT INTO revisions VALUES($id,$version,$json,$created);",
+        await ExecuteAsync(connection, transaction, "INSERT INTO revisions(entity_id,version,entity_json,created_at) VALUES($id,$version,$json,$created);",
             cancellationToken, ("$id", Key(operation.EntityId)), ("$version", version), ("$json", value.GetRawText()),
             ("$created", Stamp(DateTimeOffset.UtcNow))).ConfigureAwait(false);
         return new OperationReceiptDto(operation.OperationId, "accepted", version, null, value);
@@ -433,7 +583,7 @@ public sealed class SqliteServerWorkspaceStore : IServerWorkspaceStore, IDisposa
     private static async Task<PageDto?> FindPageAsync(SqliteConnection connection, SqliteTransaction transaction,
         Guid id, CancellationToken cancellationToken)
     {
-        await using var command = Command(connection, transaction, "SELECT id,space_id,parent_id,title,content_json,version,is_trashed,updated_at FROM pages WHERE id=$id;", ("$id", Key(id)));
+        await using var command = Command(connection, transaction, "SELECT id,space_id,parent_id,title,content_json,version,is_trashed,updated_at,study_data_json,item_kind FROM pages WHERE id=$id;", ("$id", Key(id)));
         await using var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
         return await reader.ReadAsync(cancellationToken).ConfigureAwait(false) ? ReadPage(reader) : null;
     }
@@ -445,7 +595,8 @@ public sealed class SqliteServerWorkspaceStore : IServerWorkspaceStore, IDisposa
     /// <summary>Maps a complete page row to the shared contract.</summary>
     private static PageDto ReadPage(SqliteDataReader reader) => new(Guid.Parse(reader.GetString(0)), Guid.Parse(reader.GetString(1)),
         reader.IsDBNull(2) ? null : Guid.Parse(reader.GetString(2)), reader.GetString(3), reader.GetString(4), reader.GetInt64(5),
-        reader.GetInt64(6) != 0, DateTimeOffset.Parse(reader.GetString(7), CultureInfo.InvariantCulture));
+        reader.GetInt64(6) != 0, DateTimeOffset.Parse(reader.GetString(7), CultureInfo.InvariantCulture))
+    { StudyDataJson = reader.GetString(8), ItemKind = reader.GetString(9) };
 
     /// <summary>Opens a connection with bounded locking, foreign keys and full commit durability.</summary>
     private async Task<SqliteConnection> OpenAsync(CancellationToken cancellationToken)
@@ -495,7 +646,7 @@ public sealed class SqliteServerWorkspaceStore : IServerWorkspaceStore, IDisposa
             return false;
         }
 
-        try { using var document = JsonDocument.Parse(content); return document.RootElement.ValueKind == JsonValueKind.Object; }
+        try { using var document = JsonDocument.Parse(content, new JsonDocumentOptions { MaxDepth = 128 }); return document.RootElement.ValueKind == JsonValueKind.Object; }
         catch (JsonException) { return false; }
     }
 

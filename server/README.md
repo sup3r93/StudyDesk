@@ -185,3 +185,14 @@ verified backups. This work does not change the existing Studiario deployment.
 
 See [architecture](../docs/ARCHITECTURE.md), [security policy](../SECURITY.md) and
 [coding standards](../docs/CODING_STANDARDS.md).
+
+## Private personal archive
+
+The local draft also implements separate owner-only TO-DO/calendar/exam routes. The optional server
+flag `STUDYDESK_SERVER_PERSONAL_SYNC_ENABLED` defaults to `false`; configure it only in the private
+selected server environment file after qualification. Every Owner device belongs to the same
+personal archive, regardless of device token. Shared-space roles are a separate milestone. The
+public server response does not disclose private archive identity. First desktop association needs
+explicit personal consent; note pairing alone never uploads these records. See the bilingual
+[personal protocol](../docs/PERSONAL_SYNC_DESIGN.md) for endpoints, limits, decisions, retry and
+migration behavior. No VPS or existing installation is changed by this source update.

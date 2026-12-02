@@ -33,6 +33,9 @@ public sealed class DesktopSettings
     /// <summary>Gets the persisted preference: auto, it or en.</summary>
     public string Language { get; private set; }
 
+    /// <summary>Gets the persisted dark, light or system appearance preference.</summary>
+    public string Theme { get; private set; } = "dark";
+
     /// <summary>Resolves the automatic preference without changing the operating system's culture.</summary>
     public string EffectiveLanguage => Language == "auto"
         ? System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "it" ? "it" : "en"
@@ -42,22 +45,37 @@ public sealed class DesktopSettings
     public void SaveLanguagePreference(string language)
     {
         ValidateLanguage(language);
+        SavePreference("STUDYDESK_DESKTOP_LANGUAGE", language);
+        Language = language;
+    }
+
+    /// <summary>Atomically persists only the local appearance entry, preserving credentials and language.</summary>
+    public void SaveThemePreference(string theme)
+    {
+        ValidateTheme(theme);
+        SavePreference("STUDYDESK_DESKTOP_THEME", theme);
+        Theme = theme;
+    }
+
+    /// <summary>Writes a literal preference through a flushed, atomic private-file replacement.</summary>
+    private void SavePreference(string key, string value)
+    {
         PrivateDirectoryPolicy.ValidateExistingFile(environmentFile);
         string[] lines = File.ReadAllLines(environmentFile);
         bool found = false;
         for (int index = 0; index < lines.Length; index++)
         {
             int separator = lines[index].IndexOf('=');
-            if (separator > 0 && lines[index][..separator].Trim() == "STUDYDESK_DESKTOP_LANGUAGE")
+            if (separator > 0 && lines[index][..separator].Trim() == key)
             {
-                lines[index] = "STUDYDESK_DESKTOP_LANGUAGE=" + language;
+                lines[index] = key + "=" + value;
                 found = true;
             }
         }
 
         if (!found)
         {
-            lines = [.. lines, "STUDYDESK_DESKTOP_LANGUAGE=" + language];
+            lines = [.. lines, key + "=" + value];
         }
 
         string temporary = environmentFile + "." + Guid.NewGuid().ToString("N") + ".tmp";
@@ -71,7 +89,6 @@ public sealed class DesktopSettings
             }
 
             File.Move(temporary, environmentFile, true);
-            Language = language;
         }
         finally
         {
@@ -88,6 +105,15 @@ public sealed class DesktopSettings
         if (language is not ("auto" or "it" or "en"))
         {
             throw new ArgumentException("The desktop language must be auto, it or en.", nameof(language));
+        }
+    }
+
+    /// <summary>Rejects an unknown appearance before changing persistent or in-memory settings.</summary>
+    private static void ValidateTheme(string theme)
+    {
+        if (theme is not ("dark" or "light" or "system"))
+        {
+            throw new ArgumentException("The desktop theme must be dark, light or system.", nameof(theme));
         }
     }
 
@@ -110,7 +136,8 @@ public sealed class DesktopSettings
                 + "STUDYDESK_DESKTOP_TOKEN_FILE=" + Path.Combine(privateDirectory, "device-token.bin") + "\n"
                 + "STUDYDESK_DESKTOP_CONNECTION_FILE=" + Path.Combine(privateDirectory, "connection.json") + "\n"
                 + "STUDYDESK_DESKTOP_ALLOW_INSECURE_LOOPBACK=false\n"
-                + "STUDYDESK_DESKTOP_LANGUAGE=auto\n";
+                + "STUDYDESK_DESKTOP_LANGUAGE=auto\n"
+                + "STUDYDESK_DESKTOP_THEME=dark\n";
             using FileStream stream = new(envPath, FileMode.CreateNew, FileAccess.Write, FileShare.Read);
             using StreamWriter writer = new(stream, new UTF8Encoding(false));
             writer.Write(text);
@@ -124,6 +151,9 @@ public sealed class DesktopSettings
         string language = Environment.GetEnvironmentVariable("STUDYDESK_DESKTOP_LANGUAGE")
             ?? fileValues.GetValueOrDefault("STUDYDESK_DESKTOP_LANGUAGE", "auto");
         ValidateLanguage(language);
+        string theme = Environment.GetEnvironmentVariable("STUDYDESK_DESKTOP_THEME")
+            ?? fileValues.GetValueOrDefault("STUDYDESK_DESKTOP_THEME", "dark");
+        ValidateTheme(theme);
         bool insecure = bool.TryParse(ReadSetting("STUDYDESK_DESKTOP_ALLOW_INSECURE_LOOPBACK", fileValues), out bool allowed) && allowed;
         foreach (string path in new[] { data, token, connection })
         {
@@ -141,7 +171,7 @@ public sealed class DesktopSettings
             PrivateDirectoryPolicy.ValidateExistingFile(existing);
         }
 
-        return new DesktopSettings(Path.GetFullPath(data), Path.GetFullPath(token), Path.GetFullPath(connection), insecure, language, Path.GetFullPath(envPath));
+        return new DesktopSettings(Path.GetFullPath(data), Path.GetFullPath(token), Path.GetFullPath(connection), insecure, language, Path.GetFullPath(envPath)) { Theme = theme };
     }
 
     /// <summary>Parses literal key/value settings without executing interpolation or shell syntax.</summary>

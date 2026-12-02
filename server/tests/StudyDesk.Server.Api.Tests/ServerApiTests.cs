@@ -27,7 +27,7 @@ public sealed class ServerApiTests(ITestOutputHelper output)
         using HttpResponseMessage response = await server.Client.GetAsync("/v1/server");
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         using JsonDocument json = await JsonDocument.ParseAsync(await response.Content.ReadAsStreamAsync());
-        Assert.Equal(["generation", "protocolVersion", "serverId"], json.RootElement.EnumerateObject().Select(item => item.Name).Order().ToArray());
+        Assert.Equal(["capabilities", "generation", "protocolVersion", "serverId"], json.RootElement.EnumerateObject().Select(item => item.Name).Order().ToArray());
         Assert.False(response.Headers.Contains("Server"));
         Assert.True(response.Headers.CacheControl?.NoStore);
         using HttpResponseMessage snapshot = await server.Client.GetAsync("/v1/snapshot/chunks?offset=0");
@@ -414,8 +414,13 @@ public sealed class ServerApiTests(ITestOutputHelper output)
         byte[] bytes = await authorized.Content.ReadAsByteArrayAsync();
         Assert.InRange(bytes.Length, 1, 256);
         using JsonDocument json = JsonDocument.Parse(bytes);
-        Assert.Equal(["generation", "protocolVersion", "serverId"], json.RootElement.EnumerateObject().Select(item => item.Name).Order().ToArray());
-        Assert.Equal(publicInfo, json.RootElement.Deserialize<ServerInfoResponse>(JsonSerializerOptions.Web));
+        Assert.Equal(["capabilities", "generation", "protocolVersion", "serverId"], json.RootElement.EnumerateObject().Select(item => item.Name).Order().ToArray());
+        ServerInfoResponse authorizedInfo = json.RootElement.Deserialize<ServerInfoResponse>(JsonSerializerOptions.Web)!;
+        Assert.Equal(publicInfo.ServerId, authorizedInfo.ServerId);
+        Assert.Equal(publicInfo.Generation, authorizedInfo.Generation);
+        Assert.Equal(publicInfo.ProtocolVersion, authorizedInfo.ProtocolVersion);
+        Assert.Equal(publicInfo.Capabilities, authorizedInfo.Capabilities);
+        Assert.Contains(StudyDataCodec.Capability, authorizedInfo.Capabilities);
         using HttpResponseMessage revoked = await server.Client.PostAsync($"/v1/devices/{device.Device.Id:D}/revoke", null);
         Assert.Equal(HttpStatusCode.NoContent, revoked.StatusCode);
         using HttpResponseMessage denied = await server.Client.GetAsync("/v1/access");
@@ -587,6 +592,114 @@ public sealed class ServerApiTests(ITestOutputHelper output)
         server.Use(device.Token);
         using HttpResponseMessage response = await server.Client.GetAsync("/v1/snapshot/chunks" + query);
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    /// <summary>Authenticated chunks and receipts retain canonical private study state while legacy body edits preserve it.</summary>
+    [Fact]
+    public async Task PageStudyDataRoundTripsThroughOwnerHttpAndUsesPageCas()
+    {
+        await using RunningServer server = await RunningServer.StartAsync();
+        CreatedDevice owner = await server.Devices.CreateAsync("Study owner", DeviceRole.Owner);
+        server.Use(owner.Token);
+        ServerInfoResponse info = (await server.Client.GetFromJsonAsync<ServerInfoResponse>("/v1/access"))!;
+        Assert.Contains(StudyDataCodec.Capability, info.Capabilities);
+        Guid spaceId = Guid.NewGuid();
+        Guid pageId = Guid.NewGuid();
+        string metadata = StudyDataCodec.Serialize(new PageStudyDataDto
+        {
+            Progress = new StudyProgressDto { Status = "to_review", Percent = 60, NextReviewDate = new DateOnly(2026, 12, 2) },
+            Sources = [new PageSourceDto { Id = Guid.NewGuid(), Title = "Owner reference", Url = "https://example.invalid/reference" }],
+        });
+        PageDto page = new(pageId, spaceId, null, "Owner note", "{\"type\":\"doc\"}", 0, false, DateTimeOffset.UtcNow) { StudyDataJson = metadata };
+        using HttpResponseMessage first = await server.Client.PostAsJsonAsync("/v1/sync/push", new SyncPushRequest(info.Generation,
+        [
+            new SyncOperationDto(Guid.NewGuid(), "upsertSpace", spaceId, 0, JsonSerializer.SerializeToElement(new SpaceDto(spaceId, "Owner space", 0, false, DateTimeOffset.UtcNow), JsonSerializerOptions.Web)),
+            new SyncOperationDto(Guid.NewGuid(), "upsertPage", pageId, 0, JsonSerializer.SerializeToElement(page, JsonSerializerOptions.Web)),
+        ]));
+        Assert.Equal(HttpStatusCode.OK, first.StatusCode);
+        SyncPushResponse pushed = (await first.Content.ReadFromJsonAsync<SyncPushResponse>())!;
+        Assert.All(pushed.Receipts, receipt => Assert.Equal("accepted", receipt.Status));
+        Assert.Equal(metadata, pushed.Receipts[1].CurrentEntity!.Value.Deserialize<PageDto>(JsonSerializerOptions.Web)!.StudyDataJson);
+        SyncSnapshotResponse snapshot = await server.GetSnapshotAsync();
+        PageDto original = Assert.Single(snapshot.Pages);
+        Assert.Equal(metadata, original.StudyDataJson);
+        JsonElement legacy = JsonSerializer.SerializeToElement(new
+        {
+            original.Id,
+            original.SpaceId,
+            original.ParentId,
+            title = "Legacy body edit",
+            original.ContentJson,
+            original.Version,
+            original.IsTrashed,
+            original.UpdatedAt,
+        }, JsonSerializerOptions.Web);
+        using HttpResponseMessage bodyEdit = await server.Client.PostAsJsonAsync("/v1/sync/push", new SyncPushRequest(info.Generation,
+            [new SyncOperationDto(Guid.NewGuid(), "upsertPage", pageId, original.Version, legacy)]));
+        SyncPushResponse bodyResult = (await bodyEdit.Content.ReadFromJsonAsync<SyncPushResponse>())!;
+        Assert.Equal("accepted", Assert.Single(bodyResult.Receipts).Status);
+        string staleMetadata = StudyDataCodec.Serialize(new PageStudyDataDto { Progress = new StudyProgressDto { Status = "completed", Percent = 100 } });
+        using HttpResponseMessage conflict = await server.Client.PostAsJsonAsync("/v1/sync/push", new SyncPushRequest(info.Generation,
+            [new SyncOperationDto(Guid.NewGuid(), "upsertPage", pageId, original.Version, JsonSerializer.SerializeToElement(original with { StudyDataJson = staleMetadata }, JsonSerializerOptions.Web))]));
+        SyncPushResponse conflicting = (await conflict.Content.ReadFromJsonAsync<SyncPushResponse>())!;
+        Assert.Equal("conflict", Assert.Single(conflicting.Receipts).Status);
+        Assert.Equal(metadata, Assert.Single(conflicting.Receipts).CurrentEntity!.Value.Deserialize<PageDto>(JsonSerializerOptions.Web)!.StudyDataJson);
+        PageDto current = Assert.Single((await server.GetSnapshotAsync()).Pages);
+        Assert.Equal("Legacy body edit", current.Title);
+        Assert.Equal(metadata, current.StudyDataJson);
+
+        await using (SqliteConnection connection = new(new SqliteConnectionStringBuilder { DataSource = Path.Combine(server.DataDirectory, "devices.sqlite3"), Pooling = false }.ToString()))
+        {
+            await connection.OpenAsync();
+            using SqliteCommand command = connection.CreateCommand();
+            command.CommandText = "UPDATE devices SET role=$role WHERE id=$id;";
+            command.Parameters.AddWithValue("$role", (int)DeviceRole.Reader);
+            command.Parameters.AddWithValue("$id", owner.Device.Id.ToString("D"));
+            await command.ExecuteNonQueryAsync();
+        }
+        using HttpResponseMessage forbidden = await server.Client.GetAsync("/v1/snapshot/chunks?offset=0");
+        Assert.Equal(HttpStatusCode.Forbidden, forbidden.StatusCode);
+    }
+
+    /// <summary>A maximum-size body plus valid study metadata fits the bounded request and expanded operation budget.</summary>
+    [Fact]
+    public async Task StudyDataBudgetAllowsAMaximumEscapedPageBody()
+    {
+        await using RunningServer server = await RunningServer.StartAsync();
+        CreatedDevice owner = await server.Devices.CreateAsync("Large study owner", DeviceRole.Owner);
+        server.Use(owner.Token);
+        ServerInfoResponse info = (await server.Client.GetFromJsonAsync<ServerInfoResponse>("/v1/access"))!;
+        Guid spaceId = Guid.NewGuid();
+        Guid pageId = Guid.NewGuid();
+        const string prefix = "{\"type\":\"doc\",\"text\":\"";
+        const string suffix = "\"}";
+        string body = prefix + new string('<', 2 * 1024 * 1024 - prefix.Length - suffix.Length) + suffix;
+        Assert.Equal(2 * 1024 * 1024, Encoding.UTF8.GetByteCount(body));
+        string metadata = StudyDataCodec.Serialize(new PageStudyDataDto
+        {
+            Sources = Enumerable.Range(0, 20).Select(index => new PageSourceDto
+            { Id = Guid.NewGuid(), Title = "Reference " + index, Notes = new string('a', 2000) }).ToArray(),
+        });
+        PageDto page = new(pageId, spaceId, null, "Maximum body", body, 0, false, DateTimeOffset.UtcNow) { StudyDataJson = metadata };
+        JsonElement payload = JsonSerializer.SerializeToElement(page, JsonSerializerOptions.Web);
+        Assert.True(Encoding.UTF8.GetByteCount(payload.GetRawText()) > 2 * 1024 * 1024 * 6 + 8192);
+        SyncPushRequest batch = new(info.Generation,
+        [
+            new SyncOperationDto(Guid.NewGuid(), "upsertSpace", spaceId, 0, JsonSerializer.SerializeToElement(new SpaceDto(spaceId, "Large study space", 0, false, DateTimeOffset.UtcNow), JsonSerializerOptions.Web)),
+            new SyncOperationDto(Guid.NewGuid(), "upsertPage", pageId, 0, payload),
+        ]);
+        byte[] bytes = JsonSerializer.SerializeToUtf8Bytes(batch, JsonSerializerOptions.Web);
+        Assert.InRange(bytes.Length, 1, 16 * 1024 * 1024);
+        using ByteArrayContent content = new(bytes);
+        content.Headers.ContentType = new MediaTypeHeaderValue("application/json");
+        using HttpResponseMessage response = await server.Client.PostAsync("/v1/sync/push", content);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        SyncPushResponse pushed = (await response.Content.ReadFromJsonAsync<SyncPushResponse>())!;
+        Assert.All(pushed.Receipts, receipt => Assert.Equal("accepted", receipt.Status));
+        PageDto actual = Assert.Single((await server.GetSnapshotAsync()).Pages);
+        Assert.Equal(body, actual.ContentJson);
+        Assert.Equal(metadata, actual.StudyDataJson);
+        output.WriteLine("Study-data budget regression: metadataBytes={0}; requestBytes={1}.", Encoding.UTF8.GetByteCount(metadata), bytes.Length);
     }
 
     /// <summary>The removed full download is a small protected response rather than an unbounded alternate route.</summary>

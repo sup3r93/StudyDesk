@@ -245,9 +245,10 @@ public sealed class WorkspaceSynchronizationTests
     {
         using var files = new TestFiles();
         using var local = files.Local("desktop");
-        var (space, parent) = await SeedAsync(local);
-        var child = await local.SavePageAsync(Guid.NewGuid(), space.Id, parent.Id, "Child", "{}");
-        await Assert.ThrowsAsync<ArgumentException>(() => local.SavePageAsync(parent.Id, space.Id, child.Id, "Cycle", "{}"));
+        var space = await local.SaveSpaceAsync(Guid.NewGuid(), "Study");
+        var parent = await local.CreateItemAsync(Guid.NewGuid(), space.Id, null, "Parent folder", PageItemKinds.Folder, PageItemKinds.EmptyFolderContentJson);
+        var child = await local.CreateItemAsync(Guid.NewGuid(), space.Id, parent.Id, "Child folder", PageItemKinds.Folder, PageItemKinds.EmptyFolderContentJson);
+        await Assert.ThrowsAsync<ArgumentException>(() => local.SavePageAsync(parent.Id, space.Id, child.Id, "Cycle", PageItemKinds.EmptyFolderContentJson));
         var otherSpace = await local.SaveSpaceAsync(Guid.NewGuid(), "Other");
         await Assert.ThrowsAsync<ArgumentException>(() => local.SavePageAsync(Guid.NewGuid(), otherSpace.Id, parent.Id, "Invalid", "{}"));
         Assert.Null((await local.GetPageAsync(parent.Id))!.ParentId);
@@ -261,8 +262,9 @@ public sealed class WorkspaceSynchronizationTests
         using var files = new TestFiles();
         using var local = files.Local("desktop");
         using var server = files.Server();
-        var (space, parent) = await SeedAsync(local);
-        var child = await local.SavePageAsync(Guid.NewGuid(), space.Id, parent.Id, "Child", "{}");
+        var space = await local.SaveSpaceAsync(Guid.NewGuid(), "Study");
+        var parent = await local.CreateItemAsync(Guid.NewGuid(), space.Id, null, "Parent folder", PageItemKinds.Folder, PageItemKinds.EmptyFolderContentJson);
+        var child = await local.CreateItemAsync(Guid.NewGuid(), space.Id, parent.Id, "Child folder", PageItemKinds.Folder, PageItemKinds.EmptyFolderContentJson);
         await SynchronizeAsync(local, server, Guid.NewGuid());
         var snapshot = await server.GetSnapshotAsync();
         var cyclic = Operation(parent with { ParentId = child.Id }, 1);

@@ -4,7 +4,9 @@ using System.Text.Json;
 using System.Windows;
 using CefSharp;
 using Microsoft.Win32;
+using StudyDesk.Desktop.Editor;
 using StudyDesk.Desktop.Localization;
+using StudyDesk.Desktop.Study;
 
 namespace StudyDesk.Desktop;
 
@@ -24,38 +26,84 @@ public partial class MainWindow
         }
     }
 
-    /// <summary>Embeds one bounded PNG or JPEG chosen by the installation owner.</summary>
+    private readonly ImageInsertionGate imageInsertion = new();
+
+    /// <summary>Embeds a bounded image using the same native handler as an authenticated editor request.</summary>
     private async void InsertImageClicked(object sender, RoutedEventArgs e)
     {
-        if (current is null || !editing || busy)
+        if (current is null)
         {
             return;
         }
-        OpenFileDialog dialog = new() { Filter = LocalizationService.Instance["file.imageFilter"], Multiselect = false, CheckFileExists = true };
-        if (dialog.ShowDialog(this) != true)
+
+        Guid pageId = current.Id;
+        string expectedSession = sessionId;
+        await RunSafelyAsync(() => InsertImageAsync(pageId, expectedSession));
+    }
+
+    /// <summary>Checks context at every boundary; only the reserved operation may continue while it owns busy.</summary>
+    private bool CanInsertImage(Guid pageId, string expectedSession, bool ownsReservation = false) => initialized && editing
+        && (!busy || (ownsReservation && imageInsertion.IsReserved)) && !navigating
+        && !closePending && !disposed && workspaceScreen == WorkspaceScreen.Document
+        && current is { IsTrashed: false } && current.Id == pageId
+        && string.Equals(sessionId, expectedSession, StringComparison.Ordinal);
+
+    /// <summary>Reserves navigation and shutdown until a confirmed image insertion has been durably saved or failed.</summary>
+    private Task InsertImageAsync(Guid pageId, string expectedSession) => imageInsertion.RunAsync(
+        () => CanInsertImage(pageId, expectedSession),
+        reserved =>
         {
-            return;
-        }
-        await RunSafelyAsync(async () =>
+            // Existing navigation, synchronization and close handlers all reject the native busy state.
+            busy = reserved;
+            UpdateActions();
+        },
+        async () =>
         {
-            FileInfo info = new(dialog.FileName);
-            if (info.Length is < 8 or > 262144)
+            using IDisposable personalPause = await personalSynchronization.PauseAsync();
+            if (!CanInsertImage(pageId, expectedSession, ownsReservation: true))
             {
-                throw new InvalidOperationException("Choose an image smaller than 256 KiB.");
+                return;
             }
-            byte[] bytes = await File.ReadAllBytesAsync(dialog.FileName);
-            string mime = bytes.AsSpan().StartsWith(new byte[] { 137, 80, 78, 71, 13, 10, 26, 10 }) ? "image/png"
-                : bytes.AsSpan().StartsWith(new byte[] { 255, 216, 255 }) ? "image/jpeg" : throw new InvalidOperationException("Choose a PNG or JPEG image.");
-            string argument = JsonSerializer.Serialize("data:" + mime + ";base64," + Convert.ToBase64String(bytes));
-            JavascriptResponse response = await EditorBrowser.EvaluateScriptAsync("window.studyDesk.insertImage(" + argument + ")");
-            if (!response.Success)
+
+            OpenFileDialog dialog = new() { Filter = LocalizationService.Instance["file.imageFilter"], Multiselect = false, CheckFileExists = true };
+            if (dialog.ShowDialog(this) != true || !CanInsertImage(pageId, expectedSession, ownsReservation: true))
             {
-                throw new InvalidOperationException("The image could not be inserted.");
+                return;
             }
+
+            string source = await BoundedImageReader.ReadDataUrlAsync(dialog.FileName);
+            if (!CanInsertImage(pageId, expectedSession, ownsReservation: true) || !DocumentPolicy.IsAllowedImage(source))
+            {
+                return;
+            }
+
+            string argument = JsonSerializer.Serialize(source);
+            if (!CanInsertImage(pageId, expectedSession, ownsReservation: true))
+            {
+                return;
+            }
+
+            string expected = JsonSerializer.Serialize(new { pageId, sessionId = expectedSession });
+            // Recheck the page inside Chromium immediately before touching its document.
+            string script = "(() => { const expected = " + expected + "; const raw = window.studyDesk.snapshot(); "
+                + "if (!raw) return false; const actual = JSON.parse(raw); "
+                + "if (actual.pageId !== expected.pageId || actual.sessionId !== expected.sessionId) return false; "
+                + "return window.studyDesk.insertImage(" + argument + "); })()";
+            Task<JavascriptResponse> evaluation = EditorBrowser.EvaluateScriptAsync(script);
+            JavascriptResponse response = await ImageEvaluationAwaiter.AwaitAsync(evaluation, TimeSpan.FromSeconds(5),
+                () => SaveStatus.Text = LocalizationService.Instance["status.imageInsertionPending"]);
+            if (!response.Success || response.Result is not true)
+            {
+                throw new InvalidOperationException("The image was not inserted by the current editor document.");
+            }
+            if (!CanInsertImage(pageId, expectedSession, ownsReservation: true))
+            {
+                return;
+            }
+
             await SaveCurrentAsync(true);
             Sections.SelectedIndex = 0;
         });
-    }
 
     /// <summary>Exports the selected note as a portable structured document without connection credentials.</summary>
     private async void ExportClicked(object sender, RoutedEventArgs e)
@@ -64,6 +112,10 @@ public partial class MainWindow
         {
             return;
         }
+        Guid expectedPage = current.Id;
+        string expectedSession = sessionId;
+        using IDisposable personalPause = await personalSynchronization.PauseAsync();
+        if (busy || closePending || disposed || !IsCurrentEditorSelection(expectedPage, expectedSession)) { return; }
         SaveFileDialog dialog = new() { Filter = LocalizationService.Instance["file.jsonFilter"], DefaultExt = ".studydesk.json", FileName = "note.studydesk.json", OverwritePrompt = true };
         if (dialog.ShowDialog(this) != true)
         {
@@ -85,6 +137,10 @@ public partial class MainWindow
         {
             return;
         }
+        Guid expectedPage = current.Id;
+        string expectedSession = sessionId;
+        using IDisposable personalPause = await personalSynchronization.PauseAsync();
+        if (busy || closePending || disposed || !IsCurrentEditorSelection(expectedPage, expectedSession)) { return; }
         SaveFileDialog dialog = new() { Filter = LocalizationService.Instance["file.pdfFilter"], DefaultExt = ".pdf", FileName = "note.pdf", OverwritePrompt = true };
         if (dialog.ShowDialog(this) != true)
         {
@@ -109,6 +165,10 @@ public partial class MainWindow
         {
             return;
         }
+        Guid expectedPage = current.Id;
+        string expectedSession = sessionId;
+        using IDisposable personalPause = await personalSynchronization.PauseAsync();
+        if (busy || closePending || disposed || !IsCurrentEditorSelection(expectedPage, expectedSession)) { return; }
         bool trashed = !current.IsTrashed;
         if (trashed && MessageBox.Show(this, LocalizationService.Instance["dialog.trashConfirm"], LocalizationService.Instance["app.title"], MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
         {

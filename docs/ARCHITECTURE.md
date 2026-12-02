@@ -1,11 +1,12 @@
 # Architecture and accepted decisions
 
-Status: accepted target architecture with a local implementation draft. Updated 2026-11-28.
+Status: accepted target architecture with a local implementation draft. Updated 2026-11-29.
 
 The current foundation uses WPF/CefSharp, a bundled Tiptap editor, Microsoft.Data.Sqlite and ASP.NET
 Core. Owner-only device access and conditional version-based synchronization are implemented in the
-working draft. Scoped sharing, CRDT collaboration, attachments and recovery/retention UI remain
-planned; consult PROJECT_STATUS.md for actual verification and unresolved work.
+working draft. Scoped sharing, CRDT collaboration, attachments, recovery activation and retention
+remain planned. Native backup creation/verification/inert extraction is connected; consult
+PROJECT_STATUS.md for actual verification and unresolved work.
 
 ## Product boundary
 
@@ -96,9 +97,11 @@ documented design before implementation.
 
 ## Editor and exports
 
-Reuse an existing editor library. Tiptap/ProseMirror, CEF/CefSharp, Yjs/Hocuspocus and Open XML SDK
-are candidates. Verify licenses, supported runtimes, accessibility, media support and print layout
-before adopting them. Do not assume paid extensions are included in an open-source core.
+The draft uses the bundled Tiptap/ProseMirror editor in CEF/CefSharp. Markdown/HTML and DOCX
+exchange use original bounded StudyDesk renderers; DOCX uses framework XML/ZIP APIs, without Word or
+Open XML SDK integration. Collaboration components remain subject to their separate integration and
+qualification. Verify licenses, supported runtimes, accessibility, media support and print layout
+before adopting additional components; paid extensions are not implied by an open-source core.
 
 The page sections are **Editor**, **Details**, **Progress**, **Sources** and **Secondary actions**.
 Keep print layout as the text view. PDF and DOCX are exports, not the canonical storage format:
@@ -109,9 +112,26 @@ complete native format for round-trip transfer.
 
 Migrate only authorized data from Studiario, preserving hierarchy, identifiers, versions, files and
 personal progress. Compare transferred data and file hashes and prove recovery. Studiario is retired
-only after transition validation. Existing VPS services and unrelated projects are outside
-repository preparation.
+only after transition validation and explicit owner acceptance. Follow the
+[migration acceptance plan](MIGRATION_READINESS.md). Existing VPS services and unrelated projects
+are outside repository preparation.
 
 Clinical study material retains qualified Italian source versions and existing availability
 restrictions. Platform migration is not clinical validation. No patient-identifying fields or AI
 content generation are introduced.
+
+## Italiano — decisioni correnti
+
+StudyDesk resta un'app Windows personale utilizzabile offline con server dati facoltativo scelto dal
+proprietario. La bozza usa WPF/CefSharp, Tiptap/ProseMirror, SQLite e ASP.NET Core. Non incorpora
+Word né Open XML SDK: gli export Markdown/HTML/DOCX usano renderer StudyDesk e API XML/ZIP del
+framework. IT/EN e tema scuro/chiaro/sistema sono preferenze locali; i contenuti non sono tradotti.
+
+Sono collegati backup, verifica ed estrazione inerte. Attivazione del recupero, retention,
+condivisione a ruoli, collaborazione e allegati completi restano da implementare o qualificare;
+PROJECT_STATUS.md distingue codice e prove reali. Libretto, calendario e TO-DO restano separati
+dagli spazi: la bozza implementa una sincronizzazione privata facoltativa del proprietario, con
+consenso distinto e gate server spento per default. Vedi il
+[protocollo personale](PERSONAL_SYNC_DESIGN.md). La migrazione segue i
+[criteri di accettazione](MIGRATION_READINESS.md): nessuna eliminazione di Studiario prima di
+confronto, recupero provato e accettazione esplicita del proprietario.

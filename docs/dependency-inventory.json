@@ -1,0 +1,1451 @@
+{
+  "formatVersion": 1,
+  "description": "Package-level lockfile inventory. Chromium native components are additionally documented in the bundled upstream notices. This is not a complete binary SBOM.",
+  "packages": [
+    {
+      "ecosystem": "npm",
+      "name": "@oxc-project/types",
+      "version": "0.160.0",
+      "scopes": ["build"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "MIT",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "@rolldown/binding-android-arm-eabi",
+      "version": "1.3.4",
+      "scopes": ["build"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "MIT",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "@rolldown/binding-android-arm64",
+      "version": "1.3.4",
+      "scopes": ["build"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "MIT",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "@rolldown/binding-darwin-arm64",
+      "version": "1.3.4",
+      "scopes": ["build"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "MIT",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "@rolldown/binding-darwin-x64",
+      "version": "1.3.4",
+      "scopes": ["build"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "MIT",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "@rolldown/binding-freebsd-x64",
+      "version": "1.3.4",
+      "scopes": ["build"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "MIT",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "@rolldown/binding-linux-arm-gnueabihf",
+      "version": "1.3.4",
+      "scopes": ["build"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "MIT",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "@rolldown/binding-linux-arm64-gnu",
+      "version": "1.3.4",
+      "scopes": ["build"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "MIT",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "@rolldown/binding-linux-arm64-musl",
+      "version": "1.3.4",
+      "scopes": ["build"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "MIT",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "@rolldown/binding-linux-ppc64-gnu",
+      "version": "1.3.4",
+      "scopes": ["build"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "MIT",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "@rolldown/binding-linux-s390x-gnu",
+      "version": "1.3.4",
+      "scopes": ["build"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "MIT",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "@rolldown/binding-linux-x64-gnu",
+      "version": "1.3.4",
+      "scopes": ["build"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "MIT",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "@rolldown/binding-linux-x64-musl",
+      "version": "1.3.4",
+      "scopes": ["build"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "MIT",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "@rolldown/binding-openharmony-arm64",
+      "version": "1.3.4",
+      "scopes": ["build"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "MIT",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "@rolldown/binding-wasm32-wasi",
+      "version": "1.3.4",
+      "scopes": ["build"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "MIT",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "@rolldown/binding-win32-arm64-msvc",
+      "version": "1.3.4",
+      "scopes": ["build"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "MIT",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "@rolldown/binding-win32-x64-msvc",
+      "version": "1.3.4",
+      "scopes": ["build"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "MIT",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "@rolldown/pluginutils",
+      "version": "1.1.1",
+      "scopes": ["build"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "MIT",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "@tiptap/core",
+      "version": "3.35.1",
+      "scopes": ["application"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "MIT",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "@tiptap/extension-blockquote",
+      "version": "3.35.1",
+      "scopes": ["application"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "MIT",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "@tiptap/extension-bold",
+      "version": "3.35.1",
+      "scopes": ["application"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "MIT",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "@tiptap/extension-bullet-list",
+      "version": "3.35.1",
+      "scopes": ["application"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "MIT",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "@tiptap/extension-code",
+      "version": "3.35.1",
+      "scopes": ["application"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "MIT",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "@tiptap/extension-code-block",
+      "version": "3.35.1",
+      "scopes": ["application"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "MIT",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "@tiptap/extension-document",
+      "version": "3.35.1",
+      "scopes": ["application"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "MIT",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "@tiptap/extension-dropcursor",
+      "version": "3.35.1",
+      "scopes": ["application"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "MIT",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "@tiptap/extension-gapcursor",
+      "version": "3.35.1",
+      "scopes": ["application"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "MIT",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "@tiptap/extension-hard-break",
+      "version": "3.35.1",
+      "scopes": ["application"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "MIT",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "@tiptap/extension-heading",
+      "version": "3.35.1",
+      "scopes": ["application"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "MIT",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "@tiptap/extension-horizontal-rule",
+      "version": "3.35.1",
+      "scopes": ["application"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "MIT",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "@tiptap/extension-image",
+      "version": "3.35.1",
+      "scopes": ["application"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "MIT",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "@tiptap/extension-italic",
+      "version": "3.35.1",
+      "scopes": ["application"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "MIT",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "@tiptap/extension-link",
+      "version": "3.35.1",
+      "scopes": ["application"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "MIT",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "@tiptap/extension-list",
+      "version": "3.35.1",
+      "scopes": ["application"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "MIT",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "@tiptap/extension-list-item",
+      "version": "3.35.1",
+      "scopes": ["application"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "MIT",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "@tiptap/extension-list-keymap",
+      "version": "3.35.1",
+      "scopes": ["application"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "MIT",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "@tiptap/extension-ordered-list",
+      "version": "3.35.1",
+      "scopes": ["application"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "MIT",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "@tiptap/extension-paragraph",
+      "version": "3.35.1",
+      "scopes": ["application"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "MIT",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "@tiptap/extension-strike",
+      "version": "3.35.1",
+      "scopes": ["application"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "MIT",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "@tiptap/extension-table",
+      "version": "3.35.1",
+      "scopes": ["application"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "MIT",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "@tiptap/extension-text",
+      "version": "3.35.1",
+      "scopes": ["application"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "MIT",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "@tiptap/extension-underline",
+      "version": "3.35.1",
+      "scopes": ["application"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "MIT",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "@tiptap/extensions",
+      "version": "3.35.1",
+      "scopes": ["application"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "MIT",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "@tiptap/pm",
+      "version": "3.35.1",
+      "scopes": ["application"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "MIT",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "@tiptap/starter-kit",
+      "version": "3.35.1",
+      "scopes": ["application"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "MIT",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "@typescript/typescript-aix-ppc64",
+      "version": "7.0.2",
+      "scopes": ["build"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "Apache-2.0",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "@typescript/typescript-darwin-arm64",
+      "version": "7.0.2",
+      "scopes": ["build"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "Apache-2.0",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "@typescript/typescript-darwin-x64",
+      "version": "7.0.2",
+      "scopes": ["build"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "Apache-2.0",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "@typescript/typescript-freebsd-arm64",
+      "version": "7.0.2",
+      "scopes": ["build"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "Apache-2.0",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "@typescript/typescript-freebsd-x64",
+      "version": "7.0.2",
+      "scopes": ["build"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "Apache-2.0",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "@typescript/typescript-linux-arm",
+      "version": "7.0.2",
+      "scopes": ["build"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "Apache-2.0",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "@typescript/typescript-linux-arm64",
+      "version": "7.0.2",
+      "scopes": ["build"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "Apache-2.0",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "@typescript/typescript-linux-loong64",
+      "version": "7.0.2",
+      "scopes": ["build"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "Apache-2.0",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "@typescript/typescript-linux-mips64el",
+      "version": "7.0.2",
+      "scopes": ["build"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "Apache-2.0",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "@typescript/typescript-linux-ppc64",
+      "version": "7.0.2",
+      "scopes": ["build"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "Apache-2.0",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "@typescript/typescript-linux-riscv64",
+      "version": "7.0.2",
+      "scopes": ["build"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "Apache-2.0",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "@typescript/typescript-linux-s390x",
+      "version": "7.0.2",
+      "scopes": ["build"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "Apache-2.0",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "@typescript/typescript-linux-x64",
+      "version": "7.0.2",
+      "scopes": ["build"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "Apache-2.0",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "@typescript/typescript-netbsd-arm64",
+      "version": "7.0.2",
+      "scopes": ["build"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "Apache-2.0",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "@typescript/typescript-netbsd-x64",
+      "version": "7.0.2",
+      "scopes": ["build"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "Apache-2.0",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "@typescript/typescript-openbsd-arm64",
+      "version": "7.0.2",
+      "scopes": ["build"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "Apache-2.0",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "@typescript/typescript-openbsd-x64",
+      "version": "7.0.2",
+      "scopes": ["build"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "Apache-2.0",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "@typescript/typescript-sunos-x64",
+      "version": "7.0.2",
+      "scopes": ["build"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "Apache-2.0",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "@typescript/typescript-win32-arm64",
+      "version": "7.0.2",
+      "scopes": ["build"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "Apache-2.0",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "@typescript/typescript-win32-x64",
+      "version": "7.0.2",
+      "scopes": ["build"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "Apache-2.0",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "detect-libc",
+      "version": "2.1.2",
+      "scopes": ["build"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "Apache-2.0",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "fdir",
+      "version": "6.5.0",
+      "scopes": ["build"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "MIT",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "fsevents",
+      "version": "2.3.3",
+      "scopes": ["build"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "MIT",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "lightningcss",
+      "version": "1.33.0",
+      "scopes": ["build"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "MPL-2.0",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "lightningcss-android-arm64",
+      "version": "1.33.0",
+      "scopes": ["build"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "MPL-2.0",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "lightningcss-darwin-arm64",
+      "version": "1.33.0",
+      "scopes": ["build"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "MPL-2.0",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "lightningcss-darwin-x64",
+      "version": "1.33.0",
+      "scopes": ["build"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "MPL-2.0",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "lightningcss-freebsd-x64",
+      "version": "1.33.0",
+      "scopes": ["build"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "MPL-2.0",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "lightningcss-linux-arm-gnueabihf",
+      "version": "1.33.0",
+      "scopes": ["build"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "MPL-2.0",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "lightningcss-linux-arm64-gnu",
+      "version": "1.33.0",
+      "scopes": ["build"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "MPL-2.0",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "lightningcss-linux-arm64-musl",
+      "version": "1.33.0",
+      "scopes": ["build"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "MPL-2.0",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "lightningcss-linux-x64-gnu",
+      "version": "1.33.0",
+      "scopes": ["build"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "MPL-2.0",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "lightningcss-linux-x64-musl",
+      "version": "1.33.0",
+      "scopes": ["build"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "MPL-2.0",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "lightningcss-win32-arm64-msvc",
+      "version": "1.33.0",
+      "scopes": ["build"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "MPL-2.0",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "lightningcss-win32-x64-msvc",
+      "version": "1.33.0",
+      "scopes": ["build"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "MPL-2.0",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "linkifyjs",
+      "version": "4.4.0",
+      "scopes": ["application"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "MIT",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "nanoid",
+      "version": "3.3.20",
+      "scopes": ["build"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "MIT",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "napi-windows-process-start-time",
+      "version": "0.1.0",
+      "scopes": ["build"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "MIT",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "orderedmap",
+      "version": "2.1.1",
+      "scopes": ["application"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "MIT",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "picocolors",
+      "version": "1.1.1",
+      "scopes": ["build"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "ISC",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "picomatch",
+      "version": "4.0.7",
+      "scopes": ["build"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "MIT",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "postcss",
+      "version": "8.5.34",
+      "scopes": ["build"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "MIT",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "prettier",
+      "version": "3.10.1",
+      "scopes": ["build"],
+      "locks": ["package-lock.json"],
+      "license": "MIT",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "prosemirror-changeset",
+      "version": "2.4.6",
+      "scopes": ["application"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "MIT",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "prosemirror-commands",
+      "version": "1.7.2",
+      "scopes": ["application"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "MIT",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "prosemirror-dropcursor",
+      "version": "1.8.4",
+      "scopes": ["application"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "MIT",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "prosemirror-gapcursor",
+      "version": "1.4.1",
+      "scopes": ["application"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "MIT",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "prosemirror-history",
+      "version": "1.5.2",
+      "scopes": ["application"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "MIT",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "prosemirror-inputrules",
+      "version": "1.7.0",
+      "scopes": ["application"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "MIT",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "prosemirror-keymap",
+      "version": "1.2.3",
+      "scopes": ["application"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "MIT",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "prosemirror-model",
+      "version": "1.25.13",
+      "scopes": ["application"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "MIT",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "prosemirror-schema-list",
+      "version": "1.6.1",
+      "scopes": ["application"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "MIT",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "prosemirror-state",
+      "version": "1.4.4",
+      "scopes": ["application"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "MIT",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "prosemirror-tables",
+      "version": "1.8.5",
+      "scopes": ["application"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "MIT",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "prosemirror-transform",
+      "version": "1.12.7",
+      "scopes": ["application"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "MIT",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "prosemirror-view",
+      "version": "1.44.0",
+      "scopes": ["application"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "MIT",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "rolldown",
+      "version": "1.3.4",
+      "scopes": ["build"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "MIT",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "rope-sequence",
+      "version": "1.3.4",
+      "scopes": ["application"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "MIT",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "source-map-js",
+      "version": "1.2.4",
+      "scopes": ["build"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "BSD-3-Clause",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "tinyglobby",
+      "version": "0.2.17",
+      "scopes": ["build"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "MIT",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "typescript",
+      "version": "7.0.2",
+      "scopes": ["build"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "Apache-2.0",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "vite",
+      "version": "8.4.0",
+      "scopes": ["build"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "MIT",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "w3c-keyname",
+      "version": "2.2.8",
+      "scopes": ["application"],
+      "locks": ["desktop/editor/package-lock.json"],
+      "license": "MIT",
+      "licenseMetadataType": "npm"
+    },
+    {
+      "ecosystem": "nuget",
+      "name": "CefSharp.Common.NETCore",
+      "version": "156.0.300",
+      "scopes": ["application", "test"],
+      "locks": [
+        "desktop/src/StudyDesk.Desktop/packages.lock.json",
+        "desktop/tests/StudyDesk.Desktop.Runtime.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Desktop.Ui.Tests/packages.lock.json"
+      ],
+      "license": "BSD-3-Clause",
+      "licenseMetadataType": "verified bundled license",
+      "licenseFile": "LICENSE"
+    },
+    {
+      "ecosystem": "nuget",
+      "name": "CefSharp.Wpf.NETCore",
+      "version": "156.0.300",
+      "scopes": ["application", "test"],
+      "locks": [
+        "desktop/src/StudyDesk.Desktop/packages.lock.json",
+        "desktop/tests/StudyDesk.Desktop.Runtime.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Desktop.Ui.Tests/packages.lock.json"
+      ],
+      "license": "BSD-3-Clause",
+      "licenseMetadataType": "verified bundled license",
+      "licenseFile": "LICENSE"
+    },
+    {
+      "ecosystem": "nuget",
+      "name": "chromiumembeddedframework.runtime",
+      "version": "156.0.30",
+      "scopes": ["application", "test"],
+      "locks": [
+        "desktop/src/StudyDesk.Desktop/packages.lock.json",
+        "desktop/tests/StudyDesk.Desktop.Runtime.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Desktop.Ui.Tests/packages.lock.json"
+      ],
+      "license": "BSD-3-Clause",
+      "licenseMetadataType": "verified bundled license",
+      "licenseFile": "LICENSE.txt",
+      "additionalNotices": "desktop/src/StudyDesk.Desktop/ThirdParty/Chromium.NOTICES.html"
+    },
+    {
+      "ecosystem": "nuget",
+      "name": "chromiumembeddedframework.runtime.win-x64",
+      "version": "156.0.30",
+      "scopes": ["application", "test"],
+      "locks": [
+        "desktop/src/StudyDesk.Desktop/packages.lock.json",
+        "desktop/tests/StudyDesk.Desktop.Runtime.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Desktop.Ui.Tests/packages.lock.json"
+      ],
+      "license": "BSD-3-Clause",
+      "licenseMetadataType": "verified bundled license",
+      "licenseFile": "LICENSE.txt",
+      "additionalNotices": "desktop/src/StudyDesk.Desktop/ThirdParty/Chromium.NOTICES.html"
+    },
+    {
+      "ecosystem": "nuget",
+      "name": "Microsoft.CodeCoverage",
+      "version": "18.12.0",
+      "scopes": ["test"],
+      "locks": [
+        "desktop/tests/StudyDesk.Backup.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Desktop.Core.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Desktop.Ui.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Maintenance.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Maintenance.Ui.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.PackageTool.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Packaging.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Personal.Tests/packages.lock.json",
+        "server/tests/StudyDesk.Server.Api.Tests/packages.lock.json",
+        "server/tests/StudyDesk.Server.Tests/packages.lock.json",
+        "server/tests/StudyDesk.Sync.Integration.Tests/packages.lock.json"
+      ],
+      "license": "MIT",
+      "licenseMetadataType": "expression"
+    },
+    {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Data.Sqlite",
+      "version": "10.0.15",
+      "scopes": ["application", "test"],
+      "locks": [
+        "desktop/src/StudyDesk.Backup.Core/packages.lock.json",
+        "desktop/src/StudyDesk.Desktop.Core/packages.lock.json",
+        "desktop/src/StudyDesk.Desktop/packages.lock.json",
+        "desktop/src/StudyDesk.Personal.Core/packages.lock.json",
+        "desktop/tests/StudyDesk.Backup.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Desktop.Core.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Desktop.Runtime.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Desktop.Ui.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Maintenance.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Personal.Tests/packages.lock.json",
+        "server/src/StudyDesk.Server.Core/packages.lock.json",
+        "server/src/StudyDesk.Server/packages.lock.json",
+        "server/tests/StudyDesk.Server.Api.Tests/packages.lock.json",
+        "server/tests/StudyDesk.Server.Tests/packages.lock.json",
+        "server/tests/StudyDesk.Sync.Integration.Tests/packages.lock.json"
+      ],
+      "license": "MIT",
+      "licenseMetadataType": "expression"
+    },
+    {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Data.Sqlite.Core",
+      "version": "10.0.15",
+      "scopes": ["application", "test"],
+      "locks": [
+        "desktop/src/StudyDesk.Backup.Core/packages.lock.json",
+        "desktop/src/StudyDesk.Desktop.Core/packages.lock.json",
+        "desktop/src/StudyDesk.Desktop/packages.lock.json",
+        "desktop/src/StudyDesk.Personal.Core/packages.lock.json",
+        "desktop/tests/StudyDesk.Backup.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Desktop.Core.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Desktop.Runtime.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Desktop.Ui.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Maintenance.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Personal.Tests/packages.lock.json",
+        "server/src/StudyDesk.Server.Core/packages.lock.json",
+        "server/src/StudyDesk.Server/packages.lock.json",
+        "server/tests/StudyDesk.Server.Api.Tests/packages.lock.json",
+        "server/tests/StudyDesk.Server.Tests/packages.lock.json",
+        "server/tests/StudyDesk.Sync.Integration.Tests/packages.lock.json"
+      ],
+      "license": "MIT",
+      "licenseMetadataType": "expression"
+    },
+    {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NET.ILLink.Tasks",
+      "version": "10.0.15",
+      "scopes": ["build"],
+      "locks": [
+        "desktop/src/StudyDesk.Launcher/packages.lock.json",
+        "desktop/src/StudyDesk.Uninstaller/packages.lock.json",
+        "desktop/src/StudyDesk.Updater/packages.lock.json"
+      ],
+      "license": "MIT",
+      "licenseMetadataType": "expression"
+    },
+    {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NET.Test.Sdk",
+      "version": "18.12.0",
+      "scopes": ["test"],
+      "locks": [
+        "desktop/tests/StudyDesk.Backup.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Desktop.Core.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Desktop.Ui.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Maintenance.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Maintenance.Ui.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.PackageTool.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Packaging.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Personal.Tests/packages.lock.json",
+        "server/tests/StudyDesk.Server.Api.Tests/packages.lock.json",
+        "server/tests/StudyDesk.Server.Tests/packages.lock.json",
+        "server/tests/StudyDesk.Sync.Integration.Tests/packages.lock.json"
+      ],
+      "license": "MIT",
+      "licenseMetadataType": "expression"
+    },
+    {
+      "ecosystem": "nuget",
+      "name": "Microsoft.TestPlatform.ObjectModel",
+      "version": "18.12.0",
+      "scopes": ["test"],
+      "locks": [
+        "desktop/tests/StudyDesk.Backup.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Desktop.Core.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Desktop.Ui.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Maintenance.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Maintenance.Ui.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.PackageTool.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Packaging.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Personal.Tests/packages.lock.json",
+        "server/tests/StudyDesk.Server.Api.Tests/packages.lock.json",
+        "server/tests/StudyDesk.Server.Tests/packages.lock.json",
+        "server/tests/StudyDesk.Sync.Integration.Tests/packages.lock.json"
+      ],
+      "license": "MIT",
+      "licenseMetadataType": "expression"
+    },
+    {
+      "ecosystem": "nuget",
+      "name": "Microsoft.TestPlatform.TestHost",
+      "version": "18.12.0",
+      "scopes": ["test"],
+      "locks": [
+        "desktop/tests/StudyDesk.Backup.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Desktop.Core.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Desktop.Ui.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Maintenance.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Maintenance.Ui.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.PackageTool.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Packaging.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Personal.Tests/packages.lock.json",
+        "server/tests/StudyDesk.Server.Api.Tests/packages.lock.json",
+        "server/tests/StudyDesk.Server.Tests/packages.lock.json",
+        "server/tests/StudyDesk.Sync.Integration.Tests/packages.lock.json"
+      ],
+      "license": "MIT",
+      "licenseMetadataType": "expression"
+    },
+    {
+      "ecosystem": "nuget",
+      "name": "SQLitePCLRaw.bundle_e_sqlite3",
+      "version": "2.1.13",
+      "scopes": ["application", "test"],
+      "locks": [
+        "desktop/src/StudyDesk.Backup.Core/packages.lock.json",
+        "desktop/src/StudyDesk.Desktop.Core/packages.lock.json",
+        "desktop/src/StudyDesk.Desktop/packages.lock.json",
+        "desktop/src/StudyDesk.Personal.Core/packages.lock.json",
+        "desktop/tests/StudyDesk.Backup.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Desktop.Core.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Desktop.Runtime.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Desktop.Ui.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Maintenance.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Personal.Tests/packages.lock.json",
+        "server/src/StudyDesk.Server.Core/packages.lock.json",
+        "server/src/StudyDesk.Server/packages.lock.json",
+        "server/tests/StudyDesk.Server.Api.Tests/packages.lock.json",
+        "server/tests/StudyDesk.Server.Tests/packages.lock.json",
+        "server/tests/StudyDesk.Sync.Integration.Tests/packages.lock.json"
+      ],
+      "license": "Apache-2.0",
+      "licenseMetadataType": "expression"
+    },
+    {
+      "ecosystem": "nuget",
+      "name": "SQLitePCLRaw.core",
+      "version": "2.1.13",
+      "scopes": ["application", "test"],
+      "locks": [
+        "desktop/src/StudyDesk.Backup.Core/packages.lock.json",
+        "desktop/src/StudyDesk.Desktop.Core/packages.lock.json",
+        "desktop/src/StudyDesk.Desktop/packages.lock.json",
+        "desktop/src/StudyDesk.Personal.Core/packages.lock.json",
+        "desktop/tests/StudyDesk.Backup.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Desktop.Core.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Desktop.Runtime.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Desktop.Ui.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Maintenance.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Personal.Tests/packages.lock.json",
+        "server/src/StudyDesk.Server.Core/packages.lock.json",
+        "server/src/StudyDesk.Server/packages.lock.json",
+        "server/tests/StudyDesk.Server.Api.Tests/packages.lock.json",
+        "server/tests/StudyDesk.Server.Tests/packages.lock.json",
+        "server/tests/StudyDesk.Sync.Integration.Tests/packages.lock.json"
+      ],
+      "license": "Apache-2.0",
+      "licenseMetadataType": "expression"
+    },
+    {
+      "ecosystem": "nuget",
+      "name": "SQLitePCLRaw.lib.e_sqlite3",
+      "version": "2.1.13",
+      "scopes": ["application", "test"],
+      "locks": [
+        "desktop/src/StudyDesk.Backup.Core/packages.lock.json",
+        "desktop/src/StudyDesk.Desktop.Core/packages.lock.json",
+        "desktop/src/StudyDesk.Desktop/packages.lock.json",
+        "desktop/src/StudyDesk.Personal.Core/packages.lock.json",
+        "desktop/tests/StudyDesk.Backup.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Desktop.Core.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Desktop.Runtime.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Desktop.Ui.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Maintenance.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Personal.Tests/packages.lock.json",
+        "server/src/StudyDesk.Server.Core/packages.lock.json",
+        "server/src/StudyDesk.Server/packages.lock.json",
+        "server/tests/StudyDesk.Server.Api.Tests/packages.lock.json",
+        "server/tests/StudyDesk.Server.Tests/packages.lock.json",
+        "server/tests/StudyDesk.Sync.Integration.Tests/packages.lock.json"
+      ],
+      "license": "Apache-2.0",
+      "licenseMetadataType": "expression"
+    },
+    {
+      "ecosystem": "nuget",
+      "name": "SQLitePCLRaw.provider.e_sqlite3",
+      "version": "2.1.13",
+      "scopes": ["application", "test"],
+      "locks": [
+        "desktop/src/StudyDesk.Backup.Core/packages.lock.json",
+        "desktop/src/StudyDesk.Desktop.Core/packages.lock.json",
+        "desktop/src/StudyDesk.Desktop/packages.lock.json",
+        "desktop/src/StudyDesk.Personal.Core/packages.lock.json",
+        "desktop/tests/StudyDesk.Backup.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Desktop.Core.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Desktop.Runtime.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Desktop.Ui.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Maintenance.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Personal.Tests/packages.lock.json",
+        "server/src/StudyDesk.Server.Core/packages.lock.json",
+        "server/src/StudyDesk.Server/packages.lock.json",
+        "server/tests/StudyDesk.Server.Api.Tests/packages.lock.json",
+        "server/tests/StudyDesk.Server.Tests/packages.lock.json",
+        "server/tests/StudyDesk.Sync.Integration.Tests/packages.lock.json"
+      ],
+      "license": "Apache-2.0",
+      "licenseMetadataType": "expression"
+    },
+    {
+      "ecosystem": "nuget",
+      "name": "xunit",
+      "version": "2.9.3",
+      "scopes": ["test"],
+      "locks": [
+        "desktop/tests/StudyDesk.Backup.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Desktop.Core.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Desktop.Ui.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Maintenance.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Maintenance.Ui.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.PackageTool.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Packaging.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Personal.Tests/packages.lock.json",
+        "server/tests/StudyDesk.Server.Api.Tests/packages.lock.json",
+        "server/tests/StudyDesk.Server.Tests/packages.lock.json",
+        "server/tests/StudyDesk.Sync.Integration.Tests/packages.lock.json"
+      ],
+      "license": "Apache-2.0",
+      "licenseMetadataType": "expression"
+    },
+    {
+      "ecosystem": "nuget",
+      "name": "xunit.abstractions",
+      "version": "2.0.3",
+      "scopes": ["test"],
+      "locks": [
+        "desktop/tests/StudyDesk.Backup.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Desktop.Core.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Desktop.Ui.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Maintenance.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Maintenance.Ui.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.PackageTool.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Packaging.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Personal.Tests/packages.lock.json",
+        "server/tests/StudyDesk.Server.Api.Tests/packages.lock.json",
+        "server/tests/StudyDesk.Server.Tests/packages.lock.json",
+        "server/tests/StudyDesk.Sync.Integration.Tests/packages.lock.json"
+      ],
+      "license": "See versioned upstream notices",
+      "licenseMetadataType": "notice"
+    },
+    {
+      "ecosystem": "nuget",
+      "name": "xunit.analyzers",
+      "version": "1.18.0",
+      "scopes": ["test"],
+      "locks": [
+        "desktop/tests/StudyDesk.Backup.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Desktop.Core.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Desktop.Ui.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Maintenance.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Maintenance.Ui.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.PackageTool.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Packaging.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Personal.Tests/packages.lock.json",
+        "server/tests/StudyDesk.Server.Api.Tests/packages.lock.json",
+        "server/tests/StudyDesk.Server.Tests/packages.lock.json",
+        "server/tests/StudyDesk.Sync.Integration.Tests/packages.lock.json"
+      ],
+      "license": "Apache-2.0",
+      "licenseMetadataType": "expression"
+    },
+    {
+      "ecosystem": "nuget",
+      "name": "xunit.assert",
+      "version": "2.9.3",
+      "scopes": ["test"],
+      "locks": [
+        "desktop/tests/StudyDesk.Backup.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Desktop.Core.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Desktop.Ui.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Maintenance.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Maintenance.Ui.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.PackageTool.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Packaging.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Personal.Tests/packages.lock.json",
+        "server/tests/StudyDesk.Server.Api.Tests/packages.lock.json",
+        "server/tests/StudyDesk.Server.Tests/packages.lock.json",
+        "server/tests/StudyDesk.Sync.Integration.Tests/packages.lock.json"
+      ],
+      "license": "Apache-2.0",
+      "licenseMetadataType": "expression"
+    },
+    {
+      "ecosystem": "nuget",
+      "name": "xunit.core",
+      "version": "2.9.3",
+      "scopes": ["test"],
+      "locks": [
+        "desktop/tests/StudyDesk.Backup.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Desktop.Core.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Desktop.Ui.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Maintenance.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Maintenance.Ui.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.PackageTool.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Packaging.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Personal.Tests/packages.lock.json",
+        "server/tests/StudyDesk.Server.Api.Tests/packages.lock.json",
+        "server/tests/StudyDesk.Server.Tests/packages.lock.json",
+        "server/tests/StudyDesk.Sync.Integration.Tests/packages.lock.json"
+      ],
+      "license": "Apache-2.0",
+      "licenseMetadataType": "expression"
+    },
+    {
+      "ecosystem": "nuget",
+      "name": "xunit.extensibility.core",
+      "version": "2.9.3",
+      "scopes": ["test"],
+      "locks": [
+        "desktop/tests/StudyDesk.Backup.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Desktop.Core.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Desktop.Ui.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Maintenance.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Maintenance.Ui.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.PackageTool.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Packaging.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Personal.Tests/packages.lock.json",
+        "server/tests/StudyDesk.Server.Api.Tests/packages.lock.json",
+        "server/tests/StudyDesk.Server.Tests/packages.lock.json",
+        "server/tests/StudyDesk.Sync.Integration.Tests/packages.lock.json"
+      ],
+      "license": "Apache-2.0",
+      "licenseMetadataType": "expression"
+    },
+    {
+      "ecosystem": "nuget",
+      "name": "xunit.extensibility.execution",
+      "version": "2.9.3",
+      "scopes": ["test"],
+      "locks": [
+        "desktop/tests/StudyDesk.Backup.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Desktop.Core.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Desktop.Ui.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Maintenance.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Maintenance.Ui.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.PackageTool.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Packaging.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Personal.Tests/packages.lock.json",
+        "server/tests/StudyDesk.Server.Api.Tests/packages.lock.json",
+        "server/tests/StudyDesk.Server.Tests/packages.lock.json",
+        "server/tests/StudyDesk.Sync.Integration.Tests/packages.lock.json"
+      ],
+      "license": "Apache-2.0",
+      "licenseMetadataType": "expression"
+    },
+    {
+      "ecosystem": "nuget",
+      "name": "xunit.runner.visualstudio",
+      "version": "4.0.1",
+      "scopes": ["test"],
+      "locks": [
+        "desktop/tests/StudyDesk.Backup.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Desktop.Core.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Desktop.Ui.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Maintenance.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Maintenance.Ui.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.PackageTool.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Packaging.Tests/packages.lock.json",
+        "desktop/tests/StudyDesk.Personal.Tests/packages.lock.json",
+        "server/tests/StudyDesk.Server.Api.Tests/packages.lock.json",
+        "server/tests/StudyDesk.Server.Tests/packages.lock.json",
+        "server/tests/StudyDesk.Sync.Integration.Tests/packages.lock.json"
+      ],
+      "license": "Apache-2.0",
+      "licenseMetadataType": "expression"
+    }
+  ]
+}

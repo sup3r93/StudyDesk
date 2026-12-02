@@ -24,17 +24,7 @@ public static class PrivateDirectoryPolicy
 
         using WindowsIdentity identity = WindowsIdentity.GetCurrent();
         SecurityIdentifier user = identity.User ?? throw new InvalidOperationException("A Windows user identity is required.");
-        SecurityIdentifier system = new(WellKnownSidType.LocalSystemSid, null);
-        SecurityIdentifier administrators = new(WellKnownSidType.BuiltinAdministratorsSid, null);
-        FileSecurity security = file.GetAccessControl();
-        foreach (FileSystemAccessRule rule in security.GetAccessRules(true, true, typeof(SecurityIdentifier)))
-        {
-            if (rule.AccessControlType == AccessControlType.Allow && (rule.FileSystemRights & SensitiveRights) != 0
-                && rule.IdentityReference != user && rule.IdentityReference != system && rule.IdentityReference != administrators)
-            {
-                throw new InvalidOperationException("A private application file grants access to unrelated Windows users.");
-            }
-        }
+        ValidateDescriptor(file.GetAccessControl().GetSecurityDescriptorBinaryForm(), user);
     }
 
     private const FileSystemRights SensitiveRights = FileSystemRights.ReadData | FileSystemRights.WriteData | FileSystemRights.AppendData
@@ -69,14 +59,65 @@ public static class PrivateDirectoryPolicy
             throw new InvalidOperationException("Private directories cannot be symbolic links or junctions.");
         }
 
-        DirectorySecurity existing = directory.GetAccessControl();
-        foreach (FileSystemAccessRule rule in existing.GetAccessRules(true, true, typeof(SecurityIdentifier)))
+        ValidateDescriptor(directory.GetAccessControl().GetSecurityDescriptorBinaryForm(), user);
+    }
+
+    /// <summary>Checks complete ownership and access rules without changing the permissions of an existing path.</summary>
+    internal static void ValidateDescriptor(byte[] binaryDescriptor, SecurityIdentifier user)
+    {
+        ArgumentNullException.ThrowIfNull(binaryDescriptor);
+        ArgumentNullException.ThrowIfNull(user);
+        RawSecurityDescriptor descriptor;
+        try
         {
-            if (rule.AccessControlType == AccessControlType.Allow
-                && (rule.FileSystemRights & SensitiveRights) != 0 && rule.IdentityReference != user && rule.IdentityReference != system && rule.IdentityReference != administrators)
+            descriptor = new RawSecurityDescriptor(binaryDescriptor, 0);
+        }
+        catch (ArgumentException)
+        {
+            throw InvalidDescriptor();
+        }
+
+        SecurityIdentifier system = new(WellKnownSidType.LocalSystemSid, null);
+        SecurityIdentifier administrators = new(WellKnownSidType.BuiltinAdministratorsSid, null);
+        bool Allowed(SecurityIdentifier principal) => principal == user || principal == system || principal == administrators;
+        if (descriptor.Owner is not SecurityIdentifier owner || !Allowed(owner)
+            || !descriptor.ControlFlags.HasFlag(ControlFlags.DiscretionaryAclPresent)
+            || descriptor.DiscretionaryAcl is not RawAcl discretionaryAcl)
+        {
+            throw InvalidDescriptor();
+        }
+
+        CommonSecurityDescriptor canonical;
+        try
+        {
+            canonical = new CommonSecurityDescriptor(isContainer: false, isDS: false, descriptor);
+        }
+        catch (ArgumentException)
+        {
+            throw InvalidDescriptor();
+        }
+        if (!canonical.IsDiscretionaryAclCanonical)
+        {
+            throw InvalidDescriptor();
+        }
+        foreach (GenericAce ace in discretionaryAcl)
+        {
+            // Ordinary non-callback allow/deny entries are the only file rules this policy can verify.
+            if (ace is not CommonAce rule || rule.IsCallback
+                || rule.AceQualifier is not (AceQualifier.AccessAllowed or AceQualifier.AccessDenied))
             {
-                throw new InvalidOperationException("Choose a private data directory without permissions for unrelated Windows users.");
+                throw InvalidDescriptor();
+            }
+            const uint genericRights = 0xf0000000;
+            bool sensitive = ((FileSystemRights)rule.AccessMask & SensitiveRights) != 0
+                || ((uint)rule.AccessMask & genericRights) != 0;
+            if (rule.AceQualifier == AceQualifier.AccessAllowed && sensitive && !Allowed(rule.SecurityIdentifier))
+            {
+                throw InvalidDescriptor();
             }
         }
     }
+
+    private static InvalidOperationException InvalidDescriptor() =>
+        new("A private application path requires a permitted owner and a valid private access control list.");
 }

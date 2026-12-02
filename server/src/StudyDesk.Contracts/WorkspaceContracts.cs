@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace StudyDesk.Contracts;
 
@@ -20,7 +21,15 @@ public sealed record SpaceDto(Guid Id, string Title, long Version, bool IsTrashe
 /// <param name="IsTrashed">Whether the page is in the trash.</param>
 /// <param name="UpdatedAt">UTC revision timestamp.</param>
 public sealed record PageDto(Guid Id, Guid SpaceId, Guid? ParentId, string Title, string ContentJson,
-    long Version, bool IsTrashed, DateTimeOffset UpdatedAt);
+    long Version, bool IsTrashed, DateTimeOffset UpdatedAt)
+{
+    /// <summary>Versioned native metadata, preserved as raw JSON when this client cannot edit its format.</summary>
+    public string StudyDataJson { get; init; } = "{}";
+
+    /// <summary>Immutable item category; an absent legacy field denotes an ordinary note.</summary>
+    [JsonPropertyName("itemKind")]
+    public string ItemKind { get; init; } = PageItemKinds.Note;
+}
 
 /// <summary>Represents a retryable change whose identity must not be reused with different content.</summary>
 /// <param name="OperationId">Stable operation identity retained until durably acknowledged.</param>
@@ -35,7 +44,11 @@ public sealed record SyncOperationDto(Guid OperationId, string Kind, Guid Entity
 /// <param name="ServerId">Stable server installation identity.</param>
 /// <param name="Generation">History generation, changed after a rollback restore.</param>
 /// <param name="ProtocolVersion">Supported protocol major version.</param>
-public sealed record ServerInfoResponse(Guid ServerId, Guid Generation, int ProtocolVersion);
+public sealed record ServerInfoResponse(Guid ServerId, Guid Generation, int ProtocolVersion)
+{
+    /// <summary>Optional protocol extensions supported by this server installation.</summary>
+    public IReadOnlyList<string> Capabilities { get; init; } = [];
+}
 
 /// <summary>Returns one coherent authorized snapshot and its durable cursor.</summary>
 /// <param name="ServerId">The installation that supplied the snapshot.</param>

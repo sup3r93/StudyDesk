@@ -1,5 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
+    <StudyDeskSourceRoot Condition="'$(StudyDeskSourceRoot)' == ''">$(MSBuildProjectDirectory)/../../..</StudyDeskSourceRoot>
+  </PropertyGroup>
+  <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
@@ -10,7 +13,10 @@
     <StartupObject>StudyDesk.Desktop.Runtime.Tests.Program</StartupObject>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../../src/StudyDesk.Desktop/StudyDesk.Desktop.csproj" />
+    <ProjectReference Include="$(StudyDeskSourceRoot)/desktop/src/StudyDesk.Desktop/StudyDesk.Desktop.csproj" />
+    <EmbeddedResource Include="rich-runtime-fixture.js" LogicalName="StudyDesk.Runtime.RichFixture.js" />
+    <EmbeddedResource Include="rich-runtime-actions.js" LogicalName="StudyDesk.Runtime.RichActions.js" />
+    <EmbeddedResource Include="fixtures.json" LogicalName="StudyDesk.Runtime.RichFixtures.json" />
   </ItemGroup>
-  <Import Project="../../src/StudyDesk.Desktop/Packaging/WindowsCefAssets.targets" />
+  <Import Project="$(StudyDeskSourceRoot)/desktop/src/StudyDesk.Desktop/Packaging/WindowsCefAssets.targets" />
 </Project>
