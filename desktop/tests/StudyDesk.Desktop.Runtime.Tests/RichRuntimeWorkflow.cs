@@ -370,8 +370,13 @@ internal static class RichRuntimeWorkflow
                 if (tool == "textBox") { await ActAsync(P("textBoxBodyRetained", 0)); }
                 stage(editPhase + "-one-undo");
                 SendKey(0x5A, control: true); await RequireAsync(P("undoRestored"));
+                stage(editPhase + "-undo-counter");
                 await RequireCounterAsync(before.Changes + 2);
-                if ((await ReadAsync()).Body != snapshot.Body) { throw new InvalidOperationException("Object update Undo lost data."); }
+                stage(editPhase + "-undo-body");
+                // A real edit/Undo uses JavaScript JSON escaping; compare every restored document value.
+                using JsonDocument beforeUndo = JsonDocument.Parse(snapshot.Body);
+                using JsonDocument afterUndo = JsonDocument.Parse((await ReadAsync()).Body);
+                if (!JsonElement.DeepEquals(beforeUndo.RootElement, afterUndo.RootElement)) { throw new InvalidOperationException("Object update Undo lost data."); }
                 stage(editPhase + "-new-mode-name");
                 await PrepareAsync(tool); await ActAsync(P("open")); await RequireAsync(P("popupReady"));
                 await ActAsync(P("applyNameEquivalent")); SendKey(0x1B); await RequireAsync(P("escaped"));
